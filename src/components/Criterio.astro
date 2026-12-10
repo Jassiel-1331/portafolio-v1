@@ -1,0 +1,192 @@
+---
+// "Criterio en acción": cómo trabajo, con evidencia de los proyectos.
+const items = [
+  {
+    t: 'Primero el proceso, después la pantalla.',
+    d: 'Antes de diseñar me siento con quien usa el sistema. En el ERP eso significa entender cómo se registra un pedido o cómo se cierra un mes, y recién entonces modelar los datos.',
+    e: 'ERP · CPT-SOFT',
+  },
+  {
+    t: 'Decisiones escritas, no supuestas.',
+    d: 'En Runescope documenté ocho decisiones de arquitectura con su contexto, la alternativa descartada y lo que cuestan. Si alguien pregunta por qué, la respuesta ya existe.',
+    e: 'Runescope · 8 ADR',
+  },
+  {
+    t: 'Automatizar sin perder el control.',
+    d: 'En Mission Control los agentes programan, prueban y revisan, pero nada llega a la rama principal sin que una persona lo apruebe.',
+    e: 'Mission Control',
+  },
+  {
+    t: 'El trabajo termina en producción.',
+    d: 'Vengo de redes y servidores. Un cambio está listo cuando corre en el servidor y alguien lo usa, no cuando compila en mi máquina.',
+    e: 'Docker · Oracle Linux · Tomcat',
+  },
+];
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+
+<section id="criterio" aria-labelledby="criterio-titulo">
+  <div class="stage">
+    <div class="wrap">
+      <p class="hud" data-decode="[ CRITERIO EN ACCIÓN ]">[ CRITERIO EN ACCIÓN ]</p>
+      <h2 id="criterio-titulo" class="sr-only">Cómo trabajo</h2>
+      <div class="cols">
+        <div class="num serif" aria-hidden="true">
+          <span class="roll">{items.map((_, i) => <span>{pad(i + 1)}</span>)}</span>
+        </div>
+        <ol class="list">
+          {
+            items.map((it, i) => (
+              <li class="item" data-i={i}>
+                <h3 class="serif">{it.t}</h3>
+                <p>{it.d}</p>
+                <span class="hud ev">{it.e}</span>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+      <div class="dots" aria-hidden="true">{items.map(() => <span />)}</div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { gsap, onPage } from '../lib/motion';
+
+  onPage(() => {
+    const sec = document.getElementById('criterio');
+    if (!sec) return;
+    const items = gsap.utils.toArray<HTMLElement>('.item', sec);
+    const dots = gsap.utils.toArray<HTMLElement>('.dots span', sec);
+    const roll = sec.querySelector('.roll');
+    const mm = gsap.matchMedia();
+
+    mm.add('(min-width: 900px) and (prefers-reduced-motion: no-preference)', () => {
+      gsap.set(items.slice(1), { autoAlpha: 0, yPercent: 30 });
+      const tl = gsap.timeline();
+      items.forEach((it, i) => {
+        if (i === 0) return;
+        tl.to(items[i - 1], { autoAlpha: 0, yPercent: -30, duration: 0.5, ease: 'power2.in' }, i)
+          .to(it, { autoAlpha: 1, yPercent: 0, duration: 0.6, ease: 'power3.out' }, i + 0.35)
+          .to(roll, { yPercent: (-100 / items.length) * i, duration: 0.8, ease: 'power3.inOut' }, i);
+      });
+      tl.to({}, { duration: 0.6 });
+      gsap.timeline({
+        scrollTrigger: {
+          trigger: sec,
+          start: 'top top',
+          end: () => `+=${items.length * innerHeight * 0.8}`,
+          pin: sec.querySelector('.stage'),
+          scrub: 0.6,
+          invalidateOnRefresh: true,
+          onUpdate: (self) => {
+            const t = self.progress * tl.duration();
+            const n = gsap.utils.clamp(0, items.length - 1, Math.floor(t - 0.4));
+            dots.forEach((d, i) => d.classList.toggle('on', i === n));
+          },
+        },
+      }).add(tl);
+      dots[0]?.classList.add('on');
+    });
+
+    return () => mm.revert();
+  });
+</script>
+
+<style>
+  #criterio {
+    position: relative;
+    background: linear-gradient(180deg, var(--bg), #0d1219 30%, #0d1219 70%, var(--bg));
+  }
+  .stage {
+    min-height: 100svh;
+    display: flex;
+    align-items: center;
+    padding: 96px 0;
+  }
+  .stage > .wrap {
+    width: 100%;
+  }
+  .cols {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: clamp(32px, 5vw, 80px);
+    align-items: center;
+    margin-top: 32px;
+  }
+  .num {
+    height: 1em;
+    overflow: hidden;
+    font-size: clamp(140px, 22vw, 340px);
+    line-height: 1;
+    letter-spacing: -0.05em;
+    color: var(--ice);
+  }
+  .roll {
+    display: flex;
+    flex-direction: column;
+  }
+  .roll span {
+    height: 1em;
+  }
+  .list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+  }
+  .item {
+    grid-area: 1 / 1;
+  }
+  .item h3 {
+    margin: 0 0 20px;
+    font-size: clamp(34px, 3.8vw, 60px);
+    line-height: 1.05;
+    letter-spacing: -0.01em;
+  }
+  .item p {
+    max-width: 30em;
+    margin: 0 0 24px;
+    font-size: 18px;
+    color: var(--ink-2);
+  }
+  .ev {
+    color: var(--ice);
+  }
+  .dots {
+    display: flex;
+    gap: 8px;
+    margin-top: 48px;
+  }
+  .dots span {
+    width: 28px;
+    height: 2px;
+    background: var(--line-2);
+    transition: background 0.4s, width 0.4s;
+  }
+  .dots span.on {
+    width: 56px;
+    background: var(--ice);
+  }
+
+  @media (max-width: 899px), (prefers-reduced-motion: reduce) {
+    .stage {
+      min-height: 0;
+      padding: 96px 0;
+    }
+    .cols {
+      grid-template-columns: 1fr;
+    }
+    .num,
+    .dots {
+      display: none;
+    }
+    .list {
+      gap: 56px;
+    }
+    .item {
+      grid-area: auto;
+    }
+  }
+</style>

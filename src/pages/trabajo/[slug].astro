@@ -32,7 +32,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
       <p class="lead serif" data-reveal data-delay="0.2">{d.lead}</p>
     </header>
 
-    <div class="wrap shot" data-reveal data-delay="0.3">
+    <div class="wrap shot" data-reveal data-delay="0.3" data-cursor="Explorar">
       {d.mockup === 'runescope' && <RuntimeMap client:load />}
       {d.mockup === 'mission' && <MissionLanes client:load />}
       {d.mockup === 'erp' && <ErpModules client:load />}
@@ -119,18 +119,15 @@ const pad = (n: number) => String(n).padStart(2, '0');
     // En la página del caso, el mockup se arma con el scroll mientras cruza la pantalla.
     const id = caso.dataset.mockup!;
     const send = (p: number) => window.dispatchEvent(new CustomEvent('panel:progress', { detail: { id, p } }));
-    gsap.to(
-      {},
-      {
-        scrollTrigger: {
-          trigger: '.caso .shot',
-          start: 'top 80%',
-          end: 'bottom 40%',
-          scrub: 0.4,
-          onUpdate: (self) => send(Math.round(self.progress * 1000) / 1000),
-        },
-      },
-    );
+    // Al entrar, el mockup se arma solo; luego queda interactivo.
+    const state = { p: 0 };
+    gsap.to(state, {
+      p: 1,
+      duration: 3.2,
+      delay: 0.9,
+      ease: 'power1.inOut',
+      onUpdate: () => send(Math.round(state.p * 1000) / 1000),
+    });
   });
 </script>
 

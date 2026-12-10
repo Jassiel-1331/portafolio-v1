@@ -1,6 +1,8 @@
 ---
 import Monogram from './Monogram.astro';
 
+const headline =
+  'Desarrollador full-stack. Construyo el software con el que las empresas operan, del requerimiento al despliegue.';
 const stack = ['Spring Boot', 'Next.js', 'Angular', 'NestJS', 'React Native', 'Docker', 'Oracle', 'Go'];
 // Posiciones en % dentro del inicio, en la franja superior derecha para no tapar el titular.
 const pos: Array<[number, number]> = [
@@ -22,9 +24,12 @@ const pos: Array<[number, number]> = [
     }
   </div>
   <div class="wrap body">
-    <h1 class="serif title">
-      <span class="indent"></span>Desarrollador full-stack. Construyo el software con el que las empresas operan, del
-      requerimiento al despliegue.
+    <h1 class="serif title" aria-label={headline}>
+      <span class="indent" aria-hidden="true"></span>{
+        headline.split(' ').map((w) => (
+          <span class="wm" aria-hidden="true"><span>{w}</span></span>
+        ))
+      }
     </h1>
     <div class="ctas">
       <a class="btn" href="#contacto">Hablemos</a>
@@ -60,7 +65,7 @@ const pos: Array<[number, number]> = [
     const enter = () =>
       gsap
         .timeline()
-        .from('.hero .title', { y: 60, opacity: 0, duration: 1.2, ease: 'expo.out' })
+        .from('.hero .title .wm > span', { yPercent: 115, duration: 1.2, stagger: 0.035, ease: 'expo.out' })
         .from('.hero .ctas > *, .hero .meta', { y: 20, opacity: 0, duration: 0.8, stagger: 0.08, ease: 'expo.out' }, 0.2)
         .from('.hero .card', { y: 80, opacity: 0, rotate: () => gsap.utils.random(-14, 14), duration: 1.2, stagger: 0.06, ease: 'expo.out' }, 0.1);
 
@@ -151,6 +156,19 @@ const pos: Array<[number, number]> = [
     max-width: 14.5em;
     text-wrap: balance;
     text-shadow: 0 0 40px var(--bg), 0 0 80px var(--bg);
+  }
+  .wm {
+    display: inline-block;
+    overflow: hidden;
+    vertical-align: top;
+    padding-bottom: 0.12em;
+    margin-bottom: -0.12em;
+  }
+  .wm > span {
+    display: inline-block;
+  }
+  .wm::after {
+    content: '\00a0';
   }
   .indent {
     display: inline-block;

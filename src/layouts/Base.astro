@@ -39,6 +39,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
       {Array.from({ length: 10 }, () => <span class="col" />)}
       <div class="mark"><Monogram size={72} /></div>
     </div>
+    <div id="cursor" aria-hidden="true" transition:persist><span class="lbl"></span></div>
     <Header />
     <main transition:animate="none">
       <slot />
@@ -50,6 +51,66 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
 </html>
 
 <style>
+  #cursor {
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 95;
+    width: 10px;
+    height: 10px;
+    margin: -5px 0 0 -5px;
+    border-radius: 50%;
+    background: var(--ink);
+    pointer-events: none;
+    opacity: 0;
+    display: grid;
+    place-items: center;
+    transition:
+      width 0.4s var(--ease-out),
+      height 0.4s var(--ease-out),
+      margin 0.4s var(--ease-out),
+      background 0.3s,
+      opacity 0.3s;
+  }
+  #cursor:global(.on) {
+    opacity: 1;
+  }
+  #cursor:global(.link) {
+    width: 34px;
+    height: 34px;
+    margin: -17px 0 0 -17px;
+    background: rgb(236 235 230 / 0.15);
+  }
+  #cursor:global(.big) {
+    width: 48px;
+    height: 48px;
+    margin: -24px 0 0 -24px;
+    background: transparent;
+    box-shadow: inset 0 0 0 1px var(--ice);
+  }
+  #cursor .lbl {
+    position: absolute;
+    left: calc(100% + 10px);
+    top: 50%;
+    translate: 0 -50%;
+    padding: 4px 8px;
+    border-radius: 999px;
+    background: var(--ice);
+    font-family: var(--mono);
+    font-size: 11px;
+    white-space: nowrap;
+    color: #06121c;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  #cursor:global(.big) .lbl {
+    opacity: 1;
+  }
+  @media (pointer: coarse) {
+    #cursor {
+      display: none;
+    }
+  }
   #wipe {
     position: fixed;
     inset: 0;

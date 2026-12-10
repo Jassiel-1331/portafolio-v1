@@ -51,7 +51,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
                   <span aria-hidden="true">→</span>
                 </a>
               </div>
-              <div class="shot">
+              <div class="shot" data-cursor="Explorar">
                 {c.data.mockup === 'runescope' && <RuntimeMap client:load />}
                 {c.data.mockup === 'mission' && <MissionLanes client:load />}
                 {c.data.mockup === 'erp' && <ErpModules client:load />}
@@ -114,6 +114,12 @@ const pad = (n: number) => String(n).padStart(2, '0');
           { x: '18vw', rotateY: -10 },
           { x: 0, rotateY: 0, duration: MOVE, ease: 'power2.out' },
           start,
+        );
+        tl.fromTo(
+          panel.querySelectorAll('.txt > *'),
+          { x: '10vw', opacity: 0 },
+          { x: 0, opacity: 1, duration: MOVE * 0.8, stagger: 0.06, ease: 'power2.out' },
+          start + MOVE * 0.15,
         );
         tl.to({}, { duration: HOLD });
         segs.push({ panel, start, end: tl.duration() });
