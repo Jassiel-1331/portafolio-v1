@@ -1,0 +1,141 @@
+/*
+  Tokens del portafolio.
+  Grafito, hueso y una luz azul hielo. Newsreader fina para hablar, Geist para la interfaz,
+  Geist Mono solo para etiquetas tipo HUD.
+*/
+:root {
+  --bg: #0b0c0e;
+  --bg-2: #111317;
+  --bg-3: #16191d;
+  --ink: #ecebe6;
+  --ink-2: #cfcfca;
+  --mut: #9a9c9f;
+  --line: rgb(236 235 230 / 0.08);
+  --line-2: rgb(236 235 230 / 0.14);
+  --ice: #8fd3ff;
+  --ice-2: #3e7bff;
+  --warm: #ff7a45;
+
+  --serif: 'Newsreader', Georgia, serif;
+  --sans: 'Geist Variable', system-ui, sans-serif;
+  --mono: 'Geist Mono Variable', ui-monospace, monospace;
+
+  --gutter: max(5vw, 16px);
+  --max: 1240px;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+html {
+  scroll-padding-top: 72px;
+  background: var(--bg);
+}
+
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.6 var(--sans);
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: inherit;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ice);
+  outline-offset: 3px;
+}
+
+.wrap {
+  max-width: var(--max);
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+
+.serif {
+  font-family: var(--serif);
+  font-weight: 300;
+}
+
+.hud {
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  color: var(--mut);
+}
+
+.grid-lines {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: calc(100% / 12) 100%;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 22px;
+  border-radius: 999px;
+  border: 0;
+  background: var(--ink);
+  color: var(--bg);
+  font-weight: 500;
+  text-decoration: none;
+  transition: transform 0.4s var(--ease-out), background 0.3s;
+}
+.btn:hover {
+  transform: translateY(-2px);
+}
+.btn.ghost {
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid rgb(236 235 230 / 0.25);
+}
+
+/* Elementos que se animan al entrar: visibles sin JS, ocultos solo cuando hay movimiento. */
+html.motion [data-reveal] {
+  opacity: 0;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.motion [data-reveal] {
+    opacity: 1;
+  }
+}

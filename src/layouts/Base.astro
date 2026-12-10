@@ -1,0 +1,77 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import '@fontsource/newsreader/300.css';
+import '@fontsource/newsreader/300-italic.css';
+import '@fontsource-variable/geist';
+import '@fontsource-variable/geist-mono';
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Preloader from '../components/Preloader.astro';
+import Monogram from '../components/Monogram.astro';
+
+interface Props {
+  title: string;
+  description: string;
+}
+
+const { title, description } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta name="theme-color" content="#0B0C0E" />
+    <ClientRouter fallback="none" />
+  </head>
+  <body>
+    <Preloader transition:persist />
+    <div id="wipe" aria-hidden="true" transition:persist>
+      {Array.from({ length: 10 }, () => <span class="col" />)}
+      <div class="mark"><Monogram size={72} /></div>
+    </div>
+    <Header />
+    <main transition:animate="none">
+      <slot />
+    </main>
+    <script>
+      import '../lib/motion';
+    </script>
+  </body>
+</html>
+
+<style>
+  #wipe {
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    display: grid;
+    grid-template-columns: repeat(10, 1fr);
+    pointer-events: none;
+    visibility: hidden;
+  }
+  #wipe .col {
+    background: #0f1a26;
+    transform: scaleY(0);
+  }
+  #wipe .col:nth-child(even) {
+    background: #12202f;
+  }
+  #wipe .mark {
+    position: fixed;
+    left: 50%;
+    top: 50%;
+    translate: -50% -50%;
+    opacity: 0;
+    color: var(--ink);
+  }
+</style>

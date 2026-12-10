@@ -1,0 +1,32 @@
+import { defineCollection } from 'astro:content';
+import { glob } from 'astro/loaders';
+import { z } from 'astro/zod';
+
+const casos = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/casos' }),
+  schema: z.object({
+    title: z.string(),
+    order: z.number(),
+    kicker: z.string(),
+    headline: z.string(),
+    lead: z.string(),
+    mockup: z.enum(['runescope', 'mission', 'erp', 'datos']),
+    steps: z.array(z.string()).default([]),
+    ficha: z.array(z.object({ label: z.string(), value: z.string() })),
+    decisiones: z
+      .array(
+        z.object({
+          n: z.string(),
+          title: z.string(),
+          contexto: z.string(),
+          decision: z.string(),
+          costo: z.string(),
+        }),
+      )
+      .default([]),
+    repo: z.url().optional(),
+    nota: z.string().optional(),
+  }),
+});
+
+export const collections = { casos };

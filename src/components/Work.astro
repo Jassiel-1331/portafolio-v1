@@ -1,0 +1,301 @@
+---
+import { getCollection } from 'astro:content';
+import RuntimeMap from './mockups/RuntimeMap.svelte';
+import MissionLanes from './mockups/MissionLanes.svelte';
+import ErpModules from './mockups/ErpModules.svelte';
+import DataStory from './mockups/DataStory.svelte';
+
+const casos = (await getCollection('casos')).sort((a, b) => a.data.order - b.data.order);
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+
+<section id="trabajo" aria-labelledby="trabajo-titulo">
+  <div class="pin">
+    <div class="grid-lines" aria-hidden="true"></div>
+    <div class="track">
+      <article class="panel intro">
+        <div class="wrap">
+          <p class="hud" data-decode="[ TRABAJO SELECCIONADO ]">[ TRABAJO SELECCIONADO ]</p>
+          <h2 id="trabajo-titulo" class="serif">
+            Cuatro sistemas,<br /><em>cuatro maneras</em> de resolver.
+          </h2>
+          <p class="sub">
+            Cada pantalla se arma mientras bajas. Pasa el cursor por ellas: están vivas.
+          </p>
+          <ol class="index hud">
+            {casos.map((c) => <li><span>[ {pad(c.data.order)} ]</span>{c.data.title}</li>)}
+          </ol>
+        </div>
+      </article>
+
+      {
+        casos.map((c) => (
+          <article class="panel caso" data-id={c.data.mockup}>
+            <div class="wrap">
+              <div class="txt">
+                <p class="hud lbl">
+                  <span>[ {pad(c.data.order)} ]</span>
+                  <span>{c.data.kicker.toUpperCase()}</span>
+                </p>
+                <h3 class="serif">{c.data.headline}</h3>
+                <ol class="steps">
+                  {c.data.steps.map((s, i) => (
+                    <li>
+                      <b>{pad(i + 1)}</b>
+                      {s}
+                    </li>
+                  ))}
+                </ol>
+                <a class="btn ghost" href={`/trabajo/${c.id}`}>
+                  Ver el caso completo
+                  <span aria-hidden="true">→</span>
+                </a>
+              </div>
+              <div class="shot">
+                {c.data.mockup === 'runescope' && <RuntimeMap client:load />}
+                {c.data.mockup === 'mission' && <MissionLanes client:load />}
+                {c.data.mockup === 'erp' && <ErpModules client:load />}
+                {c.data.mockup === 'datos' && <DataStory client:load />}
+              </div>
+            </div>
+          </article>
+        ))
+      }
+    </div>
+    <div class="meter" aria-hidden="true"><span></span></div>
+  </div>
+</section>
+
+<script>
+  import { gsap, ScrollTrigger, onPage, decode } from '../lib/motion';
+
+  const send = (id: string, p: number) =>
+    window.dispatchEvent(new CustomEvent('panel:progress', { detail: { id, p } }));
+
+  const lightSteps = (panel: HTMLElement, p: number) => {
+    const items = panel.querySelectorAll('.steps li');
+    const n = items.length;
+    items.forEach((li, i) => li.classList.toggle('on', p >= (i + 0.5) / (n + 0.5)));
+  };
+
+  onPage(() => {
+    const section = document.querySelector<HTMLElement>('#trabajo');
+    if (!section) return;
+    const track = section.querySelector<HTMLElement>('.track')!;
+    const panels = gsap.utils.toArray<HTMLElement>('.panel.caso', section);
+    const last = new Map<string, number>();
+    const update = (panel: HTMLElement, p: number) => {
+      const id = panel.dataset.id!;
+      const v = Math.round(p * 1000) / 1000;
+      if (last.get(id) === v) return;
+      last.set(id, v);
+      send(id, v);
+      lightSteps(panel, v);
+      if (v > 0.05 && !panel.dataset.seen) {
+        panel.dataset.seen = '1';
+        panel.querySelectorAll<HTMLElement>('.lbl span').forEach((s) => decode(s));
+      }
+    };
+
+    const mm = gsap.matchMedia();
+
+    // Escritorio: las pantallas entran de lado. Entre una y otra hay una pausa en la que el mockup se arma.
+    mm.add('(min-width: 900px) and (prefers-reduced-motion: no-preference)', () => {
+      const MOVE = 1;
+      const HOLD = 1.6;
+      const tl = gsap.timeline({ defaults: { ease: 'none' } });
+      const segs: Array<{ panel: HTMLElement; start: number; end: number }> = [];
+
+      panels.forEach((panel, i) => {
+        const start = tl.duration();
+        tl.to(track, { xPercent: -100 * (i + 1) / (panels.length + 1), duration: MOVE });
+        tl.fromTo(
+          panel.querySelector('.shot'),
+          { x: '18vw', rotateY: -10 },
+          { x: 0, rotateY: 0, duration: MOVE, ease: 'power2.out' },
+          start,
+        );
+        tl.to({}, { duration: HOLD });
+        segs.push({ panel, start, end: tl.duration() });
+      });
+
+      ScrollTrigger.create({
+        trigger: section,
+        start: 'top top',
+        end: () => `+=${tl.duration() * innerHeight * 0.75}`,
+        pin: section.querySelector('.pin'),
+        scrub: 0.6,
+        animation: tl,
+        invalidateOnRefresh: true,
+        onUpdate: (self) => {
+          const t = self.progress * tl.duration();
+          segs.forEach(({ panel, start, end }) => {
+            // El mockup empieza a armarse cuando la pantalla va por la mitad del recorrido.
+            const from = start + MOVE * 0.55;
+            update(panel, gsap.utils.clamp(0, 1, (t - from) / (end - from)));
+          });
+          gsap.set('#trabajo .meter span', { scaleX: self.progress });
+        },
+      });
+    });
+
+    // Móvil: las pantallas se apilan y cada una se arma al pasar por ella.
+    mm.add('(max-width: 899px) and (prefers-reduced-motion: no-preference)', () => {
+      panels.forEach((panel) => {
+        ScrollTrigger.create({
+          trigger: panel.querySelector('.shot'),
+          start: 'top 85%',
+          end: 'bottom 45%',
+          scrub: 0.4,
+          onUpdate: (self) => update(panel, self.progress),
+        });
+      });
+    });
+
+    mm.add('(prefers-reduced-motion: reduce)', () => {
+      panels.forEach((panel) => lightSteps(panel, 1));
+    });
+
+    return () => mm.revert();
+  });
+</script>
+
+<style>
+  #trabajo {
+    position: relative;
+  }
+  .pin {
+    position: relative;
+    overflow: hidden;
+  }
+  .track {
+    display: flex;
+    width: calc(100vw * 5);
+  }
+  .panel {
+    width: 100vw;
+    min-height: 100svh;
+    display: flex;
+    align-items: center;
+    padding: 96px 0 72px;
+  }
+  .panel > .wrap {
+    width: 100%;
+  }
+
+  .intro h2 {
+    margin: 22px 0 24px;
+    font-size: clamp(48px, 7.4vw, 120px);
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+  }
+  .intro h2 em {
+    font-style: italic;
+    color: var(--ice);
+  }
+  .sub {
+    max-width: 30em;
+    margin: 0 0 48px;
+    font-size: 18px;
+    color: var(--ink-2);
+  }
+  .index {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 32px;
+  }
+  .index li {
+    display: flex;
+    gap: 10px;
+    color: var(--ink-2);
+  }
+  .index span {
+    color: var(--ice);
+  }
+
+  .caso .wrap {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    gap: clamp(32px, 4vw, 64px);
+    align-items: center;
+  }
+  .lbl {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 0;
+    color: var(--ice);
+  }
+  .caso h3 {
+    margin: 16px 0 8px;
+    font-size: clamp(32px, 3.4vw, 52px);
+    line-height: 1.05;
+    letter-spacing: -0.01em;
+  }
+  .steps {
+    list-style: none;
+    margin: 24px 0 32px;
+    padding: 0;
+    display: grid;
+    gap: 12px;
+  }
+  .steps li {
+    display: grid;
+    grid-template-columns: 28px 1fr;
+    gap: 10px;
+    color: var(--mut);
+    transition: color 0.4s;
+  }
+  .steps b {
+    font-family: var(--mono);
+    font-weight: 400;
+    font-size: 12px;
+    padding-top: 4px;
+  }
+  .steps li.on {
+    color: var(--ink);
+  }
+  .steps li.on b {
+    color: var(--ice);
+  }
+  .shot {
+    perspective: 1600px;
+  }
+
+  .meter {
+    position: absolute;
+    left: var(--gutter);
+    right: var(--gutter);
+    bottom: 28px;
+    height: 1px;
+    background: var(--line-2);
+  }
+  .meter span {
+    display: block;
+    height: 100%;
+    background: var(--ice);
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+  }
+
+  @media (max-width: 899px), (prefers-reduced-motion: reduce) {
+    .track {
+      display: block;
+      width: auto;
+    }
+    .panel {
+      width: auto;
+      min-height: 0;
+      padding: 72px 0;
+    }
+    .caso .wrap {
+      grid-template-columns: 1fr;
+    }
+    .meter {
+      display: none;
+    }
+  }
+</style>

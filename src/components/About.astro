@@ -1,0 +1,76 @@
+---
+const intro =
+  'Hola, soy Einer. Empecé manteniendo redes y servidores, y hoy construyo sistemas que usan empresas reales: un ERP con operaciones, CRM y finanzas, en web y móvil. Me siento con quien usa el sistema, modelo los datos y llevo cada cambio hasta producción.';
+
+const facts = [
+  { when: 'Hoy', title: 'Full-stack en CPT-SOFT', text: 'Next.js, Angular y React Native sobre APIs en Spring Boot y NestJS.' },
+  { when: 'Antes', title: 'Técnico de redes en Grupo V', text: 'Switches, enlaces y máquinas virtuales. Por eso también me ocupo del despliegue.' },
+  { when: 'En paralelo', title: 'Ingeniería con agentes', text: 'Diseño flujos donde agentes de IA planifican, programan y prueban, y una persona decide.' },
+];
+---
+
+<section id="sobre-mi" class="about">
+  <div class="wrap">
+    <p class="hud label" data-decode="[ SOBRE MÍ ]">[ SOBRE MÍ ]</p>
+    <p class="serif big" id="about-text">
+      {intro.split(' ').map((w) => <span class="w">{w} </span>)}
+    </p>
+    <div class="facts">
+      {
+        facts.map((f, i) => (
+          <div data-reveal data-delay={i * 0.08}>
+            <span class="hud">{f.when}</span>
+            <h3>{f.title}</h3>
+            <p>{f.text}</p>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<script>
+  import { gsap, onPage, reducedMotion } from '../lib/motion';
+
+  onPage(() => {
+    const text = document.getElementById('about-text');
+    if (!text || reducedMotion()) return;
+    gsap.fromTo(
+      text.querySelectorAll('.w'),
+      { opacity: 0.16 },
+      { opacity: 1, stagger: 0.05, ease: 'none', scrollTrigger: { trigger: text, start: 'top 80%', end: 'bottom 45%', scrub: true } },
+    );
+  });
+</script>
+
+<style>
+  .about {
+    position: relative;
+    padding: clamp(96px, 14vw, 200px) 0;
+  }
+  .label {
+    margin: 0 0 28px;
+  }
+  .big {
+    margin: 0;
+    font-size: clamp(28px, 3.6vw, 52px);
+    line-height: 1.2;
+    max-width: 22em;
+    text-wrap: pretty;
+  }
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 32px;
+    margin-top: 72px;
+  }
+  .facts h3 {
+    margin: 8px 0 6px;
+    font-size: 18px;
+    font-weight: 500;
+  }
+  .facts p {
+    margin: 0;
+    color: var(--mut);
+  }
+</style>

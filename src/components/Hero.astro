@@ -1,0 +1,188 @@
+---
+import Monogram from './Monogram.astro';
+
+const stack = ['Spring Boot', 'Next.js', 'Angular', 'NestJS', 'React Native', 'Docker', 'Oracle', 'Go'];
+// Posiciones en % dentro del inicio, en la franja superior derecha para no tapar el titular.
+const pos: Array<[number, number]> = [
+  [56, 13], [70, 22], [84, 12], [62, 31], [78, 34], [48, 24], [88, 27], [72, 7],
+];
+---
+
+<section id="inicio" class="hero">
+  <div class="grid-lines"></div>
+  <div class="em"><Monogram size={420} glow id="hero-em" /></div>
+  <div class="cards" aria-hidden="true">
+    {
+      stack.map((s, i) => (
+        <div class="card" style={`left:${pos[i][0]}%;top:${pos[i][1]}%`} data-depth={(i % 4) + 1}>
+          <i>FIG. {String(i + 1).padStart(2, '0')}</i>
+          <span>{s}</span>
+        </div>
+      ))
+    }
+  </div>
+  <div class="wrap body">
+    <h1 class="serif title">
+      <span class="indent"></span>Desarrollador full-stack. Construyo el software con el que las empresas operan, del
+      requerimiento al despliegue.
+    </h1>
+    <div class="ctas">
+      <a class="btn" href="#contacto">Hablemos</a>
+      <a class="btn ghost" href="#trabajo">Ver mi trabajo</a>
+    </div>
+    <div class="hud meta">
+      <span>Ciudad de Panamá · <time id="clock">--:--</time></span>
+      <span>Full-stack en CPT-SOFT · Abierto a empleo</span>
+      <span>Baja para continuar ↓</span>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { gsap, onPage } from '../lib/motion';
+
+  onPage(() => {
+    const hero = document.getElementById('inicio');
+    if (!hero) return;
+
+    const clock = document.getElementById('clock');
+    const tick = () => {
+      if (clock)
+        clock.textContent = new Intl.DateTimeFormat('es-PA', {
+          hour: '2-digit',
+          minute: '2-digit',
+          timeZone: 'America/Panama',
+        }).format(new Date());
+    };
+    tick();
+    const timer = window.setInterval(tick, 30_000);
+
+    const enter = () =>
+      gsap
+        .timeline()
+        .from('.hero .title', { y: 60, opacity: 0, duration: 1.2, ease: 'expo.out' })
+        .from('.hero .ctas > *, .hero .meta', { y: 20, opacity: 0, duration: 0.8, stagger: 0.08, ease: 'expo.out' }, 0.2)
+        .from('.hero .card', { y: 80, opacity: 0, rotate: () => gsap.utils.random(-14, 14), duration: 1.2, stagger: 0.06, ease: 'expo.out' }, 0.1);
+
+    if (document.getElementById('pre')) document.addEventListener('preloader:done', enter, { once: true });
+    else enter();
+
+    // La luz del monograma y las tarjetas siguen al puntero.
+    const light = hero.querySelector('.light');
+    const cards = gsap.utils.toArray<HTMLElement>('.hero .card');
+    const onMove = (e: PointerEvent) => {
+      const x = e.clientX / innerWidth;
+      const y = e.clientY / innerHeight;
+      if (light) gsap.to(light, { attr: { cx: 60 + x * 280, cy: 80 + y * 200 }, duration: 1.2, ease: 'power3.out', overwrite: true });
+      cards.forEach((c) => {
+        const d = Number(c.dataset.depth);
+        gsap.to(c, { x: (x - 0.5) * 18 * d, y: (y - 0.5) * 14 * d, duration: 1, ease: 'power3.out', overwrite: 'auto' });
+      });
+    };
+    window.addEventListener('pointermove', onMove);
+
+    gsap.to('.hero .em', { yPercent: 25, opacity: 0.3, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } });
+    gsap.to('.hero .cards', { yPercent: -30, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } });
+
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener('pointermove', onMove);
+    };
+  });
+</script>
+
+<style>
+  .hero {
+    position: relative;
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 120px 0 56px;
+    overflow: hidden;
+  }
+  .em {
+    position: absolute;
+    right: -6vw;
+    top: 2vh;
+    width: min(58vw, 680px);
+    pointer-events: none;
+  }
+  .em :global(svg) {
+    width: 100%;
+    height: auto;
+  }
+  .cards {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .card {
+    position: absolute;
+    width: 118px;
+    padding: 8px 10px 10px;
+    background: var(--bg-3);
+    border: 1px solid rgb(236 235 230 / 0.1);
+    border-radius: 4px;
+    box-shadow: 0 20px 40px rgb(0 0 0 / 0.45);
+  }
+  .card i {
+    display: block;
+    font-style: normal;
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--mut);
+  }
+  .card span {
+    display: block;
+    margin-top: 14px;
+    font-size: 14px;
+    font-weight: 500;
+  }
+  .body {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+  }
+  .title {
+    margin: 0;
+    font-size: clamp(34px, 5.4vw, 76px);
+    line-height: 1.08;
+    max-width: 14.5em;
+    text-wrap: balance;
+    text-shadow: 0 0 40px var(--bg), 0 0 80px var(--bg);
+  }
+  .indent {
+    display: inline-block;
+    width: 2.2em;
+  }
+  .ctas {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 36px;
+  }
+  .meta {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-top: 48px;
+  }
+  @media (max-width: 1100px) {
+    .card:nth-child(n + 6) {
+      display: none;
+    }
+  }
+  @media (max-width: 860px) {
+    .cards {
+      display: none;
+    }
+    .em {
+      width: 110vw;
+      right: -30vw;
+      top: 14vh;
+      opacity: 0.5;
+    }
+  }
+</style>

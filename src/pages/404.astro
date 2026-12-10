@@ -1,0 +1,32 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="Página no encontrada · Einer Mosquera" description="Esta página no existe.">
+  <section class="nf">
+    <div class="grid-lines" aria-hidden="true"></div>
+    <div class="wrap">
+      <p class="hud" data-decode="[ ERROR 404 ]">[ ERROR 404 ]</p>
+      <h1 class="serif">Esta página no existe.</h1>
+      <a class="btn" href="/">Volver al inicio</a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .nf {
+    position: relative;
+    min-height: 100svh;
+    display: flex;
+    align-items: center;
+  }
+  .wrap {
+    position: relative;
+    width: 100%;
+  }
+  h1 {
+    margin: 16px 0 36px;
+    font-size: clamp(48px, 7vw, 110px);
+    line-height: 1;
+  }
+</style>

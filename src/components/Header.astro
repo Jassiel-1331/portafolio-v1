@@ -1,0 +1,53 @@
+---
+const links = [
+  { href: '/#trabajo', label: 'Trabajo' },
+  { href: '/#sobre-mi', label: 'Sobre mí' },
+  { href: '/#contacto', label: 'Contacto' },
+];
+---
+
+<header class="top">
+  <a href="/" class="name" aria-label="Einer Mosquera, inicio">EINER MOSQUERA</a>
+  <nav aria-label="Principal">
+    {links.map((l) => <a href={l.href}>{l.label}</a>)}
+  </nav>
+</header>
+
+<style>
+  .top {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 50;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    padding: 20px var(--gutter);
+    mix-blend-mode: difference;
+    color: #fff;
+  }
+  .name {
+    font-weight: 600;
+    font-size: 13px;
+    letter-spacing: 0.06em;
+    text-decoration: none;
+  }
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 22px;
+    font-size: 14px;
+  }
+  nav a {
+    text-decoration: none;
+  }
+  @media (max-width: 560px) {
+    nav a:not(:last-child) {
+      display: none;
+    }
+  }
+  nav a:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+</style>
