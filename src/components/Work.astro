@@ -17,10 +17,10 @@ const pad = (n: number) => String(n).padStart(2, '0');
         <div class="wrap">
           <p class="hud" data-decode="[ TRABAJO SELECCIONADO ]">[ TRABAJO SELECCIONADO ]</p>
           <h2 id="trabajo-titulo" class="serif">
-            Cuatro sistemas,<br /><em>cuatro maneras</em> de resolver.
+            Cuatro sistemas,<br /><span class="accent">cuatro maneras</span> de resolver.
           </h2>
           <p class="sub">
-            Cada pantalla se arma mientras bajas. Pasa el cursor por ellas: están vivas.
+            Cada sistema es una app que puedes usar: baja para recorrerla o haz clic en su menú.
           </p>
           <ol class="index hud">
             {casos.map((c) => <li><span>[ {pad(c.data.order)} ]</span>{c.data.title}</li>)}
@@ -102,7 +102,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
     // Escritorio: las pantallas entran de lado. Entre una y otra hay una pausa en la que el mockup se arma.
     mm.add('(min-width: 900px) and (prefers-reduced-motion: no-preference)', () => {
       const MOVE = 1;
-      const HOLD = 1.6;
+      const HOLD = 4; // cada mockup tiene 4 pantallas internas
       const tl = gsap.timeline({ defaults: { ease: 'none' } });
       const segs: Array<{ panel: HTMLElement; start: number; end: number }> = [];
 
@@ -128,7 +128,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
       ScrollTrigger.create({
         trigger: section,
         start: 'top top',
-        end: () => `+=${tl.duration() * innerHeight * 0.75}`,
+        end: () => `+=${tl.duration() * innerHeight * 0.6}`,
         pin: section.querySelector('.pin'),
         scrub: 0.6,
         animation: tl,
@@ -188,6 +188,9 @@ const pad = (n: number) => String(n).padStart(2, '0');
   .panel > .wrap {
     width: 100%;
   }
+  .caso > .wrap {
+    max-width: 1480px;
+  }
 
   .intro h2 {
     margin: 22px 0 24px;
@@ -195,8 +198,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
     line-height: 0.95;
     letter-spacing: -0.02em;
   }
-  .intro h2 em {
-    font-style: italic;
+  .intro h2 .accent {
     color: var(--ice);
   }
   .sub {
@@ -224,8 +226,8 @@ const pad = (n: number) => String(n).padStart(2, '0');
 
   .caso .wrap {
     display: grid;
-    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
-    gap: clamp(32px, 4vw, 64px);
+    grid-template-columns: minmax(0, 3.3fr) minmax(0, 8.7fr);
+    gap: clamp(28px, 3vw, 48px);
     align-items: center;
   }
   .lbl {
@@ -237,7 +239,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
   }
   .caso h3 {
     margin: 16px 0 8px;
-    font-size: clamp(32px, 3.4vw, 52px);
+    font-size: clamp(30px, 2.9vw, 46px);
     line-height: 1.05;
     letter-spacing: -0.01em;
   }

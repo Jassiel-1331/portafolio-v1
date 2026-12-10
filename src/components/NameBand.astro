@@ -1,13 +1,9 @@
 ---
-// Tipografía gigante ligada al scroll: el nombre cruza la pantalla y la línea de abajo va en sentido contrario.
-const roles = ['Full-stack', 'ERP', 'APIs', 'Web y móvil', 'Despliegue', 'Agentes de IA'];
+// Tipografía gigante ligada al scroll: el nombre cruza la pantalla y su segunda vuelta se enciende.
 ---
 
 <section class="band" aria-label="Einer Mosquera">
   <p class="name serif" aria-hidden="true">Einer Mosquera <em>Einer Mosquera</em></p>
-  <p class="roles hud" aria-hidden="true">
-    {[...roles, ...roles, ...roles].map((r) => <span>{r}</span>)}
-  </p>
 </section>
 
 <script>
@@ -18,7 +14,6 @@ const roles = ['Full-stack', 'ERP', 'APIs', 'Web y móvil', 'Despliegue', 'Agent
     if (!band || reducedMotion()) return;
     const st = { trigger: band, start: 'top bottom', end: 'bottom top', scrub: 0.5 };
     gsap.fromTo(band.querySelector('.name'), { xPercent: 2 }, { xPercent: -46, ease: 'none', scrollTrigger: st });
-    gsap.fromTo(band.querySelector('.roles'), { xPercent: -30 }, { xPercent: 0, ease: 'none', scrollTrigger: st });
     // La segunda vuelta del nombre se va encendiendo en azul mientras cruza.
     gsap.fromTo(
       band.querySelector('.name em'),
@@ -47,28 +42,5 @@ const roles = ['Full-stack', 'ERP', 'APIs', 'Web y móvil', 'Despliegue', 'Agent
     margin-left: 0.3em;
     font-style: italic;
     color: rgb(236 235 230 / 0.08);
-  }
-  .roles {
-    display: flex;
-    gap: 0;
-    margin: clamp(18px, 2.4vw, 32px) 0 0;
-    white-space: nowrap;
-    font-size: clamp(12px, 1vw, 14px);
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-  }
-  .roles span {
-    flex-shrink: 0;
-    display: inline-flex;
-    align-items: center;
-  }
-  .roles span::after {
-    content: '';
-    width: 6px;
-    height: 6px;
-    margin: 0 28px;
-    border-radius: 50%;
-    background: var(--ice);
-    opacity: 0.6;
   }
 </style>

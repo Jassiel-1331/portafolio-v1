@@ -1,378 +1,424 @@
 <script lang="ts">
+  /**
+   * Runescope como mini app: importar un repo, construirlo aislado, ver su Runtime Map
+   * y someterlo a pruebas de carga. Las pantallas avanzan con el scroll y también con clics.
+   * Todas las cifras son datos de ejemplo.
+   */
   import BrowserFrame from './BrowserFrame.svelte';
-  import { panelProgress, span } from '../../lib/progress.svelte';
-
-  // Datos de ejemplo: una tienda ficticia levantada como Lab.
-  const nodes = [
-    { id: 'web', kind: 'web', name: 'Next.js', x: 20, y: 30, at: 0.1, detail: 'Frontend · 3 rutas observadas' },
-    { id: 'api', kind: 'api', name: 'Spring Boot', x: 50, y: 30, at: 0.22, detail: 'API REST · 14 endpoints' },
-    { id: 'db', kind: 'db', name: 'PostgreSQL', x: 80, y: 30, at: 0.34, detail: 'Base de datos · 9 tablas' },
-    { id: 'cache', kind: 'cache', name: 'Redis', x: 50, y: 64, at: 0.46, detail: 'Caché de sesiones' },
-    { id: 'worker', kind: 'worker', name: 'Cola de tareas', x: 80, y: 64, at: 0.56, detail: 'Envía correos de pedidos' },
-  ] as const;
-
-  const edges = [
-    { from: 'web', to: 'api', at: 0.22, calls: 820 },
-    { from: 'api', to: 'db', at: 0.34, calls: 610 },
-    { from: 'api', to: 'cache', at: 0.46, calls: 390 },
-    { from: 'cache', to: 'worker', at: 0.56, calls: 40, async: true },
-  ] as const;
-
-  const byId = Object.fromEntries(nodes.map((n) => [n.id, n]));
-  const W = 600;
-  const H = 360;
+  import ScreenDeck from './ScreenDeck.svelte';
+  import Icon from './runescope/Icon.svelte';
+  import ImportScreen from './runescope/ImportScreen.svelte';
+  import BuildScreen from './runescope/BuildScreen.svelte';
+  import MapScreen from './runescope/MapScreen.svelte';
+  import LoadScreen from './runescope/LoadScreen.svelte';
+  import { LAB } from './runescope/data';
+  import { panelProgress, deckState } from '../../lib/progress.svelte';
 
   const progress = panelProgress('runescope');
   const p = $derived(progress.value);
-  const live = $derived(p >= 0.68);
-  const k = $derived(span(p, 0.68, 0.95));
+  const N = 4;
+  const deck = deckState(() => p, N);
 
-  let tab = $state<'mapa' | 'carga'>('mapa');
-  let hover = $state<string | null>(null);
+  const screens = [
+    { id: 'importar', label: 'Importar', short: 'Importar', icon: 'import' },
+    { id: 'construir', label: 'Construir', short: 'Construir', icon: 'build' },
+    { id: 'mapa', label: 'Runtime Map', short: 'Mapa', icon: 'map' },
+    { id: 'carga', label: 'Pruebas de carga', short: 'Carga', icon: 'load' },
+  ] as const;
 
-  const touches = (e: (typeof edges)[number]) => hover !== null && (e.from === hover || e.to === hover);
-  const fmt = new Intl.NumberFormat('es-PA');
+  /** Avance local de la pantalla i: las anteriores quedan completas y las siguientes, por empezar. */
+  const lf = (i: number) => (i === deck.index ? deck.local : i < deck.index ? 1 : 0);
 
-  // Pruebas de carga de ejemplo: latencia p95 por escalón de usuarios virtuales.
-  const load = [
-    { vus: 10, ms: 38 },
-    { vus: 50, ms: 42 },
-    { vus: 100, ms: 57 },
-    { vus: 200, ms: 96 },
-    { vus: 400, ms: 210 },
-  ];
+  const built = $derived(p >= 0.49 || deck.index >= 2 || (deck.index === 1 && deck.local >= 0.95));
+  const started = $derived(built || p >= 0.125 || deck.index >= 1 || deck.local >= 0.5);
+  const status = $derived(built ? 'live' : started ? 'build' : 'idle');
+  const statusLabel = $derived(status === 'live' ? 'En marcha' : status === 'build' ? 'Construyendo' : 'Sin construir');
 </script>
 
-<BrowserFrame url="runescope.app/labs/tienda-demo">
+<BrowserFrame url={`runescope.app/acme/${LAB}/${screens[deck.index].id}`}>
   <div class="app">
-    <nav class="side" aria-label="Secciones del Lab">
-      <span class="muted">Labs</span>
-      <button class:on={tab === 'mapa'} onclick={() => (tab = 'mapa')}>Runtime Map</button>
-      <button class:on={tab === 'carga'} onclick={() => (tab = 'carga')}>Pruebas de carga</button>
-      <span class="muted">Registros</span>
-    </nav>
+    <header class="top">
+      <span class="logo" aria-hidden="true">
+        <svg viewBox="0 0 20 20" width="18" height="18"><path d="M10 1.5 18 6v8l-8 4.5L2 14V6l8-4.5Z" /><path d="M10 6v8M6.5 8 10 10l3.5-2" /></svg>
+      </span>
+      <nav class="crumbs" aria-label="Ruta">
+        <span class="c-org">acme</span>
+        <span class="sep">/</span>
+        <span class="c-lab">{LAB}</span>
+        <span class="sep">/</span>
+        {#key deck.index}
+          <span class="c-here">{screens[deck.index].label}</span>
+        {/key}
+      </nav>
+      <span class="status {status}" aria-live="polite"><i></i>{statusLabel}</span>
+    </header>
 
-    {#if tab === 'mapa'}
-      <div class="map">
-        <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden="true">
-          {#each edges as e}
-            {@const a = byId[e.from]}
-            {@const b = byId[e.to]}
-            {@const t = span(p, e.at - 0.08, e.at + 0.04)}
-            <line
-              x1={(a.x / 100) * W}
-              y1={(a.y / 100) * H}
-              x2={(a.x / 100) * W + ((b.x - a.x) / 100) * W * t}
-              y2={(a.y / 100) * H + ((b.y - a.y) / 100) * H * t}
-              class:async={e.async}
-              class:hot={touches(e)}
-              class:dim={hover !== null && !touches(e)}
-              class:flow={live}
-            />
+    <div class="body">
+      <nav class="side" aria-label="Secciones del Lab">
+        <div class="lab">
+          <span class="lab-k">Lab</span>
+          <b>{LAB}</b>
+          <span class="branch">main · 5 servicios</span>
+        </div>
+        <div class="items">
+          {#each screens as s, i}
+            <button aria-label={s.label} class:on={deck.index === i} aria-current={deck.index === i ? 'page' : undefined} onclick={() => deck.go(i)}>
+              <Icon name={s.icon} size={15} />
+              <span class="lbl">{s.label}</span><span class="lbl-s" aria-hidden="true">{s.short}</span>
+              {#if i < 2 && (i === 0 ? started : built)}<span class="done"><Icon name="check" size={12} /></span>{/if}
+            </button>
           {/each}
-        </svg>
+        </div>
+        <div class="foot">
+          <span class:on={built}><i></i>{built ? '5 contenedores' : 'Sin contenedores'}</span>
+          <span>red propia</span>
+        </div>
+      </nav>
 
-        {#each nodes as n}
-          {@const shown = p >= n.at - 0.06}
-          <button
-            class="node"
-            class:shown
-            class:live
-            class:dim={hover !== null && hover !== n.id && !edges.some((e) => touches(e) && (e.from === n.id || e.to === n.id))}
-            style={`left:${n.x}%;top:${n.y}%`}
-            onpointerenter={() => (hover = n.id)}
-            onpointerleave={() => (hover = null)}
-            onfocus={() => (hover = n.id)}
-            onblur={() => (hover = null)}
-            tabindex={shown ? 0 : -1}
-          >
-            <i>{n.kind}</i>{n.name}
-            <span class="st">{live ? 'en marcha' : 'esperando'}</span>
-            {#if hover === n.id && live}
-              <span class="tip">
-                {n.detail}
-                {#each edges.filter((e) => e.from === n.id) as e}
-                  <br />→ {byId[e.to].name}: {fmt.format(e.calls)} llamadas/min
-                {/each}
-              </span>
+      <div class="stage">
+        <ScreenDeck index={deck.index} count={N} label="Pantallas de Runescope">
+          {#snippet screen(i)}
+            {#if i === 0}
+              <ImportScreen t={lf(0)} onImport={() => deck.go(1)} />
+            {:else if i === 1}
+              <BuildScreen t={lf(1)} />
+            {:else if i === 2}
+              <MapScreen t={lf(2)} />
+            {:else}
+              <LoadScreen t={lf(3)} />
             {/if}
-          </button>
-        {/each}
-
-        <div class="kpis">
-          <div><b>{Math.round(k * 5)}</b>contenedores</div>
-          <div><b>{fmt.format(Math.round(k * 1860))}</b>llamadas/min</div>
-          <div><b>{Math.round(k * 42)} ms</b>p95 api</div>
-          <div class="note">datos de ejemplo</div>
-        </div>
+          {/snippet}
+        </ScreenDeck>
       </div>
-    {:else}
-      <div class="load">
-        <p class="hud">k6 · rampa de usuarios virtuales · p95 por escalón</p>
-        <div class="bars">
-          {#each load as l, i}
-            <div class="bar-row">
-              <span class="hud">{l.vus} VU</span>
-              <div class="track"><span class:warn={l.ms > 150} style={`width:${(l.ms / 220) * 100}%;animation-delay:${i * 70}ms`}></span></div>
-              <b>{l.ms} ms</b>
-            </div>
-          {/each}
-        </div>
-        <p class="hud note">datos de ejemplo · el umbral de 150 ms se cruza entre 200 y 400 VU</p>
-      </div>
-    {/if}
+    </div>
   </div>
 </BrowserFrame>
 
 <style>
   .app {
-    display: grid;
-    grid-template-columns: 150px 1fr;
-    height: clamp(320px, 42vh, 400px);
-  }
-  .side {
-    border-right: 1px solid var(--line);
-    padding: 16px 10px;
-    display: grid;
-    align-content: start;
-    gap: 4px;
-    font-size: 13px;
-  }
-  .side > * {
-    text-align: left;
-    padding: 6px 8px;
-    border-radius: 6px;
-  }
-  .side button {
-    border: 0;
-    background: none;
-    color: var(--mut);
-    transition: background 0.2s, color 0.2s;
-  }
-  .side button:hover {
+    display: flex;
+    flex-direction: column;
+    height: clamp(380px, 56vh, 520px);
+    background: #0f1114;
     color: var(--ink);
-  }
-  .side button.on {
-    background: rgb(143 211 255 / 0.08);
-    color: var(--ink);
-  }
-  .muted {
-    color: rgb(154 156 159 / 0.6);
+    font-family: var(--sans);
   }
 
-  .map {
-    position: relative;
-    background-image: radial-gradient(rgb(236 235 230 / 0.08) 1px, transparent 1px);
-    background-size: 22px 22px;
-  }
-  svg {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-  }
-  line {
-    stroke: var(--ice);
-    stroke-width: 1.5;
-    vector-effect: non-scaling-stroke;
-    transition: opacity 0.3s, stroke-width 0.3s;
-  }
-  line.async {
-    stroke-dasharray: 4 5;
-  }
-  line.flow:not(.async) {
-    stroke-dasharray: 10 6;
-    animation: flow 1.2s linear infinite;
-  }
-  line.hot {
-    stroke-width: 2.5;
-  }
-  line.dim {
-    opacity: 0.2;
-  }
-  @keyframes flow {
-    to {
-      stroke-dashoffset: -16;
-    }
-  }
-
-  .node {
-    position: absolute;
-    width: 132px;
-    padding: 10px 12px;
-    border-radius: 6px;
-    background: #181b20;
-    border: 1px solid rgb(236 235 230 / 0.12);
-    color: var(--ink);
-    font-size: 13px;
-    text-align: left;
-    transform: translate(-50%, -50%) scale(0.85);
-    opacity: 0;
-    transition: opacity 0.4s, transform 0.5s var(--ease-out), border-color 0.3s;
-    cursor: default;
-  }
-  .node.shown {
-    opacity: 1;
-    transform: translate(-50%, -50%) scale(1);
-  }
-  .node.shown.dim {
-    opacity: 0.35;
-  }
-  .node:hover,
-  .node:focus-visible {
-    border-color: rgb(143 211 255 / 0.5);
-    z-index: 2;
-  }
-  .node i {
-    display: block;
-    font-style: normal;
-    font-family: var(--mono);
-    font-size: 10px;
-    color: var(--mut);
-  }
-  .st {
+  .top {
     display: flex;
     align-items: center;
-    gap: 6px;
-    margin-top: 6px;
-    font-family: var(--mono);
-    font-size: 10px;
+    gap: 12px;
+    height: 40px;
+    flex: none;
+    padding: 0 14px;
+    border-bottom: 1px solid var(--line);
+  }
+  .logo {
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    background: linear-gradient(140deg, rgb(143 211 255 / 0.22), rgb(62 123 255 / 0.12));
+  }
+  .logo svg {
+    fill: none;
+    stroke: var(--ice);
+    stroke-width: 1.4;
+    stroke-linejoin: round;
+  }
+  .crumbs {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+    font-size: 12.5px;
+    white-space: nowrap;
+  }
+  .c-org {
     color: var(--mut);
   }
-  .st::before {
-    content: '';
+  .c-lab {
+    color: var(--ink-2);
+  }
+  .sep {
+    color: rgb(154 156 159 / 0.4);
+  }
+  .c-here {
+    color: var(--ink);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    animation: crumb 0.45s var(--ease-out);
+  }
+  @keyframes crumb {
+    from {
+      opacity: 0;
+      transform: translateX(6px);
+    }
+  }
+  .status {
+    margin-left: auto;
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    height: 22px;
+    padding: 0 9px;
+    border-radius: 99px;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    color: var(--mut);
+    background: rgb(236 235 230 / 0.05);
+    transition:
+      color 0.4s,
+      background 0.4s;
+  }
+  .status i {
     width: 6px;
     height: 6px;
     border-radius: 50%;
-    background: #3a3f46;
+    background: currentColor;
   }
-  .live .st {
-    color: var(--ice);
+  .status.build {
+    color: var(--warm);
+    background: rgb(255 122 69 / 0.1);
   }
-  .live .st::before {
-    background: var(--ice);
-    box-shadow: 0 0 10px var(--ice);
+  .status.build i {
+    animation: pulse 1.1s ease-in-out infinite;
   }
-  .tip {
-    position: absolute;
-    left: 50%;
-    top: calc(100% + 8px);
-    translate: -50% 0;
-    width: max-content;
-    max-width: 230px;
-    padding: 10px 12px;
-    border-radius: 6px;
-    background: #0b0c0e;
-    box-shadow: 0 12px 32px rgb(0 0 0 / 0.6);
-    font-family: var(--mono);
-    font-size: 11px;
-    line-height: 1.5;
-    color: var(--ink-2);
+  .status.live {
+    color: #7ee0a8;
+    background: rgb(126 224 168 / 0.08);
   }
-
-  .kpis {
-    position: absolute;
-    left: 16px;
-    right: 16px;
-    bottom: 14px;
-    display: flex;
-    gap: 24px;
-    flex-wrap: wrap;
-    font-family: var(--mono);
-    font-size: 11px;
-    color: var(--mut);
+  .status.live i {
+    box-shadow: 0 0 8px #7ee0a8;
   }
-  .kpis b {
-    display: block;
-    font-family: var(--sans);
-    font-size: 20px;
-    font-weight: 500;
-    color: var(--ink);
-    font-variant-numeric: tabular-nums;
-  }
-  .note {
-    margin-left: auto;
-    align-self: flex-end;
-  }
-
-  .load {
-    padding: 22px 24px;
-    display: grid;
-    align-content: start;
-    gap: 18px;
-  }
-  .load .hud {
-    margin: 0;
-  }
-  .bars {
-    display: grid;
-    gap: 12px;
-  }
-  .bar-row {
-    display: grid;
-    grid-template-columns: 64px 1fr 64px;
-    gap: 12px;
-    align-items: center;
-    font-size: 13px;
-  }
-  .bar-row b {
-    font-weight: 500;
-    text-align: right;
-    font-variant-numeric: tabular-nums;
-  }
-  .track {
-    height: 10px;
-    border-radius: 999px;
-    background: #181b20;
-    overflow: hidden;
-  }
-  .track span {
-    display: block;
-    height: 100%;
-    border-radius: inherit;
-    background: var(--ice);
-    animation: grow 0.8s var(--ease-out) backwards;
-  }
-  .track span.warn {
-    background: var(--warm);
-  }
-  @keyframes grow {
-    from {
-      width: 0;
+  @keyframes pulse {
+    50% {
+      opacity: 0.25;
     }
   }
-  .load .note {
-    margin: 0;
+
+  .body {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 166px minmax(0, 1fr);
+  }
+  .side {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 14px 10px 12px;
+    background: #0c0e10;
+    border-right: 1px solid var(--line);
+    min-width: 0;
+  }
+  .lab {
+    display: grid;
+    gap: 1px;
+    padding: 2px 8px 0;
+  }
+  .lab-k {
+    font-family: var(--mono);
+    font-size: 9.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--mut);
+  }
+  .lab b {
+    font-weight: 500;
+    font-size: 13.5px;
+  }
+  .branch {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--mut);
+  }
+  .items {
+    display: grid;
+    gap: 2px;
+  }
+  .items button {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    height: 32px;
+    padding: 0 8px;
+    border: 0;
+    border-radius: 7px;
+    background: none;
+    color: var(--mut);
+    font: 13px var(--sans);
+    text-align: left;
+    cursor: pointer;
+    transition:
+      background 0.25s,
+      color 0.25s;
+  }
+  .items button:hover {
+    color: var(--ink);
+    background: rgb(236 235 230 / 0.03);
+  }
+  .items button.on {
+    color: var(--ink);
+    background: rgb(143 211 255 / 0.08);
+  }
+  .items button.on::before {
+    content: '';
+    position: absolute;
+    left: -10px;
+    top: 8px;
+    bottom: 8px;
+    width: 2px;
+    border-radius: 2px;
+    background: var(--ice);
+  }
+  .items button.on :global(svg) {
+    color: var(--ice);
+  }
+  .items button:focus-visible {
+    outline: 2px solid var(--ice);
+    outline-offset: -2px;
+  }
+  .lbl {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .lbl-s {
+    display: none;
+  }
+  .done {
+    margin-left: auto;
+    display: flex;
+    color: #7ee0a8;
+    animation: pop 0.4s var(--ease-out);
+  }
+  @keyframes pop {
+    from {
+      opacity: 0;
+      scale: 0.5;
+    }
+  }
+  .foot {
+    margin-top: auto;
+    display: grid;
+    gap: 4px;
+    padding: 10px 8px 0;
+    border-top: 1px solid var(--line);
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--mut);
+  }
+  .foot span {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .foot i {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: #3a3f46;
+    transition: background 0.4s;
+  }
+  .foot .on {
+    color: var(--ink-2);
+  }
+  .foot .on i {
+    background: #7ee0a8;
+  }
+  .foot span:last-child {
+    padding-left: 11px;
+  }
+
+  .stage {
+    min-width: 0;
+    min-height: 0;
+  }
+
+  @media (max-width: 900px) and (min-width: 641px) {
+    .body {
+      grid-template-columns: 52px minmax(0, 1fr);
+    }
+    .lab,
+    .lbl,
+    .done,
+    .foot {
+      display: none;
+    }
+    .items button {
+      justify-content: center;
+      padding: 0;
+    }
   }
 
   @media (max-width: 640px) {
     .app {
-      grid-template-columns: 1fr;
       height: auto;
     }
-    .side {
-      display: flex;
-      border-right: 0;
-      border-bottom: 1px solid var(--line);
-      padding: 8px;
-      overflow-x: auto;
+    .top {
+      padding: 0 10px;
+      gap: 8px;
     }
-    .side .muted {
+    .c-org,
+    .c-org + .sep {
       display: none;
     }
-    .map {
-      height: 320px;
+    .crumbs {
+      font-size: 11.5px;
     }
-    .node {
-      width: 96px;
-      padding: 8px;
-      font-size: 11px;
+    .status {
+      font-size: 10px;
+      padding: 0 7px;
     }
-    .kpis {
-      gap: 14px;
+    .body {
+      display: flex;
+      flex-direction: column;
     }
-    .kpis b {
-      font-size: 16px;
+    .side {
+      padding: 6px;
+      border-right: 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .lab,
+    .foot,
+    .done {
+      display: none;
+    }
+    .items {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    .items button {
+      flex-direction: column;
+      justify-content: center;
+      gap: 3px;
+      height: 46px;
+      padding: 0 2px;
+      font-size: 10.5px;
+    }
+    .items button.on::before {
+      left: 30%;
+      right: 30%;
+      top: auto;
+      bottom: -6px;
+      width: auto;
+      height: 2px;
+    }
+    .lbl {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    .lbl-s {
+      display: block;
+    }
+    .stage {
+      height: 540px;
     }
   }
 </style>
