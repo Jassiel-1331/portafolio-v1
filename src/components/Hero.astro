@@ -1,212 +1,287 @@
 ---
 import DeployCard from './hero/DeployCard.svelte';
 
-// Tarjetas del stack que flotan alrededor de la tarjeta principal, en posiciones fijas y alineadas.
-const chips = [
-  { n: '01', t: 'Spring Boot', pos: 'tl' },
-  { n: '02', t: 'Next.js', pos: 'tr' },
-  { n: '03', t: 'React Native', pos: 'bl' },
-  { n: '04', t: 'Docker', pos: 'br' },
-];
+const headline = 'Construyo el software con el que las empresas operan, del requerimiento al despliegue.';
+const words = headline.split(' ');
+// Palabras que se destacan en azul dentro del titular.
+const accent = new Set(['software', 'despliegue.']);
 
-const facts = [
-  { k: 'Ahora', v: 'Full-stack en CPT-SOFT' },
-  { k: 'Base', v: 'Ciudad de Panamá' },
-  { k: 'Busco', v: 'Empleo full-stack, remoto o presencial' },
+// Tarjetas del stack repartidas por la franja superior, cada una con su profundidad para el paralaje.
+const stack: Array<{ t: string; x: number; y: number; r: number; d: number }> = [
+  { t: 'Spring Boot', x: 4, y: 12, r: -4, d: 3 },
+  { t: 'Next.js', x: 17, y: 6, r: 3, d: 1 },
+  { t: 'Angular', x: 30, y: 15, r: -2, d: 2 },
+  { t: 'NestJS', x: 43, y: 7, r: 4, d: 3 },
+  { t: 'React Native', x: 12, y: 21, r: 2, d: 2 },
+  { t: 'Oracle', x: 37, y: 22, r: -5, d: 1 },
+  { t: 'Docker', x: 52, y: 17, r: -3, d: 2 },
+  { t: 'Go', x: 24, y: 23, r: 5, d: 3 },
 ];
 ---
 
 <section id="inicio" class="hero">
-  <div class="wrap grid">
-    <div class="txt">
-      <p class="avail" data-reveal><span class="pulse" aria-hidden="true"></span>Disponible para nuevas oportunidades</p>
-      <h1 data-reveal data-delay="0.05">
-        Einer Mosquera
-        <span class="role serif">Desarrollador full-stack</span>
-      </h1>
-      <p class="lead" data-reveal data-delay="0.1">
-        Construyo sistemas empresariales completos, de la reunión con el usuario al despliegue: ERP, APIs, web y móvil.
-      </p>
-      <div class="ctas" data-reveal data-delay="0.15">
+  <div class="grid-lines" aria-hidden="true"></div>
+  <div class="glow" aria-hidden="true"></div>
+
+  <div class="cards" aria-hidden="true">
+    {
+      stack.map((s, i) => (
+        <div class="card" style={`left:${s.x}%;top:${s.y}%;--r:${s.r}deg;--f:${i * 0.9}s`} data-depth={s.d}>
+          <i>FIG. {String(i + 1).padStart(2, '0')}</i>
+          <span>{s.t}</span>
+        </div>
+      ))
+    }
+  </div>
+
+  <div class="deploy" data-depth="1.5">
+    <DeployCard client:load />
+  </div>
+
+  <div class="body">
+    <p class="who">
+      <span class="dot" aria-hidden="true"></span>
+      Einer Mosquera · Desarrollador full-stack · Disponible
+    </p>
+    <h1 class="title serif" aria-label={headline}>
+      <span class="indent" aria-hidden="true"></span>{
+        words.map((w) => (
+          <span class:list={['wm', { acc: accent.has(w) }]} aria-hidden="true">
+            <span>{w}</span>
+          </span>
+        ))
+      }
+    </h1>
+    <div class="foot">
+      <div class="ctas">
         <a class="btn" href="#proyectos">Ver proyectos</a>
         <a class="btn ghost" href="#contacto">Contactar</a>
       </div>
-      <dl class="facts" data-reveal data-delay="0.2">
-        {
-          facts.map((f) => (
-            <div>
-              <dt>{f.k}</dt>
-              <dd>{f.v}</dd>
-            </div>
-          ))
-        }
-      </dl>
-    </div>
-    <div class="side" data-reveal data-delay="0.2">
-      <DeployCard client:load />
-      {
-        chips.map((c, i) => (
-          <div class={`chip ${c.pos}`} style={`--d:${i * 0.7}s`} aria-hidden="true">
-            <i>FIG. {c.n}</i>
-            <span>{c.t}</span>
-          </div>
-        ))
-      }
+      <div class="meta hud">
+        <span>Ciudad de Panamá · <time id="clock">--:--</time></span>
+        <span>Hoy en CPT-SOFT</span>
+        <span>Baja ↓</span>
+      </div>
     </div>
   </div>
 </section>
 
+<script>
+  import { gsap, onPage, reducedMotion } from '../lib/motion';
+
+  onPage(() => {
+    const hero = document.getElementById('inicio');
+    if (!hero) return;
+
+    const clock = document.getElementById('clock');
+    const tick = () => {
+      if (clock)
+        clock.textContent = new Intl.DateTimeFormat('es-PA', {
+          hour: '2-digit',
+          minute: '2-digit',
+          timeZone: 'America/Panama',
+        }).format(new Date());
+    };
+    tick();
+    const timer = window.setInterval(tick, 30_000);
+    if (reducedMotion()) return () => window.clearInterval(timer);
+
+    // Entrada: el titular sube palabra por palabra y las tarjetas caen girando a su sitio.
+    gsap
+      .timeline({ delay: 0.15 })
+      .from('.hero .title .wm > span', { yPercent: 115, duration: 1.1, stagger: 0.04, ease: 'expo.out' })
+      .from('.hero .who, .hero .foot', { y: 16, opacity: 0, duration: 0.7, stagger: 0.1, ease: 'power3.out' }, 0.2)
+      .from(
+        '.hero .card',
+        { y: -60, opacity: 0, rotate: () => gsap.utils.random(-25, 25), duration: 1.2, stagger: 0.05, ease: 'expo.out' },
+        0.1,
+      )
+      .from('.hero .deploy', { x: 80, opacity: 0, rotate: 6, duration: 1.2, ease: 'expo.out' }, 0.3);
+
+    // Paralaje con el puntero.
+    const layers = gsap.utils.toArray<HTMLElement>('.hero [data-depth]');
+    const movers = layers.map((el) => ({
+      x: gsap.quickTo(el, 'x', { duration: 1, ease: 'power3.out' }),
+      y: gsap.quickTo(el, 'y', { duration: 1, ease: 'power3.out' }),
+      d: Number(el.dataset.depth),
+    }));
+    const onMove = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse') return;
+      const nx = e.clientX / innerWidth - 0.5;
+      const ny = e.clientY / innerHeight - 0.5;
+      movers.forEach((m) => {
+        m.x(nx * 16 * m.d);
+        m.y(ny * 12 * m.d);
+      });
+    };
+    window.addEventListener('pointermove', onMove);
+
+    // Al bajar, las tarjetas se dispersan hacia arriba a distintas velocidades y el titular se aleja.
+    const st = { trigger: hero, start: 'top top', end: 'bottom top', scrub: 0.4 };
+    gsap.utils.toArray<HTMLElement>('.hero .card').forEach((c) => {
+      gsap.to(c, { yPercent: -120 * Number(c.dataset.depth), rotate: '+=12', ease: 'none', scrollTrigger: st });
+    });
+    gsap.to('.hero .deploy', { yPercent: -25, rotate: -3, ease: 'none', scrollTrigger: st });
+    gsap.to('.hero .body', { yPercent: 18, opacity: 0.2, ease: 'none', scrollTrigger: st });
+
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener('pointermove', onMove);
+    };
+  });
+</script>
+
 <style>
   .hero {
-    padding: clamp(120px, 16vh, 180px) 0 clamp(64px, 8vw, 110px);
-    background:
-      radial-gradient(60% 50% at 85% 20%, rgb(62 123 255 / 0.12), transparent 70%),
-      var(--bg);
-  }
-  .grid {
-    display: grid;
-    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-    gap: clamp(40px, 6vw, 88px);
-    align-items: center;
-  }
-  .avail {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    margin: 0 0 22px;
-    padding: 6px 12px 6px 10px;
-    border-radius: 999px;
-    background: rgb(74 222 128 / 0.08);
-    color: #86efac;
-    font-size: 13px;
-  }
-  .pulse {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: #4ade80;
-    box-shadow: 0 0 0 0 rgb(74 222 128 / 0.5);
-    animation: ping 2s ease-out infinite;
-  }
-  @keyframes ping {
-    to {
-      box-shadow: 0 0 0 8px rgb(74 222 128 / 0);
-    }
-  }
-  h1 {
-    margin: 0;
-    font-size: clamp(44px, 6vw, 80px);
-    font-weight: 600;
-    line-height: 1;
-    letter-spacing: -0.035em;
-  }
-  .role {
-    display: block;
-    margin-top: 10px;
-    font-size: clamp(30px, 3.6vw, 48px);
-    letter-spacing: -0.01em;
-    color: var(--ice);
-  }
-  .lead {
-    max-width: 30em;
-    margin: 24px 0 0;
-    font-size: clamp(17px, 1.4vw, 19px);
-    color: var(--ink-2);
-  }
-  .ctas {
-    display: flex;
-    gap: 12px;
-    flex-wrap: wrap;
-    margin-top: 32px;
-  }
-  .facts {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 14px 36px;
-    margin: 44px 0 0;
-  }
-  dt {
-    font-size: 12px;
-    color: var(--mut);
-  }
-  dd {
-    margin: 2px 0 0;
-    font-size: 14px;
-  }
-  .side {
     position: relative;
-    padding: 60px 0;
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 110px var(--gutter) 44px;
+    overflow: hidden;
   }
-  .chip {
+  .glow {
     position: absolute;
-    z-index: 2;
-    width: 124px;
-    padding: 8px 12px 10px;
-    border-radius: 10px;
-    background: rgb(24 27 32 / 0.92);
-    backdrop-filter: blur(6px);
-    box-shadow:
-      0 0 0 1px rgb(236 235 230 / 0.1),
-      0 18px 40px -16px rgb(0 0 0 / 0.8);
-    font-size: 13px;
-    animation: float 7s ease-in-out infinite;
-    animation-delay: calc(var(--d) * -1);
+    right: -10vw;
+    top: -20vh;
+    width: 70vw;
+    height: 80vh;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgb(62 123 255 / 0.16), transparent);
+    pointer-events: none;
   }
-  .chip i {
+  .cards {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .card {
+    position: absolute;
+    width: 128px;
+    padding: 9px 12px 11px;
+    border-radius: 6px;
+    background: rgb(22 25 29 / 0.92);
+    box-shadow:
+      0 0 0 1px rgb(236 235 230 / 0.09),
+      0 24px 48px -12px rgb(0 0 0 / 0.7);
+    rotate: var(--r);
+  }
+  .card i {
     display: block;
     font-style: normal;
     font-family: var(--mono);
     font-size: 10px;
     color: var(--mut);
   }
-  .tl {
-    top: 0;
-    left: -40px;
+  .card span {
+    display: block;
+    margin-top: 14px;
+    font-size: 14px;
+    font-weight: 500;
   }
-  .tr {
-    top: 0;
-    right: -24px;
+  .deploy {
+    position: absolute;
+    right: var(--gutter);
+    top: 13vh;
+    width: min(340px, 28vw);
+    rotate: 2deg;
+    z-index: 1;
   }
-  .bl {
-    bottom: 0;
-    left: -24px;
+  .body {
+    position: relative;
+    z-index: 2;
   }
-  .br {
-    bottom: 0;
-    right: -40px;
+  .who {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 22px;
+    font-size: 14px;
+    color: var(--ink-2);
   }
-  @keyframes float {
-    50% {
-      transform: translateY(-8px);
-    }
+  .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--ice);
+    box-shadow: 0 0 12px var(--ice);
+  }
+  .title {
+    margin: 0;
+    max-width: calc(100vw - 2 * var(--gutter) - min(340px, 28vw) - 40px);
+    font-size: clamp(40px, min(5.2vw, 9vh), 92px);
+    line-height: 1.02;
+    letter-spacing: -0.025em;
+    text-wrap: pretty;
+    text-shadow: 0 0 40px var(--bg);
+  }
+  .indent {
+    display: inline-block;
+    width: 2.4em;
+  }
+  .wm {
+    display: inline-block;
+    overflow: hidden;
+    vertical-align: top;
+    padding-bottom: 0.12em;
+    margin-bottom: -0.12em;
+  }
+  .wm > span {
+    display: inline-block;
+  }
+  .wm::after {
+    content: '\00a0';
+  }
+  .wm.acc {
+    font-style: italic;
+    color: var(--ice);
+  }
+  .foot {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    flex-wrap: wrap;
+    margin-top: 40px;
+  }
+  .ctas {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .meta {
+    display: flex;
+    gap: 28px;
+    flex-wrap: wrap;
   }
   @media (max-width: 1200px) {
-    .tl,
-    .bl {
-      left: -12px;
-    }
-    .tr,
-    .br {
-      right: -12px;
-    }
-  }
-  @media (max-width: 900px) {
-    .grid {
-      grid-template-columns: 1fr;
-    }
-  }
-  @media (max-width: 560px) {
-    .chip {
+    .card:nth-child(n + 6) {
       display: none;
     }
-    .side {
-      padding: 0;
-    }
   }
-  @media (prefers-reduced-motion: reduce) {
-    .pulse,
-    .chip {
-      animation: none;
+  @media (max-width: 960px) {
+    .cards {
+      display: none;
+    }
+    .title {
+      max-width: none;
+    }
+    .deploy {
+      position: relative;
+      right: auto;
+      top: auto;
+      width: 100%;
+      max-width: 420px;
+      rotate: 0deg;
+      margin: 0 0 40px;
+    }
+    .hero {
+      justify-content: flex-start;
+    }
+    .deploy {
+      order: 2;
+      margin: 48px 0 0;
     }
   }
 </style>
