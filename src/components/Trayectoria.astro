@@ -12,21 +12,17 @@ const hitos = [
   { lane: 0, when: 'Hoy', t: 'En titulación', d: 'Disponible para nuevas oportunidades.', now: true },
 ];
 
-const principios = [
-  { t: 'Primero el proceso', d: 'Entiendo cómo trabaja quien usará el sistema antes de diseñar pantallas.' },
-  { t: 'Decisiones por escrito', d: 'Documento el porqué y el costo de cada decisión importante.' },
-  { t: 'Hasta producción', d: 'Un cambio está listo cuando corre en el servidor y alguien lo usa.' },
-];
 ---
 
-<section id="trayectoria" class="section alt">
-  <div class="wrap two">
+<section id="trayectoria" class="section" data-tone="#1A1D22">
+  <div class="wrap">
     <div>
       <header class="section-head" data-reveal>
         <div>
           <p class="eyebrow">Trayectoria</p>
           <h2>Cómo llegué hasta aquí</h2>
         </div>
+        <p>La línea principal es formación y trabajo. Los proyectos propios salen en una rama aparte.</p>
       </header>
       <div class="git" data-git>
         <svg class="rails" aria-hidden="true"></svg>
@@ -50,19 +46,6 @@ const principios = [
       </div>
     </div>
 
-    <aside class="how" data-reveal data-delay="0.1" aria-labelledby="como-trabajo">
-      <p class="eyebrow" id="como-trabajo">Cómo trabajo</p>
-      <ul>
-        {
-          principios.map((p) => (
-            <li>
-              <h3>{p.t}</h3>
-              <p>{p.d}</p>
-            </li>
-          ))
-        }
-      </ul>
-    </aside>
   </div>
 </section>
 
@@ -169,15 +152,6 @@ const principios = [
 </script>
 
 <style>
-  .alt {
-    background: var(--bg-2);
-  }
-  .two {
-    display: grid;
-    grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
-    gap: clamp(40px, 6vw, 96px);
-    align-items: start;
-  }
   .git {
     position: relative;
   }
@@ -226,7 +200,7 @@ const principios = [
     width: 14px;
     height: 14px;
     border-radius: 50%;
-    background: var(--bg-2);
+    background: #1a1d22;
     box-shadow: inset 0 0 0 2px var(--line-2);
     transition:
       background 0.4s,
@@ -309,40 +283,42 @@ const principios = [
     margin: 0;
     color: var(--ink-2);
   }
-  .how {
-    position: sticky;
-    top: 110px;
-    padding: 28px;
-    border-radius: 16px;
-    background: var(--bg-3);
-  }
-  .how ul {
-    list-style: none;
-    margin: 18px 0 0;
-    padding: 0;
-    display: grid;
-    gap: 22px;
-  }
-  .how h3 {
-    margin: 0 0 4px;
-    font-size: 16px;
-  }
-  .how p {
-    margin: 0;
-    font-size: 15px;
-    color: var(--mut);
-  }
   @media (prefers-reduced-motion: reduce) {
     .body {
       transition: none;
     }
   }
-  @media (max-width: 900px) {
-    .two {
-      grid-template-columns: 1fr;
+  /* En pantallas anchas la línea va al centro: el trabajo a la izquierda, los proyectos a la derecha. */
+  @media (min-width: 861px) {
+    .git li {
+      grid-template-columns: minmax(0, 1fr) 160px minmax(0, 1fr);
+      padding-bottom: clamp(44px, 8vh, 80px);
     }
-    .how {
-      position: static;
+    .dot {
+      top: 6px;
+      left: calc(50% - 40px - 7px);
+    }
+    .lane-1 .dot {
+      left: calc(50% + 40px - 7px);
+    }
+    .lane-0 .body {
+      grid-column: 1;
+      text-align: right;
+      transform: translateX(-28px);
+    }
+    .lane-1 .body {
+      grid-column: 3;
+      transform: translateX(28px);
+    }
+    .git h3 {
+      font-size: clamp(22px, 2vw, 30px);
+      letter-spacing: -0.015em;
+    }
+    .when {
+      font-size: 14px;
+    }
+    .git li p {
+      font-size: 17px;
     }
   }
   @media (max-width: 560px) {

@@ -1,57 +1,62 @@
 ---
 import DeployCard from './hero/DeployCard.svelte';
-import Logo from './Logo.astro';
-import { logo } from '../lib/logos';
 
 const headline = 'Construyo el software con el que las empresas operan, del requerimiento al despliegue.';
 const words = headline.split(' ');
 // Palabras que se destacan en azul dentro del titular.
 const accent = new Set(['software', 'despliegue.']);
 
-// Grafo de tecnologías: frontend a la izquierda, backend al centro, datos e infraestructura a la derecha.
-const nodes: Array<{ id: string; x: number; y: number }> = [
-  { id: 'next', x: 3, y: 16 },
-  { id: 'angular', x: 5, y: 60 },
-  { id: 'react', x: 19, y: 86 },
-  { id: 'nestjs', x: 29, y: 30 },
-  { id: 'springboot', x: 37, y: 74 },
-  { id: 'postgresql', x: 55, y: 14 },
-  { id: 'oracle', x: 59, y: 58 },
-  { id: 'docker', x: 79, y: 38 },
+/**
+ * Grafo de cualidades: cómo trabajo, unido hasta la tarjeta de despliegue.
+ * x/y en % del campo; z es la profundidad (0 cerca, 2 lejos).
+ */
+const nodes = [
+  { id: 'proceso', t: 'Entiendo el proceso', d: 'Hablo con quien usará el sistema antes de diseñar pantallas.', x: 1, y: 12, z: 1 },
+  { id: 'producto', t: 'Pienso en producto', d: 'Cada pantalla resuelve una tarea concreta de alguien.', x: 11, y: 64, z: 0 },
+  { id: 'decisiones', t: 'Decisiones por escrito', d: 'Dejo el porqué y el costo de cada decisión importante.', x: 24, y: 28, z: 2 },
+  { id: 'aprendo', t: 'Aprendo rápido', d: 'Del ERP sobre Oracle a agentes de IA en Go.', x: 29, y: 88, z: 1 },
+  { id: 'mantenible', t: 'Código que se mantiene', d: 'Arquitectura clara para que otra persona pueda seguirla.', x: 41, y: 56, z: 0 },
+  { id: 'pruebas', t: 'Pruebas antes de entregar', d: 'Lo que llega a producción ya pasó por pruebas.', x: 51, y: 10, z: 1 },
+  { id: 'produccion', t: 'Hasta producción', d: 'Un cambio está listo cuando corre y alguien lo usa.', x: 59, y: 80, z: 2 },
 ];
 const edges: Array<[string, string]> = [
-  ['next', 'nestjs'],
-  ['react', 'nestjs'],
-  ['angular', 'springboot'],
-  ['nestjs', 'postgresql'],
-  ['springboot', 'oracle'],
-  ['nestjs', 'springboot'],
-  ['postgresql', 'docker'],
-  ['oracle', 'docker'],
+  ['proceso', 'producto'],
+  ['proceso', 'decisiones'],
+  ['producto', 'mantenible'],
+  ['decisiones', 'mantenible'],
+  ['aprendo', 'mantenible'],
+  ['mantenible', 'pruebas'],
+  ['mantenible', 'produccion'],
+  ['pruebas', 'deploy'],
+  ['produccion', 'deploy'],
 ];
-const label = (id: string) => (id === 'react' ? 'React Native' : logo(id).title);
 ---
 
-<section id="inicio" class="hero">
+<section id="inicio" class="hero" data-tone="#0B0C0E">
   <div class="grid-lines" aria-hidden="true"></div>
   <div class="glow" aria-hidden="true"></div>
 
-  <div class="deploy" data-depth="1.5">
-    <DeployCard client:load />
+  <div class="field" id="cualidades" data-edges={JSON.stringify(edges)}>
+    <svg class="wires" aria-hidden="true"></svg>
+    <ul class="nodes" aria-label="Cómo trabajo">
+      {
+        nodes.map((n, i) => (
+          <li class="node" data-id={n.id} data-z={n.z} tabindex="0" style={`--x:${n.x}%;--y:${n.y}%`}>
+            <span class="i" aria-hidden="true">
+              {String(i + 1).padStart(2, '0')}
+            </span>
+            <span class="t">{n.t}</span>
+            <span class="d">{n.d}</span>
+          </li>
+        ))
+      }
+    </ul>
+    <div class="node deploy" data-id="deploy" data-z="0">
+      <DeployCard client:load />
+    </div>
   </div>
 
   <div class="body">
-    <div class="graph" aria-label="Tecnologías con las que trabajo" role="img" data-edges={JSON.stringify(edges)}>
-      <svg class="wires" aria-hidden="true"></svg>
-      {
-        nodes.map((n) => (
-          <div class="node" data-id={n.id} style={`left:${n.x}%;top:${n.y}%`}>
-            <Logo slug={n.id} size={18} />
-            <span>{label(n.id)}</span>
-          </div>
-        ))
-      }
-    </div>
     <p class="who">
       <span class="dot" aria-hidden="true"></span>
       Einer Mosquera · Desarrollador full-stack · Disponible
@@ -81,53 +86,12 @@ const label = (id: string) => (id === 'react' ? 'React Native' : logo(id).title)
 
 <script>
   import { gsap, onPage, reducedMotion } from '../lib/motion';
-
-  const NS = 'http://www.w3.org/2000/svg';
-
-  /** Dibuja las conexiones del grafo midiendo el centro real de cada nodo. */
-  function wire(graph: HTMLElement) {
-    const svg = graph.querySelector<SVGSVGElement>('.wires')!;
-    const edges: Array<[string, string]> = JSON.parse(graph.dataset.edges ?? '[]');
-    const box = graph.getBoundingClientRect();
-    svg.setAttribute('viewBox', `0 0 ${box.width} ${box.height}`);
-    svg.innerHTML = '';
-    const center = (id: string) => {
-      const r = graph.querySelector<HTMLElement>(`.node[data-id="${id}"]`)!.getBoundingClientRect();
-      return { x: r.left - box.left + r.width / 2, y: r.top - box.top + r.height / 2 };
-    };
-    const still = reducedMotion();
-    edges.forEach(([from, to], i) => {
-      const a = center(from);
-      const b = center(to);
-      const mx = (a.x + b.x) / 2;
-      const d = `M${a.x} ${a.y} C${mx} ${a.y} ${mx} ${b.y} ${b.x} ${b.y}`;
-      const path = document.createElementNS(NS, 'path');
-      path.setAttribute('d', d);
-      path.setAttribute('id', `edge-${i}`);
-      path.dataset.from = from;
-      path.dataset.to = to;
-      path.setAttribute('pathLength', '1');
-      svg.appendChild(path);
-      if (still) return;
-      // Un pulso de datos recorre cada conexión, cada uno a su ritmo.
-      const dot = document.createElementNS(NS, 'circle');
-      dot.setAttribute('r', '2.6');
-      const move = document.createElementNS(NS, 'animateMotion');
-      move.setAttribute('dur', `${2.6 + (i % 4) * 0.7}s`);
-      move.setAttribute('begin', `${1.6 + i * 0.35}s`);
-      move.setAttribute('repeatCount', 'indefinite');
-      const mpath = document.createElementNS(NS, 'mpath');
-      mpath.setAttribute('href', `#edge-${i}`);
-      move.appendChild(mpath);
-      dot.appendChild(move);
-      svg.appendChild(dot);
-    });
-  }
+  import { wire, hoverLinks } from '../lib/graph';
 
   onPage(() => {
     const hero = document.getElementById('inicio');
-    const graph = hero?.querySelector<HTMLElement>('.graph');
-    if (!hero || !graph) return;
+    const field = document.getElementById('cualidades');
+    if (!hero || !field) return;
 
     const clock = document.getElementById('clock');
     const tick = () => {
@@ -141,74 +105,55 @@ const label = (id: string) => (id === 'react' ? 'React Native' : logo(id).title)
     tick();
     const timer = window.setInterval(tick, 30_000);
 
-    wire(graph);
-    const ro = new ResizeObserver(() => wire(graph));
-    ro.observe(graph);
-
-    // Al pasar por un nodo se encienden sus conexiones.
-    const nodes = graph.querySelectorAll<HTMLElement>('.node');
-    const light = (id: string | null) => {
-      graph.classList.toggle('focus', !!id);
-      graph.querySelectorAll<SVGPathElement>('.wires path').forEach((p) => {
-        p.classList.toggle('hot', !!id && (p.dataset.from === id || p.dataset.to === id));
-      });
-      nodes.forEach((n) => {
-        const linked =
-          !!id &&
-          (n.dataset.id === id ||
-            [...graph.querySelectorAll<SVGPathElement>('.wires path.hot')].some(
-              (p) => p.dataset.from === n.dataset.id || p.dataset.to === n.dataset.id,
-            ));
-        n.classList.toggle('hot', linked);
-      });
-    };
-    nodes.forEach((n) => {
-      n.addEventListener('pointerenter', () => light(n.dataset.id!));
-      n.addEventListener('pointerleave', () => light(null));
-    });
+    wire(field);
+    const ro = new ResizeObserver(() => wire(field));
+    ro.observe(field);
+    const unhover = hoverLinks(field);
 
     const done = () => {
       window.clearInterval(timer);
       ro.disconnect();
+      unhover();
     };
     if (reducedMotion()) return done;
 
-    // Entrada: titular palabra por palabra; nodos que aparecen y conexiones que se trazan.
+    const nodes = gsap.utils.toArray<HTMLElement>('#cualidades .node');
+    const depth = (n: HTMLElement) => 1 - Number(n.dataset.z ?? 1) * 0.35; // 1 cerca, 0.3 lejos
+
+    // Entrada: titular palabra por palabra; los nodos llegan desde el fondo y las conexiones se trazan.
     gsap
       .timeline({ delay: 0.15 })
       .from('.hero .title .wm > span', { yPercent: 115, duration: 1.1, stagger: 0.04, ease: 'expo.out' })
       .from('.hero .who, .hero .foot', { y: 16, opacity: 0, duration: 0.7, stagger: 0.1, ease: 'power3.out' }, 0.2)
-      .from('.hero .node', { scale: 0.6, autoAlpha: 0, duration: 0.7, stagger: 0.07, ease: 'back.out(2)', onComplete: () => wire(graph) }, 0.1)
-      .fromTo(
-        '.hero .wires path',
-        { strokeDashoffset: 1 },
-        { strokeDashoffset: 0, duration: 1.1, stagger: 0.06, ease: 'power2.inOut' },
-        0.5,
-      )
-      .from('.hero .deploy', { x: 80, opacity: 0, rotate: 6, duration: 1.2, ease: 'expo.out' }, 0.3);
+      .from(nodes, { z: -400, autoAlpha: 0, duration: 1.2, stagger: 0.08, ease: 'expo.out' }, 0.05)
+      .fromTo('#cualidades .wires path', { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1.2, stagger: 0.07, ease: 'power2.inOut' }, 0.6);
 
-    // Paralaje suave del grafo y la tarjeta con el puntero.
-    const gx = gsap.quickTo(graph, 'x', { duration: 1.2, ease: 'power3.out' });
-    const gy = gsap.quickTo(graph, 'y', { duration: 1.2, ease: 'power3.out' });
-    const deploy = hero.querySelector('.deploy');
-    const dx = gsap.quickTo(deploy, 'x', { duration: 1.2, ease: 'power3.out' });
-    const dy = gsap.quickTo(deploy, 'y', { duration: 1.2, ease: 'power3.out' });
+    // Paralaje 3D con el puntero: lo cercano se mueve más que lo lejano.
+    const movers = nodes.map((n) => ({
+      k: depth(n),
+      x: gsap.quickTo(n, 'x', { duration: 1.1, ease: 'power3.out' }),
+      y: gsap.quickTo(n, 'y', { duration: 1.1, ease: 'power3.out' }),
+    }));
+    const rx = gsap.quickTo(field, 'rotationX', { duration: 1.4, ease: 'power3.out' });
+    const ry = gsap.quickTo(field, 'rotationY', { duration: 1.4, ease: 'power3.out' });
     const onMove = (e: PointerEvent) => {
       if (e.pointerType !== 'mouse') return;
       const nx = e.clientX / innerWidth - 0.5;
       const ny = e.clientY / innerHeight - 0.5;
-      gx(nx * 18);
-      gy(ny * 12);
-      dx(nx * -24);
-      dy(ny * -16);
+      movers.forEach((m) => {
+        m.x(nx * 36 * m.k);
+        m.y(ny * 22 * m.k);
+      });
+      rx(ny * -5);
+      ry(nx * 6);
     };
     window.addEventListener('pointermove', onMove);
 
-    // Al bajar, el grafo sube más rápido que el texto y se apaga.
-    const st = { trigger: hero, start: 'top top', end: 'bottom top', scrub: 0.4 };
-    gsap.to('.hero .graph', { yPercent: -60, opacity: 0, ease: 'none', scrollTrigger: st });
-    gsap.to('.hero .deploy', { yPercent: -25, rotate: -3, ease: 'none', scrollTrigger: st });
-    gsap.to('.hero .title, .hero .foot, .hero .who', { yPercent: 14, opacity: 0.25, ease: 'none', scrollTrigger: st });
+    // Al bajar, el campo se inclina hacia atrás y cada nodo sube a su ritmo según la profundidad.
+    const st = { trigger: hero, start: 'top top', end: 'bottom top', scrub: 1 };
+    gsap.to(field, { rotationX: 32, yPercent: -18, opacity: 0, ease: 'power1.in', scrollTrigger: st });
+    nodes.forEach((n) => gsap.to(n, { yPercent: -120 * depth(n), ease: 'none', scrollTrigger: st }));
+    gsap.to('.hero .body', { yPercent: 18, opacity: 0.2, ease: 'none', scrollTrigger: st });
 
     return () => {
       done();
@@ -221,11 +166,12 @@ const label = (id: string) => (id === 'react' ? 'React Native' : logo(id).title)
   .hero {
     position: relative;
     min-height: 100svh;
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
-    padding: 110px var(--gutter) 44px;
+    display: grid;
+    grid-template-rows: minmax(300px, 1fr) auto;
+    gap: 28px;
+    padding: 104px var(--gutter) 44px;
     overflow: hidden;
+    perspective: 1400px;
   }
   .glow {
     position: absolute;
@@ -237,11 +183,10 @@ const label = (id: string) => (id === 'react' ? 'React Native' : logo(id).title)
     background: radial-gradient(closest-side, rgb(62 123 255 / 0.16), transparent);
     pointer-events: none;
   }
-  .graph {
+  .field {
     position: relative;
-    width: min(820px, 62vw);
-    height: clamp(170px, 24vh, 230px);
-    margin: 0 0 22px -6px;
+    transform-style: preserve-3d;
+    transform-origin: 50% 100%;
   }
   .wires {
     position: absolute;
@@ -249,10 +194,11 @@ const label = (id: string) => (id === 'react' ? 'React Native' : logo(id).title)
     width: 100%;
     height: 100%;
     overflow: visible;
+    pointer-events: none;
   }
   .wires :global(path) {
     fill: none;
-    stroke: rgb(143 211 255 / 0.28);
+    stroke: rgb(143 211 255 / 0.26);
     stroke-width: 1.2;
     stroke-dasharray: 1;
     transition:
@@ -267,40 +213,93 @@ const label = (id: string) => (id === 'react' ? 'React Native' : logo(id).title)
     fill: var(--ice);
     filter: drop-shadow(0 0 4px var(--ice));
   }
+  .nodes {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
   .node {
     position: absolute;
+    left: var(--x);
+    top: var(--y);
     z-index: 1;
+  }
+  .nodes .node {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    padding: 7px 12px 7px 9px;
+    gap: 10px;
+    margin-top: -19px;
+    padding: 9px 16px 9px 12px;
     border-radius: 999px;
-    background: rgb(22 25 29 / 0.95);
+    background: rgb(22 25 29 / 0.92);
     box-shadow:
       0 0 0 1px rgb(236 235 230 / 0.1),
-      0 14px 30px -12px rgb(0 0 0 / 0.8);
-    font-size: 13px;
+      0 18px 40px -14px rgb(0 0 0 / 0.9);
+    font-size: 15px;
     font-weight: 500;
     white-space: nowrap;
-    margin-top: -17px;
-    transition: box-shadow 0.3s;
     cursor: default;
+    outline: none;
+    transition: box-shadow 0.3s;
   }
-  .graph:global(.focus) .node:not(:global(.hot)) {
-    filter: brightness(0.5);
+  .nodes .node[data-z='0'] {
+    scale: 1.06;
   }
-  .node:global(.hot) {
+  .nodes .node[data-z='2'] {
+    scale: 0.88;
+    opacity: 0.72;
+  }
+  .i {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--ice);
+  }
+  .d {
+    position: absolute;
+    left: 12px;
+    top: calc(100% + 10px);
+    width: max-content;
+    max-width: 260px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: var(--bg-3);
+    box-shadow: 0 18px 40px -14px rgb(0 0 0 / 0.9);
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1.45;
+    white-space: normal;
+    color: var(--ink-2);
+    opacity: 0;
+    translate: 0 -6px;
+    pointer-events: none;
+    transition:
+      opacity 0.25s,
+      translate 0.25s;
+  }
+  .nodes .node:hover,
+  .nodes .node:focus-visible {
+    z-index: 3;
+    opacity: 1;
+  }
+  .node:hover .d,
+  .node:focus-visible .d {
+    opacity: 1;
+    translate: 0 0;
+  }
+  .field:global(.focus) .nodes .node:not(:global(.hot)) {
+    filter: brightness(0.45);
+  }
+  .nodes .node:global(.hot) {
     box-shadow:
       0 0 0 1px rgb(143 211 255 / 0.55),
-      0 0 24px -4px rgb(143 211 255 / 0.5);
+      0 0 28px -4px rgb(143 211 255 / 0.5);
   }
   .deploy {
-    position: absolute;
-    right: var(--gutter);
-    top: 13vh;
-    width: min(340px, 28vw);
+    left: auto;
+    right: 0;
+    top: max(0px, calc(50% - 170px));
+    width: min(340px, 26vw);
     rotate: 2deg;
-    z-index: 1;
   }
   .body {
     position: relative;
@@ -315,6 +314,7 @@ const label = (id: string) => (id === 'react' ? 'React Native' : logo(id).title)
     color: var(--ink-2);
   }
   .dot {
+    flex: none;
     width: 7px;
     height: 7px;
     border-radius: 50%;
@@ -323,12 +323,11 @@ const label = (id: string) => (id === 'react' ? 'React Native' : logo(id).title)
   }
   .title {
     margin: 0;
-    max-width: calc(100vw - 2 * var(--gutter) - min(340px, 28vw) - 40px);
-    font-size: clamp(40px, min(5.2vw, 9vh), 92px);
+    max-width: 22ch;
+    font-size: clamp(40px, min(5.6vw, 9vh), 100px);
     line-height: 1.02;
     letter-spacing: -0.025em;
     text-wrap: pretty;
-    text-shadow: 0 0 40px var(--bg);
   }
   .wm {
     display: inline-block;
@@ -365,33 +364,43 @@ const label = (id: string) => (id === 'react' ? 'React Native' : logo(id).title)
     gap: 28px;
     flex-wrap: wrap;
   }
-  @media (max-width: 960px) {
-    .graph {
-      width: 100%;
-      height: 200px;
+  @media (max-width: 860px) {
+    .hero {
+      grid-template-rows: auto auto;
+      padding-top: 96px;
     }
-    .node {
-      padding: 5px 9px 5px 7px;
-      font-size: 11px;
+    .field {
+      order: 2;
     }
-    .title {
-      max-width: none;
+    .wires {
+      display: none;
+    }
+    .nodes {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .node,
+    .nodes .node {
+      position: relative;
+      left: auto;
+      top: auto;
+      margin: 0;
+      scale: 1;
+      opacity: 1;
+    }
+    .nodes .node {
+      padding: 7px 12px 7px 10px;
+      font-size: 13px;
+    }
+    .d {
+      display: none;
     }
     .deploy {
-      position: relative;
-      right: auto;
-      top: auto;
+      rotate: 0deg;
       width: 100%;
       max-width: 420px;
-      rotate: 0deg;
-      margin: 0 0 40px;
-    }
-    .hero {
-      justify-content: flex-start;
-    }
-    .deploy {
-      order: 2;
-      margin: 48px 0 0;
+      margin-top: 28px;
     }
   }
 </style>

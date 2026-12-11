@@ -34,7 +34,6 @@
 
 html {
   scroll-padding-top: 88px;
-  scroll-behavior: smooth;
   background: var(--bg);
 }
 
@@ -166,4 +165,16 @@ html.motion [data-reveal] {
   font-family: var(--mono);
   font-size: 12px;
   color: var(--ice);
+}
+
+/* Lenis (scroll suavizado) */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis:not(.lenis-autoToggle).lenis-stopped {
+  overflow: clip;
+}
+.lenis [data-lenis-prevent] {
+  overscroll-behavior: contain;
 }

@@ -1,15 +1,26 @@
 /**
- * Movimiento del sitio, en versión sobria.
+ * Movimiento del sitio.
  *
- * - Scroll nativo. Las secciones aparecen con un fundido corto al entrar en pantalla.
+ * - Scroll suavizado con Lenis, sincronizado con ScrollTrigger (sin Lenis con movimiento reducido).
+ * - Las secciones aparecen con un fundido corto al entrar en pantalla.
  * - Cada página registra su código con `onPage`; se limpia solo al navegar (ClientRouter de Astro).
  * - Los mockups avanzan solos y despacio cuando se ven, se pausan con el mouse encima
  *   y dejan de avanzar en cuanto el usuario hace clic en ellos.
  */
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import Lenis from 'lenis';
 
 gsap.registerPlugin(ScrollTrigger);
+
+let lenis: Lenis | null = null;
+function smooth() {
+  if (lenis || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  lenis = new Lenis({ lerp: 0.085, wheelMultiplier: 0.9, anchors: { offset: -72 } });
+  lenis.on('scroll', ScrollTrigger.update);
+  gsap.ticker.add((t) => lenis?.raf(t * 1000));
+  gsap.ticker.lagSmoothing(0);
+}
 
 export { gsap, ScrollTrigger };
 
@@ -42,6 +53,33 @@ function reveals() {
       },
     );
   });
+}
+
+/**
+ * Ritmo de color: cada sección declara su tono con `data-tone` y el fondo de la página
+ * se funde hacia él a medida que la sección sube por la pantalla.
+ */
+function tones() {
+  const secs = gsap.utils.toArray<HTMLElement>('[data-tone]');
+  if (!secs.length) return () => {};
+  const cols = secs.map((s) => s.dataset.tone!);
+  const update = () => {
+    const vh = innerHeight;
+    let color = cols[0];
+    for (let i = 1; i < secs.length; i++) {
+      const top = secs[i].getBoundingClientRect().top;
+      const f = gsap.utils.clamp(0, 1, (vh * 0.85 - top) / (vh * 0.6));
+      if (f <= 0) break;
+      color = gsap.utils.interpolate(color, cols[i], f);
+    }
+    document.body.style.backgroundColor = color;
+  };
+  const st = ScrollTrigger.create({ start: 0, end: 'max', onUpdate: update, onRefresh: update });
+  update();
+  return () => {
+    st.kill();
+    document.body.style.backgroundColor = '';
+  };
 }
 
 /** Mockups en autoplay lento: [data-mockup="<id>"] publica `panel:progress` para su componente. */
@@ -102,10 +140,13 @@ document.addEventListener('astro:before-swap', () => {
   ctx?.revert();
   ctx = null;
   ScrollTrigger.getAll().forEach((t) => t.kill());
+  lenis?.scrollTo(0, { immediate: true });
 });
 
 document.addEventListener('astro:page-load', () => {
   document.documentElement.classList.toggle('motion', !reducedMotion());
+  smooth();
+  lenis?.resize();
   ctx = gsap.context(() => {
     reveals();
     setups.forEach((fn) => {
@@ -113,6 +154,7 @@ document.addEventListener('astro:page-load', () => {
       if (typeof done === 'function') cleanups.push(done);
     });
   });
+  cleanups.push(tones());
   // Los mockups se hidratan como islas: esperamos un momento para que escuchen el evento.
   const t = window.setTimeout(() => cleanups.push(mockups()), 300);
   cleanups.push(() => window.clearTimeout(t));

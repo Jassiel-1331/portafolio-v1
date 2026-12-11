@@ -2,38 +2,121 @@
 import Logo from './Logo.astro';
 import { logo } from '../lib/logos';
 
-type T = { slug: string; name?: string };
-const capas: Array<{ k: string; v: T[] }> = [
-  { k: 'Frontend', v: [{ slug: 'next' }, { slug: 'angular' }, { slug: 'react', name: 'React Native' }, { slug: 'svelte' }, { slug: 'typescript' }] },
-  { k: 'Backend', v: [{ slug: 'springboot' }, { slug: 'nestjs' }, { slug: 'node' }, { slug: 'go' }, { slug: 'bullmq' }] },
-  { k: 'Datos', v: [{ slug: 'oracle' }, { slug: 'postgresql' }, { slug: 'mysql' }, { slug: 'redis' }, { slug: 'python' }] },
-  { k: 'Infraestructura', v: [{ slug: 'docker' }, { slug: 'linux', name: 'Oracle Linux' }, { slug: 'tomcat', name: 'Tomcat' }, { slug: 'caddy' }, { slug: 'git' }] },
-  { k: 'IA aplicada', v: [{ slug: 'mcp', name: 'Agentes con MCP' }, { slug: 'rag' }, { slug: 'ollama' }] },
+/**
+ * El stack como un grafo de arquitectura: cada capa es una columna y las conexiones muestran
+ * qué habla con qué. x/y son el centro del nodo en % del grafo.
+ */
+type N = { slug: string; name?: string; x: number; y: number };
+const capas: Array<{ k: string; x: number; v: N[] }> = [
+  {
+    k: 'Frontend',
+    x: 9,
+    v: [
+      { slug: 'next', x: 8, y: 16 },
+      { slug: 'angular', x: 13, y: 36 },
+      { slug: 'react', name: 'React Native', x: 7, y: 55 },
+      { slug: 'svelte', x: 13, y: 73 },
+      { slug: 'typescript', x: 6, y: 90 },
+    ],
+  },
+  {
+    k: 'Backend',
+    x: 30,
+    v: [
+      { slug: 'bullmq', x: 31, y: 10 },
+      { slug: 'springboot', x: 27, y: 30 },
+      { slug: 'nestjs', x: 34, y: 50 },
+      { slug: 'node', x: 26, y: 70 },
+      { slug: 'go', x: 33, y: 88 },
+    ],
+  },
+  {
+    k: 'Datos',
+    x: 51,
+    v: [
+      { slug: 'postgresql', x: 53, y: 20 },
+      { slug: 'oracle', x: 47, y: 40 },
+      { slug: 'mysql', x: 55, y: 58 },
+      { slug: 'redis', x: 48, y: 76 },
+      { slug: 'python', x: 54, y: 94 },
+    ],
+  },
+  {
+    k: 'Infraestructura',
+    x: 72,
+    v: [
+      { slug: 'git', x: 72, y: 10 },
+      { slug: 'docker', x: 69, y: 30 },
+      { slug: 'linux', name: 'Oracle Linux', x: 76, y: 50 },
+      { slug: 'tomcat', name: 'Tomcat', x: 68, y: 70 },
+      { slug: 'caddy', x: 75, y: 88 },
+    ],
+  },
+  {
+    k: 'IA aplicada',
+    x: 91,
+    v: [
+      { slug: 'mcp', name: 'Agentes con MCP', x: 90, y: 28 },
+      { slug: 'rag', x: 93, y: 52 },
+      { slug: 'ollama', x: 89, y: 76 },
+    ],
+  },
 ];
-const nombre = (t: T) => t.name ?? logo(t.slug).title;
+const edges: Array<[string, string]> = [
+  ['typescript', 'next'],
+  ['typescript', 'nestjs'],
+  ['next', 'nestjs'],
+  ['react', 'nestjs'],
+  ['angular', 'springboot'],
+  ['svelte', 'go'],
+  ['node', 'nestjs'],
+  ['bullmq', 'nestjs'],
+  ['bullmq', 'redis'],
+  ['nestjs', 'postgresql'],
+  ['nestjs', 'redis'],
+  ['springboot', 'oracle'],
+  ['springboot', 'mysql'],
+  ['go', 'mcp'],
+  ['postgresql', 'docker'],
+  ['redis', 'docker'],
+  ['oracle', 'linux'],
+  ['springboot', 'tomcat'],
+  ['tomcat', 'linux'],
+  ['caddy', 'docker'],
+  ['git', 'docker'],
+  ['python', 'rag'],
+  ['python', 'ollama'],
+  ['mcp', 'rag'],
+  ['rag', 'ollama'],
+];
+// Capa de cada nodo, para encender las conexiones cuando sus dos extremos ya están visibles.
+const capaDe = Object.fromEntries(capas.flatMap((c, i) => c.v.map((n) => [n.slug, i])));
+const nombre = (n: N) => n.name ?? logo(n.slug).title;
 ---
 
-<section id="stack" class="section">
-  <div class="wrap">
-    <header class="section-head" data-reveal>
+<section id="stack" class="stack" data-tone="#0E1116">
+  <div class="pin">
+    <header class="wrap section-head" data-reveal>
       <div>
         <p class="eyebrow">Stack</p>
         <h2>Con qué trabajo</h2>
       </div>
-      <p>Lo que uso en producción o en proyectos propios, agrupado por capa.</p>
+      <p>Cómo se conectan las herramientas que uso en producción y en mis proyectos. Pasa el mouse por una.</p>
     </header>
-    <div class="layers">
+
+    <div class="graph" id="tecnologias" data-edges={JSON.stringify(edges)} data-layers={JSON.stringify(capaDe)}>
+      <svg class="wires" aria-hidden="true"></svg>
       {
-        capas.map((c) => (
-          <div class="layer">
-            <h3>{c.k}</h3>
+        capas.map((c, i) => (
+          <div class="layer" data-l={i}>
+            <h3 style={`--x:${c.x}%`}>{c.k}</h3>
             <ul>
-              {c.v.map((t) => (
-                <li class="tile" style={`--c:${logo(t.slug).color}`}>
-                  <span class="ic">
-                    <Logo slug={t.slug} size={30} />
+              {c.v.map((n) => (
+                <li class="node" data-id={n.slug} style={`--x:${n.x}%;--y:${n.y}%;--c:${logo(n.slug).color}`}>
+                  <span class="pill" tabindex="0">
+                    <Logo slug={n.slug} size={22} />
+                    <span>{nombre(n)}</span>
                   </span>
-                  <span class="nm">{nombre(t)}</span>
                 </li>
               ))}
             </ul>
@@ -46,115 +129,200 @@ const nombre = (t: T) => t.name ?? logo(t.slug).title;
 
 <script>
   import { gsap, onPage } from '../lib/motion';
+  import { wire, hoverLinks } from '../lib/graph';
 
-  // Cada capa entra con sus logos uno por uno y se desvanece al salir por arriba.
   onPage(() => {
-    const layers = gsap.utils.toArray<HTMLElement>('#stack .layer');
-    if (!layers.length) return;
+    const section = document.getElementById('stack');
+    const graph = document.getElementById('tecnologias');
+    if (!section || !graph) return;
+    const layerOf: Record<string, number> = JSON.parse(graph.dataset.layers ?? '{}');
+    const unhover = hoverLinks(graph);
     const mm = gsap.matchMedia();
-    mm.add('(prefers-reduced-motion: no-preference)', () => {
-      layers.forEach((layer) => {
-        const tiles = layer.querySelectorAll('.tile');
-        const head = layer.querySelector('h3');
-        gsap
-          .timeline({
-            scrollTrigger: { trigger: layer, start: 'top 96%', end: 'bottom 4%', scrub: 0.5 },
-            defaults: { ease: 'none' },
-          })
-          .fromTo(head, { autoAlpha: 0, x: -24 }, { autoAlpha: 1, x: 0, duration: 0.14 }, 0)
-          .fromTo(
-            tiles,
-            { autoAlpha: 0, scale: 0.4, y: 40, filter: 'blur(8px)' },
-            { autoAlpha: 1, scale: 1, y: 0, filter: 'blur(0px)', duration: 0.16, stagger: 0.035, ease: 'back.out(1.6)' },
-            0.02,
-          )
-          .to(tiles, { autoAlpha: 0, scale: 0.7, y: -30, filter: 'blur(6px)', duration: 0.14, stagger: 0.025, ease: 'power1.in' }, 0.72)
-          .to(head, { autoAlpha: 0, x: -24, duration: 0.12 }, 0.8)
-          .set({}, {}, 1);
-      });
-    });
-    return () => mm.revert();
+
+    mm.add(
+      { wide: '(min-width: 861px) and (min-height: 600px)', calm: '(prefers-reduced-motion: reduce)' },
+      (c) => {
+        const { wide, calm } = c.conditions as { wide: boolean; calm: boolean };
+        if (!wide) return;
+        let paths = wire(graph);
+        const ro = new ResizeObserver(() => {
+          paths = wire(graph);
+        });
+        ro.observe(graph);
+        if (calm) return () => ro.disconnect();
+
+        // Fijado: el grafo se arma capa por capa mientras bajas, inclinado al principio y plano al final.
+        const layers = gsap.utils.toArray<HTMLElement>('#tecnologias .layer');
+        const tl = gsap.timeline({
+          defaults: { ease: 'power2.out' },
+          scrollTrigger: { trigger: section, start: 'top top', end: '+=170%', pin: true, scrub: 1, anticipatePin: 1 },
+        });
+        tl.fromTo(graph, { rotationX: 24, scale: 0.92, transformOrigin: '50% 100%' }, { rotationX: 0, scale: 1, duration: layers.length, ease: 'none' }, 0);
+        layers.forEach((layer, i) => {
+          const at = i * 0.9;
+          tl.from(layer.querySelector('h3'), { autoAlpha: 0, y: 20, duration: 0.4 }, at);
+          tl.from(layer.querySelectorAll('.node'), { autoAlpha: 0, z: -500, y: 40, duration: 0.6, stagger: 0.08, ease: 'back.out(1.4)' }, at + 0.05);
+          const ready = paths.filter((p) => Math.max(layerOf[p.dataset.from!], layerOf[p.dataset.to!]) === i);
+          tl.fromTo(ready, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.6, stagger: 0.05, ease: 'none' }, at + 0.35);
+        });
+        // Los pulsos de datos aparecen cuando el grafo ya está completo.
+        tl.fromTo(graph.querySelectorAll('.wires circle'), { opacity: 0 }, { opacity: 1, duration: 0.4 });
+        tl.to({}, { duration: 0.6 });
+        return () => ro.disconnect();
+      },
+    );
+
+    return () => {
+      unhover();
+      mm.revert();
+    };
   });
 </script>
 
 <style>
-  .layers {
-    display: grid;
-    gap: clamp(36px, 6vh, 64px);
+  .stack {
+    position: relative;
+  }
+  .pin {
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    padding: clamp(88px, 12vh, 120px) 0 clamp(40px, 6vh, 64px);
+    perspective: 1600px;
+  }
+  .graph {
+    position: relative;
+    flex: 1;
+    min-height: 460px;
+    margin: 8px var(--gutter) 48px;
+    transform-style: preserve-3d;
+  }
+  .wires {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+  }
+  .wires :global(path) {
+    fill: none;
+    stroke: rgb(143 211 255 / 0.22);
+    stroke-width: 1.2;
+    stroke-dasharray: 1;
+    transition:
+      stroke 0.3s,
+      stroke-width 0.3s;
+  }
+  .wires :global(path.hot) {
+    stroke: var(--ice);
+    stroke-width: 2;
+  }
+  .wires :global(circle) {
+    fill: var(--ice);
+    filter: drop-shadow(0 0 4px var(--ice));
   }
   .layer {
-    display: grid;
-    grid-template-columns: 220px 1fr;
-    gap: 24px;
-    align-items: center;
+    display: contents;
   }
   h3 {
+    position: absolute;
+    left: var(--x);
+    bottom: -44px;
+    translate: -50% 0;
     margin: 0;
-    font-size: 18px;
-    font-weight: 600;
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 400;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--mut);
+    white-space: nowrap;
   }
   ul {
     list-style: none;
     margin: 0;
     padding: 0;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 14px;
   }
-  .tile {
-    position: relative;
-    display: flex;
-    flex-direction: column;
+  /* El li es un ancla sin tamaño en el centro del nodo; la píldora se centra sobre él. */
+  .node {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    width: 0;
+    height: 0;
+    z-index: 1;
+  }
+  .pill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    translate: -50% -50%;
+    display: inline-flex;
     align-items: center;
     gap: 10px;
-    width: 118px;
-    padding: 18px 8px 14px;
-    border-radius: 16px;
-    background: var(--bg-2);
+    padding: 10px 16px 10px 12px;
+    border-radius: 14px;
+    background: rgb(22 25 29 / 0.94);
+    box-shadow:
+      0 0 0 1px rgb(236 235 230 / 0.08),
+      0 18px 40px -14px rgb(0 0 0 / 0.9);
+    font-size: 14px;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: default;
+    outline: none;
     transition:
-      background 0.3s,
-      translate 0.3s;
+      box-shadow 0.3s,
+      filter 0.3s;
   }
-  .tile::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    background: radial-gradient(60% 50% at 50% 30%, color-mix(in srgb, var(--c) 22%, transparent), transparent 70%);
-    opacity: 0;
-    transition: opacity 0.3s;
+  .graph:global(.focus) .node:not(:global(.hot)) .pill {
+    filter: brightness(0.4);
   }
-  .tile:hover {
-    translate: 0 -4px;
-    background: var(--bg-3);
+  .node:global(.hot) {
+    z-index: 2;
   }
-  .tile:hover::before {
-    opacity: 1;
+  .node:global(.hot) .pill {
+    box-shadow:
+      0 0 0 1px color-mix(in srgb, var(--c) 70%, transparent),
+      0 0 30px -4px color-mix(in srgb, var(--c) 60%, transparent);
   }
-  .ic {
-    position: relative;
-    display: grid;
-    place-items: center;
-    width: 44px;
-    height: 44px;
-  }
-  .nm {
-    position: relative;
-    font-size: 13px;
-    color: var(--ink-2);
-    text-align: center;
-    line-height: 1.25;
-  }
-  @media (max-width: 760px) {
+  @media (max-width: 860px), (max-height: 599px) {
+    .pin {
+      min-height: 0;
+    }
+    .graph {
+      min-height: 0;
+      margin-bottom: 0;
+      display: grid;
+      gap: 28px;
+    }
+    .wires {
+      display: none;
+    }
     .layer {
-      grid-template-columns: 1fr;
-      gap: 14px;
+      display: block;
+    }
+    h3 {
+      position: static;
+      translate: none;
+      margin-bottom: 12px;
     }
     ul {
-      gap: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
     }
-    .tile {
-      width: calc((100% - 20px) / 3);
+    .node {
+      position: static;
+      width: auto;
+      height: auto;
+    }
+    .pill {
+      position: static;
+      translate: none;
+      padding: 8px 12px 8px 10px;
+      font-size: 13px;
     }
   }
 </style>
