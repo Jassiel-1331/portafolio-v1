@@ -3,7 +3,8 @@ import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import RuntimeMap from '../../components/mockups/RuntimeMap.svelte';
 import MissionLanes from '../../components/mockups/MissionLanes.svelte';
-import ErpModules from '../../components/mockups/ErpModules.svelte';
+import ErpSuite from '../../components/mockups/ErpSuite.svelte';
+import MobileTomas from '../../components/mockups/MobileTomas.svelte';
 import DataStory from '../../components/mockups/DataStory.svelte';
 
 export async function getStaticPaths() {
@@ -32,9 +33,16 @@ const d = caso.data;
     <div class="wrap shot" data-reveal data-delay="0.15" data-mockup={d.mockup} data-duration="16">
       {d.mockup === 'runescope' && <RuntimeMap client:load />}
       {d.mockup === 'mission' && <MissionLanes client:load />}
-      {d.mockup === 'erp' && <ErpModules client:load />}
+      {d.mockup === 'erp' && <ErpSuite client:load />}
       {d.mockup === 'datos' && <DataStory client:load />}
     </div>
+    {
+      d.mockup === 'erp' && (
+        <div class="wrap phone-row" data-reveal data-mockup="movil" data-duration="16">
+          <MobileTomas client:visible />
+        </div>
+      )
+    }
 
     <section class="wrap ficha" aria-label="Ficha del proyecto">
       {
@@ -105,6 +113,11 @@ const d = caso.data;
 
 
 <style>
+  .phone-row {
+    display: flex;
+    justify-content: center;
+    margin-top: 56px;
+  }
   .caso {
     position: relative;
     padding-top: 120px;

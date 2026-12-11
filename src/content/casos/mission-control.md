@@ -1,7 +1,7 @@
 ---
 title: Mission Control
 order: 2
-kicker: Proyecto propio · Agentes de IA
+kicker: Proyecto propio · App de escritorio con agentes de IA
 headline: Un equipo de agentes que programa. La última palabra es tuya.
 lead: Una app de escritorio que reparte cada tarea entre agentes que planifican, programan, prueban y revisan, y deja la decisión final a una persona.
 resumen: Agentes de IA que planifican, programan y prueban. La última palabra es tuya.

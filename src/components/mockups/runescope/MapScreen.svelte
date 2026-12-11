@@ -1,621 +1,413 @@
 <script lang="ts">
-  import { fly, fade } from 'svelte/transition';
-  import { cubicOut } from 'svelte/easing';
+  /**
+   * Runtime Map: arriba, el resumen de salud tal como sale en la app (recorte real);
+   * abajo, el mapa recreado, donde los componentes despiertan y el tráfico empieza a fluir.
+   */
   import Icon from './Icon.svelte';
-  import { mapNodes, mapEdges, recent, byId, type NodeId, type MapNode } from './data';
-  import { span } from '../../../lib/progress.svelte';
+  import salud from '../../../assets/real/runescope-salud.webp';
+  import { NODES, EDGES, seg, type NodeId, type Phase } from './data';
 
   interface Props {
     t: number;
+    selected: NodeId | null;
+    onSelect: (id: NodeId | null) => void;
   }
-  let { t }: Props = $props();
+  let { t, selected, onSelect }: Props = $props();
 
-  let w = $state(600);
-  let h = $state(320);
-  let hover = $state<NodeId | null>(null);
-  let selected = $state<NodeId | null>(null);
-
-  const compact = $derived(w < 480);
-  const NW = $derived(compact ? 80 : w < 640 ? 100 : 118);
-
-  const fmt = new Intl.NumberFormat('es-PA');
-  const fmt1 = new Intl.NumberFormat('es-PA', { maximumFractionDigits: 1 });
-
-  const pos = (n: MapNode) => ({ x: ((compact ? n.mx : n.x) / 100) * w, y: ((compact ? n.my : n.y) / 100) * h });
-  const nodeById = Object.fromEntries(mapNodes.map((n) => [n.id, n])) as Record<NodeId, MapNode>;
-
-  const NH = $derived(compact ? 44 : 50);
-  // Curvas con tangentes horizontales o verticales, según hacia dónde va la arista.
-  const geo = $derived(
-    mapEdges.map((e) => {
-      const a = pos(nodeById[e.from]);
-      const b = pos(nodeById[e.to]);
-      const dx = b.x - a.x;
-      const dy = b.y - a.y;
-      if (Math.abs(dy) * 1.2 > Math.abs(dx)) {
-        const s = Math.sign(dy);
-        const y1 = a.y + (s * NH) / 2 - s * 2;
-        const y2 = b.y - (s * NH) / 2 + s * 2;
-        const my = (y1 + y2) / 2;
-        return `M${a.x},${y1} C${a.x},${my} ${b.x},${my} ${b.x},${y2}`;
-      }
-      const s = Math.sign(dx);
-      const x1 = a.x + (s * NW) / 2 - s * 2;
-      const x2 = b.x - (s * NW) / 2 + s * 2;
-      const mx = (x1 + x2) / 2;
-      return `M${x1},${a.y} C${mx},${a.y} ${mx},${b.y} ${x2},${b.y}`;
-    }),
-  );
-
-  const order: NodeId[] = ['web', 'api', 'cache', 'db', 'worker'];
-  const nodeShown = (id: NodeId) => t >= 0.04 + order.indexOf(id) * 0.06;
-  const draw = (i: number) => span(t, 0.24 + i * 0.065, 0.4 + i * 0.065);
-  const live = $derived(t >= 0.62);
-  const k = $derived(span(t, 0.62, 0.95));
-
-  const focus = $derived(selected ?? hover);
-  const touches = (i: number) => focus !== null && (mapEdges[i].from === focus || mapEdges[i].to === focus);
-  const linked = (id: NodeId) =>
-    focus === null || focus === id || mapEdges.some((e) => (e.from === focus && e.to === id) || (e.to === focus && e.from === id));
-
-  const totalRpm = mapEdges.reduce((s, e) => s + e.rpm, 0);
-
-  const pick = (id: NodeId) => (selected = selected === id ? null : id);
-  const onkey = (e: KeyboardEvent) => {
-    if (e.key === 'Escape') selected = null;
+  const phaseOf = (i: number): Phase => (t < 0.12 + i * 0.08 ? 'espera' : t < 0.38 + i * 0.08 ? 'preparando' : 'marcha');
+  const traffic = $derived(t >= 0.7);
+  const calls = $derived(Math.round(seg(t, 0.7, 1) * 184));
+  const label: Record<Phase, string> = {
+    espera: 'En espera',
+    preparando: 'Preparando',
+    marcha: 'En marcha',
+    cerrando: 'Cerrando',
+    fallo: 'Con fallo',
+    completado: 'Completado',
   };
-
-  const sel = $derived(selected ? nodeById[selected] : null);
-  const ins = $derived(selected ? mapEdges.filter((e) => e.to === selected) : []);
-  const outs = $derived(selected ? mapEdges.filter((e) => e.from === selected) : []);
 </script>
 
-<!-- svelte-ignore a11y_no_static_element_interactions -->
-<div class="ms" onkeydown={onkey}>
-  <div class="mhead">
-    <h3>Runtime Map</h3>
-    <span class="pill" class:on={live}><span></span>{live ? 'En vivo' : 'Esperando tráfico'}</span>
-    <span class="meta">eBPF · Beyla · sin instrumentar la app</span>
-  </div>
+<div class="map">
+  <figure class="real">
+    <img src={salud.src} width={salud.width} height={salud.height} alt="Resumen de salud del Lab en la app real de Runescope" loading="lazy" decoding="async" />
+    <figcaption>Captura real</figcaption>
+  </figure>
 
-  <div class="canvas" bind:clientWidth={w} bind:clientHeight={h}>
-    <svg viewBox={`0 0 ${w} ${h}`} aria-hidden="true">
-      {#each mapEdges as e, i}
-        {@const d = draw(i)}
-        <g class="edge" class:dim={focus !== null && !touches(i)}>
-          <path d={geo[i]} class="base" class:async={e.async} class:hot={touches(i)} pathLength="1" style={e.async ? `opacity:${d}` : `stroke-dashoffset:${1 - d}`} />
-          {#if live && !e.async}
-            <path d={geo[i]} class="flow" />
-            <circle r="2.6" class="pkt">
-              <animateMotion dur={`${1.4 + i * 0.25}s`} repeatCount="indefinite" path={geo[i]} />
-            </circle>
-          {/if}
-        </g>
-      {/each}
-    </svg>
-
-    {#each mapNodes as n}
-      {@const s = byId[n.id]}
-      {@const at = pos(n)}
-      {@const shown = nodeShown(n.id)}
-      <button
-        class="node"
-        class:shown
-        class:live
-        class:sel={selected === n.id}
-        class:dim={!linked(n.id)}
-        style={`left:${at.x}px;top:${at.y}px;width:${NW}px`}
-        onpointerenter={() => (hover = n.id)}
-        onpointerleave={() => (hover = null)}
-        onfocus={() => (hover = n.id)}
-        onblur={() => (hover = null)}
-        onclick={() => pick(n.id)}
-        tabindex={shown ? 0 : -1}
-        aria-label={`${s.tech}: ver detalle`}
-        aria-expanded={selected === n.id}
-      >
-        <span class="kind">{n.id}<i class="dot"></i></span>
-        <span class="tech">{s.tech}</span>
-        {#if hover === n.id && live && selected === null && !compact}
-          <span class="tip" class:left={n.x > 70} class:up={n.y > 70} transition:fade={{ duration: 120 }}>
-            <span><b>{fmt.format(n.rpm)}</b> llamadas/min · p95 <b>{fmt1.format(n.p95)} ms</b></span>
-            {#each mapEdges.filter((e) => e.from === n.id) as e}
-              <span class="row">→ {e.to} <em>{e.proto}</em> {fmt.format(e.rpm)}/min</span>
-            {/each}
+  <section class="card">
+    <p class="c-h">
+      <b>Runtime Map</b><span class="cfg">◌ Configurado</span><span class="obs">● Observado</span>
+      <span class="zoom" aria-hidden="true"><Icon name="plus" size={12} /><Icon name="minus" size={12} /><Icon name="fit" size={12} /></span>
+    </p>
+    <div class="area">
+      {#each NODES as n, i}
+        {@const ph = phaseOf(i)}
+        <button
+          class="node {ph}"
+          class:sel={selected === n.id}
+          style={`grid-area:n${i}`}
+          onclick={() => onSelect(selected === n.id ? null : n.id)}
+          aria-pressed={selected === n.id}
+        >
+          <span class="top">
+            <span class="ring {ph}" aria-hidden="true"><Icon name={n.kind === 'db' ? 'db' : n.kind === 'api' ? 'gear' : 'web'} size={13} /></span>
+            <span class="nm"><b>{n.name}</b><small>{n.tech}</small></span>
+            {#if ph === 'marcha'}<span class="sano"><Icon name="check" size={10} />Sano</span>{/if}
           </span>
-        {/if}
-      </button>
-    {/each}
-
-    {#if live && selected === null}
-      <span class="hint" transition:fade>{compact ? 'Toca un nodo' : 'Pasa el cursor o haz clic en un nodo'}</span>
-    {/if}
-
-    {#if sel && selected}
-      {@const s = byId[selected]}
-      <aside class="drawer" transition:fly={{ x: compact ? 0 : 40, y: compact ? 30 : 0, duration: 320, easing: cubicOut }} aria-label={`Detalle de ${s.tech}`}>
-        <div class="dh">
-          <span class="kind">{s.id}</span>
-          <b>{s.tech}</b>
-          <button class="x" onclick={() => (selected = null)} aria-label="Cerrar detalle"><Icon name="close" size={14} /></button>
+          <span class="st">{label[ph]}{ph === 'marcha' ? (traffic ? ` · ${Math.round(calls * (i === 2 ? 2.2 : 1))} llamadas` : ', sin llamadas') : ''}</span>
+          <span class="bars">
+            <span>CPU</span><i style={`--w:${ph === 'marcha' ? n.cpu * (traffic ? 4 : 1) : 0}%`}></i><code>{(ph === 'marcha' ? n.cpu * (traffic ? 4 : 1) : 0).toFixed(1)} %</code>
+            <span>Mem</span><i style={`--w:${ph === 'marcha' ? n.mem : 0}%`}></i><code>{ph === 'marcha' ? n.mem : 0} %</code>
+          </span>
+        </button>
+      {/each}
+      {#each EDGES as e, i}
+        <div class="edge" class:flow={traffic} style={`grid-area:e${i}`}>
+          <span class="ln" aria-hidden="true"></span>
+          <span class="lb">{e.label}</span>
+          {#if traffic}
+            <span class="dot" aria-hidden="true"></span><span class="dot d2" aria-hidden="true"></span>
+            <span class="lat">p95 {e.p95} ms</span>
+          {/if}
         </div>
-        <p class="role">{s.role} · contenedor aislado</p>
-        <div class="stats">
-          <div><b>{fmt.format(sel.rpm)}</b><span>llamadas/min</span></div>
-          <div><b>{fmt1.format(sel.p95)}<small>ms</small></b><span>p95</span></div>
-          <div><b>512<small>MB</small></b><span>memoria</span></div>
-          <div><b>1<small>CPU</small></b><span>límite</span></div>
-        </div>
-        <div class="conns">
-          {#each ins as e}<span>← {e.from} <em>{e.proto}</em></span>{/each}
-          {#each outs as e}<span>→ {e.to} <em>{e.proto}</em></span>{/each}
-        </div>
-        <span class="sub">Últimas peticiones observadas · ejemplo</span>
-        <ul>
-          {#each recent[selected] as r, i (selected + i)}
-            <li in:fly={{ y: 6, delay: 60 * i, duration: 260 }}>
-              <span class="m">{r.m}</span>
-              <span class="pth">{r.path}</span>
-              {#if r.code}<span class="code">{r.code}</span>{/if}
-              <span class="t">{fmt1.format(r.ms)} ms</span>
-            </li>
-          {/each}
-        </ul>
-      </aside>
-    {/if}
-  </div>
-
-  <div class="kpis">
-    <div><b>{Math.round(k * 5)}</b><span>contenedores</span></div>
-    <div><b>{fmt.format(Math.round(k * totalRpm))}</b><span>llamadas/min</span></div>
-    <div><b>{Math.round(k * 38)}<small> ms</small></b><span>p95 web → api</span></div>
-    <div><b>{fmt1.format(0)}<small> %</small></b><span>errores</span></div>
-    <span class="note">datos de ejemplo</span>
-  </div>
+      {/each}
+    </div>
+  </section>
 </div>
 
 <style>
-  .ms {
-    height: 100%;
-    display: flex;
-    flex-direction: column;
-    container-type: size;
-  }
-  .mhead {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 16px clamp(14px, 2.4vw, 24px) 0;
-  }
-  h3 {
-    margin: 0;
-    white-space: nowrap;
-    font-size: 17px;
-    font-weight: 500;
-    letter-spacing: -0.01em;
-  }
-  .pill {
-    flex: none;
-    white-space: nowrap;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    height: 20px;
-    padding: 0 8px;
-    border-radius: 99px;
-    background: rgb(236 235 230 / 0.05);
-    font-family: var(--mono);
-    font-size: 10px;
-    color: var(--mut);
-    transition:
-      color 0.3s,
-      background 0.3s;
-  }
-  .pill span {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: #3a3f46;
-  }
-  .pill.on {
-    color: #7ee0a8;
-    background: rgb(126 224 168 / 0.08);
-  }
-  .pill.on span {
-    background: #7ee0a8;
-    box-shadow: 0 0 8px #7ee0a8;
-    animation: beat 1.6s ease-in-out infinite;
-  }
-  @keyframes beat {
-    50% {
-      opacity: 0.4;
-    }
-  }
-  .meta {
-    margin-left: auto;
-    font-family: var(--mono);
-    font-size: 10px;
-    color: var(--mut);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .canvas {
-    position: relative;
-    flex: 1;
-    min-height: 0;
-    margin: 8px 0 0;
-    background-image: radial-gradient(rgb(236 235 230 / 0.07) 1px, transparent 1px);
-    background-size: 20px 20px;
-    background-position: center;
-  }
-  svg {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    overflow: visible;
-  }
-  path {
-    fill: none;
-    transition:
-      opacity 0.3s,
-      stroke 0.3s,
-      stroke-width 0.3s;
-  }
-  .base {
-    stroke: rgb(143 211 255 / 0.45);
-    stroke-width: 1.4;
-    stroke-dasharray: 1 1;
-  }
-  .base.async {
-    stroke-dasharray: 0.02 0.02;
-    stroke: rgb(143 211 255 / 0.4);
-  }
-  .base.hot {
-    stroke: var(--ice);
-    stroke-width: 2;
-  }
-  .flow {
-    stroke: var(--ice);
-    stroke-width: 1.4;
-    stroke-dasharray: 3 14;
-    stroke-linecap: round;
-    opacity: 0.8;
-    animation: flow 1s linear infinite;
-  }
-  .pkt {
-    fill: #fff;
-    filter: drop-shadow(0 0 4px var(--ice));
-    transition: opacity 0.3s;
-  }
-  .edge {
-    transition: opacity 0.3s;
-  }
-  .edge.dim {
-    opacity: 0.15;
-  }
-  @keyframes flow {
-    to {
-      stroke-dashoffset: -17;
-    }
-  }
-
-  .node {
-    position: absolute;
-    display: grid;
-    gap: 2px;
-    padding: 8px 10px 9px;
-    border: 0;
-    border-radius: 8px;
-    background: #1a1d22;
-    box-shadow:
-      inset 0 0 0 1px rgb(236 235 230 / 0.1),
-      0 8px 20px -8px rgb(0 0 0 / 0.7);
-    color: var(--ink);
-    text-align: left;
-    translate: -50% -50%;
-    scale: 0.85;
-    opacity: 0;
-    cursor: pointer;
-    transition:
-      opacity 0.4s,
-      scale 0.5s var(--ease-out),
-      box-shadow 0.25s;
-  }
-  .node.shown {
-    opacity: 1;
-    scale: 1;
-  }
-  .node.shown.dim {
-    opacity: 0.35;
-  }
-  .node:hover,
-  .node.sel {
-    z-index: 3;
-    box-shadow:
-      inset 0 0 0 1px rgb(143 211 255 / 0.6),
-      0 0 0 4px rgb(143 211 255 / 0.08),
-      0 10px 24px -8px rgb(0 0 0 / 0.8);
-  }
-  .node:focus-visible {
-    outline: 2px solid var(--ice);
-    outline-offset: 2px;
-    z-index: 3;
-  }
-  .kind {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    font-family: var(--mono);
-    font-size: 10px;
-    color: var(--mut);
-  }
-  .dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: #3a3f46;
-    transition: background 0.4s;
-  }
-  .node.live .dot {
-    background: #7ee0a8;
-    box-shadow: 0 0 8px rgb(126 224 168 / 0.8);
-  }
-  .tech {
-    font-size: 13px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .tip {
-    position: absolute;
-    left: 0;
-    top: calc(100% + 8px);
-    width: max-content;
-    max-width: 220px;
-    display: grid;
-    gap: 3px;
-    padding: 9px 11px;
-    border-radius: 7px;
-    background: #0b0c0e;
-    box-shadow:
-      0 0 0 1px rgb(236 235 230 / 0.08),
-      0 14px 30px rgb(0 0 0 / 0.6);
-    font-family: var(--mono);
-    font-size: 10.5px;
-    line-height: 1.45;
-    color: var(--mut);
-    pointer-events: none;
-  }
-  .tip.left {
-    left: auto;
-    right: 0;
-  }
-  .tip.up {
-    top: auto;
-    bottom: calc(100% + 8px);
-  }
-  .tip b {
-    font-weight: 400;
-    color: var(--ink);
-    font-variant-numeric: tabular-nums;
-  }
-  .tip .row {
-    color: var(--ink-2);
-  }
-  em {
-    font-style: normal;
-    color: var(--ice);
-  }
-  .hint {
-    position: absolute;
-    left: clamp(14px, 2.4vw, 24px);
-    bottom: 8px;
-    font-family: var(--mono);
-    font-size: 10px;
-    color: rgb(154 156 159 / 0.7);
-  }
-
-  .drawer {
-    position: absolute;
-    top: 0;
-    right: 10px;
-    bottom: 8px;
-    z-index: 5;
-    width: clamp(236px, 34%, 280px);
+  .map {
     display: flex;
     flex-direction: column;
     gap: 10px;
-    padding: 14px;
-    overflow-y: auto;
-    scrollbar-width: none;
-    border-radius: 10px;
-    background: rgb(17 19 23 / 0.96);
-    backdrop-filter: blur(8px);
-    box-shadow:
-      0 0 0 1px rgb(236 235 230 / 0.09),
-      0 20px 40px rgb(0 0 0 / 0.55);
+    height: 100%;
+    padding: 12px;
+    font-size: 11.5px;
   }
-  .dh {
+  .real {
+    position: relative;
+    margin: 0;
+    border-radius: 10px;
+    overflow: hidden;
+    flex: none;
+    box-shadow: inset 0 0 0 1px rgb(120 170 160 / 0.12);
+  }
+  .real img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  figcaption {
+    position: absolute;
+    right: 8px;
+    bottom: 8px;
+    padding: 2px 7px;
+    border-radius: 99px;
+    background: rgb(8 14 20 / 0.85);
+    box-shadow: inset 0 0 0 1px rgb(79 222 167 / 0.35);
+    color: #75f2c0;
+    font-family: var(--mono);
+    font-size: 9.5px;
+  }
+  .card {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    border-radius: 10px;
+    background: #0c1318;
+    box-shadow: inset 0 0 0 1px rgb(120 170 160 / 0.12);
+  }
+  .c-h {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
+    margin: 0;
+    padding: 9px 12px;
+    border-bottom: 1px solid rgb(120 170 160 / 0.1);
   }
-  .dh .kind {
-    padding: 2px 6px;
-    border-radius: 4px;
-    background: rgb(143 211 255 / 0.1);
-    color: var(--ice);
+  .c-h b {
+    font-weight: 600;
+    font-size: 12.5px;
   }
-  .dh b {
-    font-weight: 500;
-    font-size: 14px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+  .cfg,
+  .obs {
+    font-size: 10.5px;
+    color: #7d8b94;
   }
-  .x {
+  .obs {
+    color: #cfd8dc;
+  }
+  .zoom {
+    display: flex;
     margin-left: auto;
+    color: #9fb0b8;
+  }
+  .zoom :global(svg) {
+    padding: 4px;
+    width: 20px;
+    height: 20px;
+    box-shadow: inset 0 0 0 1px rgb(120 170 160 / 0.16);
+  }
+  .area {
+    flex: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 56px minmax(0, 1fr) 56px minmax(0, 1fr);
+    grid-template-areas: 'n0 e0 n1 e1 n2';
+    align-items: center;
+    padding: 12px;
+    background-image: radial-gradient(rgb(120 170 160 / 0.12) 1px, transparent 1px);
+    background-size: 14px 14px;
+  }
+  .node {
+    display: grid;
+    gap: 6px;
+    padding: 9px 10px;
+    border: 0;
+    border-radius: 9px;
+    background: #0f171e;
+    box-shadow: inset 0 0 0 1px rgb(120 170 160 / 0.16);
+    color: #e6edf0;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    opacity: 0.55;
+    transition:
+      opacity 0.5s,
+      box-shadow 0.3s,
+      transform 0.5s var(--ease-out);
+  }
+  .node.preparando,
+  .node.marcha {
+    opacity: 1;
+  }
+  .node:hover,
+  .node.sel {
+    box-shadow: inset 0 0 0 1px #4fdea7;
+  }
+  .top {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+  }
+  .ring {
     display: grid;
     place-items: center;
     width: 24px;
     height: 24px;
-    border: 0;
-    border-radius: 5px;
-    background: none;
-    color: var(--mut);
-    cursor: pointer;
+    flex: none;
+    border-radius: 50%;
+    color: #9fb0b8;
+    box-shadow: inset 0 0 0 1.5px rgb(159 176 184 / 0.35);
   }
-  .x:hover {
-    background: rgb(236 235 230 / 0.06);
-    color: var(--ink);
+  .ring.espera {
+    animation: breathe 2.6s ease-in-out infinite;
   }
-  .x:focus-visible {
-    outline: 2px solid var(--ice);
+  .ring.preparando {
+    color: #8fd3ff;
+    box-shadow: inset 0 0 0 1.5px rgb(143 211 255 / 0.25);
+    position: relative;
   }
-  .role {
-    margin: -4px 0 0;
-    font-size: 11.5px;
-    color: var(--mut);
+  .ring.preparando::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 1.5px solid transparent;
+    border-top-color: #8fd3ff;
+    animation: spin 1.4s linear infinite;
   }
-  .stats {
+  .ring.marcha {
+    color: #4fdea7;
+    box-shadow:
+      inset 0 0 0 1.5px #4fdea7,
+      0 0 12px rgb(79 222 167 / 0.35);
+  }
+  @keyframes breathe {
+    50% {
+      opacity: 0.45;
+    }
+  }
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  .nm {
     display: grid;
-    grid-template-columns: repeat(4, auto);
-    justify-content: space-between;
-    gap: 8px;
+    min-width: 0;
+    line-height: 1.2;
   }
-  .stats b {
-    font-size: 15px;
+  .nm b {
+    font-size: 12px;
+    font-weight: 600;
   }
-  .stats b,
-  .kpis b {
-    display: block;
-    font-weight: 400;
-    font-size: 19px;
-    letter-spacing: -0.01em;
-    font-variant-numeric: tabular-nums;
-  }
-  .stats small,
-  .kpis small {
+  .nm small {
+    color: #7d8b94;
     font-size: 10px;
-    color: var(--mut);
-    margin-left: 2px;
   }
-  .stats span,
-  .kpis span {
-    font-family: var(--mono);
-    font-size: 9.5px;
-    color: var(--mut);
-  }
-  .conns {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px;
-  }
-  .conns span {
-    padding: 2px 7px;
-    border-radius: 4px;
-    background: rgb(236 235 230 / 0.05);
-    font-family: var(--mono);
-    font-size: 10px;
-    color: var(--ink-2);
-  }
-  .sub {
-    font-family: var(--mono);
-    font-size: 9.5px;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: var(--mut);
-  }
-  ul {
-    list-style: none;
-    margin: -4px 0 0;
-    padding: 0;
-    display: grid;
-    gap: 1px;
-  }
-  li {
-    display: grid;
-    grid-template-columns: 40px minmax(0, 1fr) auto auto;
-    gap: 6px;
+  .sano {
+    display: inline-flex;
     align-items: center;
-    height: 22px;
+    gap: 3px;
+    margin-left: auto;
+    padding: 2px 6px;
+    border-radius: 5px;
+    background: #102822;
+    color: #75f2c0;
+    box-shadow: inset 0 0 0 1px rgb(79 222 167 / 0.35);
+    font-size: 9.5px;
+    animation: pop 0.4s var(--ease-out);
+  }
+  @keyframes pop {
+    from {
+      transform: scale(0.6);
+      opacity: 0;
+    }
+  }
+  .st {
+    color: #9fb0b8;
+    font-size: 10.5px;
+    min-height: 2.4em;
+  }
+  .bars {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) 42px;
+    align-items: center;
+    gap: 4px 6px;
+    padding-top: 6px;
+    border-top: 1px solid rgb(120 170 160 / 0.1);
+    color: #7d8b94;
+    font-size: 10px;
+  }
+  .bars i {
+    position: relative;
+    height: 3px;
+    border-radius: 2px;
+    background: #16222a;
+    overflow: hidden;
+  }
+  .bars i::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    width: var(--w);
+    background: #4fdea7;
+    transition: width 0.8s var(--ease-out);
+  }
+  code {
     font-family: var(--mono);
     font-size: 10px;
-    color: var(--ink-2);
-  }
-  .m {
-    color: var(--ice);
-  }
-  .pth {
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .code {
-    color: #7ee0a8;
-  }
-  .t {
-    color: var(--mut);
-    font-variant-numeric: tabular-nums;
+    color: #cfd8dc;
     text-align: right;
   }
-  .note {
+  .edge {
+    position: relative;
+    height: 40px;
+    display: grid;
+    place-items: center;
+  }
+  .ln {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    border-top: 1.5px dashed rgb(159 176 184 / 0.4);
+    transition: border-color 0.4s;
+  }
+  .edge.flow .ln {
+    border-top-style: solid;
+    border-color: rgb(79 222 167 / 0.6);
+  }
+  .lb {
+    position: relative;
+    padding: 0 4px;
+    background: #0c1318;
+    color: #9fb0b8;
     font-family: var(--mono);
-    font-size: 9.5px;
-    color: rgb(154 156 159 / 0.6);
+    font-size: 9px;
   }
-
-  .kpis {
-    display: flex;
-    align-items: flex-end;
-    gap: clamp(14px, 3vw, 30px);
-    padding: 10px clamp(14px, 2.4vw, 24px) 14px;
-    border-top: 1px solid var(--line);
+  .dot {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 5px;
+    height: 5px;
+    margin-top: -2.5px;
+    border-radius: 50%;
+    background: #75f2c0;
+    box-shadow: 0 0 8px #4fdea7;
+    animation: go 1.1s linear infinite;
   }
-  .kpis .note {
-    margin-left: auto;
+  .dot.d2 {
+    animation-delay: 0.55s;
   }
-
+  @keyframes go {
+    to {
+      left: calc(100% - 5px);
+    }
+  }
+  .lat {
+    position: absolute;
+    top: calc(50% + 8px);
+    color: #75f2c0;
+    font-family: var(--mono);
+    font-size: 9px;
+    white-space: nowrap;
+  }
+  @container rs (max-width: 560px) {
+    .real {
+      display: none;
+    }
+    .area {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas: 'n0' 'e0' 'n1' 'e1' 'n2';
+      align-content: start;
+    }
+    .edge {
+      height: 34px;
+    }
+    .ln {
+      left: 50%;
+      right: auto;
+      top: 0;
+      bottom: 0;
+      border-top: 0;
+      border-left: 1.5px dashed rgb(159 176 184 / 0.4);
+    }
+    .edge.flow .ln {
+      border-left-style: solid;
+      border-color: rgb(79 222 167 / 0.6);
+    }
+    .dot {
+      left: 50%;
+      top: 0;
+      margin: 0 0 0 -2.5px;
+      animation-name: go-v;
+    }
+    @keyframes go-v {
+      to {
+        top: calc(100% - 5px);
+      }
+    }
+    .lat {
+      top: auto;
+      left: calc(50% + 10px);
+    }
+    .lb {
+      position: absolute;
+      left: calc(50% - 40px);
+    }
+    .st {
+      min-height: 0;
+    }
+  }
   @media (prefers-reduced-motion: reduce) {
-    .pkt,
-    .flow {
-      display: none;
-    }
-  }
-
-  @container (max-width: 600px) {
-    .meta {
-      display: none;
-    }
-  }
-  @container (max-width: 480px) {
-    .node {
-      padding: 7px 8px;
-    }
-    .tech {
-      font-size: 11.5px;
-    }
-    .drawer {
-      left: 8px;
-      right: 8px;
-      width: auto;
-      top: 4px;
-      background: #121418;
-    }
-    .kpis {
-      display: grid;
-      grid-template-columns: repeat(4, auto);
-      justify-content: space-between;
-      gap: 8px;
-    }
-    .kpis b {
-      font-size: 15px;
-    }
-    .kpis .note {
-      display: none;
+    .ring,
+    .ring::after,
+    .dot,
+    .sano {
+      animation: none !important;
     }
   }
 </style>

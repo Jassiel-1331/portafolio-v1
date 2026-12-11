@@ -8,6 +8,7 @@ resumen: Operaciones, CRM y finanzas de un ERP en producción, en web y móvil.
 puntos:
   - Del requerimiento con el usuario a producción.
   - Next.js, Angular y React Native sobre Spring Boot y NestJS.
+  - App móvil para tomas de inventario con escáner.
   - Chatbot con modelos de IA locales.
 tags: [Next.js, Angular, React Native, Spring Boot, NestJS, Oracle]
 mockup: erp

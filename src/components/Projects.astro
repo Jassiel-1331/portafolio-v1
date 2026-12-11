@@ -2,68 +2,72 @@
 import { getCollection } from 'astro:content';
 import RuntimeMap from './mockups/RuntimeMap.svelte';
 import MissionLanes from './mockups/MissionLanes.svelte';
-import ErpModules from './mockups/ErpModules.svelte';
+import ErpSuite from './mockups/ErpSuite.svelte';
+import MobileTomas from './mockups/MobileTomas.svelte';
 import DataStory from './mockups/DataStory.svelte';
 
 const casos = (await getCollection('casos')).sort((a, b) => a.data.order - b.data.order);
-// Cada hoja tiene un tono propio dentro de la paleta.
-const tonos = ['#121418', '#181B20', '#13161A', '#1B1E23'];
 ---
 
-<section id="proyectos" data-tone="#0F1114">
+<section id="proyectos">
   <header class="wrap section-head intro" data-reveal>
     <div>
       <p class="eyebrow">Proyectos</p>
-      <h2>Cuatro sistemas, <span class="accent">cuatro maneras</span> de resolver.</h2>
+      <h2>Sistemas reales, <span class="accent">funcionando</span>.</h2>
     </div>
-    <p>Cada demo funciona: úsala o déjala avanzar sola.</p>
+    <p>Cada demo se mueve sola mientras bajas. También puedes usarla.</p>
   </header>
 
-  <div class="deck">
-    {
-      casos.map((c, i) => (
-        <article class:list={['sheet', { flip: i % 2 === 1 }]} style={`--tone:${tonos[i % tonos.length]}`}>
-          <svg class="trace" aria-hidden="true" />
-          <div class="in">
-            <div class="txt">
-              <p class="kicker">
-                <span class="n">{String(i + 1).padStart(2, '0')}</span> {c.data.kicker}
-              </p>
-              <h3>{c.data.title}</h3>
-              <p class="sum">{c.data.resumen}</p>
-              <ul class="pts">
-                {c.data.puntos.map((p) => (
-                  <li>{p}</li>
-                ))}
-              </ul>
-              <ul class="tags" aria-label="Tecnologías">
-                {c.data.tags.map((t) => (
-                  <li>{t}</li>
-                ))}
-              </ul>
-              <div class="links">
-                <a class="btn ghost sm" href={`/trabajo/${c.id}`}>
-                  Ver caso <span aria-hidden="true">→</span>
+  {
+    casos.map((c, i) => (
+      <article class:list={['row', { flip: i % 2 === 1 }]} id={`p-${c.id}`}>
+        <div class="in">
+          <div class="txt">
+            <svg class="spark" aria-hidden="true" />
+            <p class="kicker" data-node>
+              <span class="n">{String(i + 1).padStart(2, '0')}</span> {c.data.kicker}
+            </p>
+            <h3>{c.data.title}</h3>
+            <p class="sum">{c.data.resumen}</p>
+            <ul class="pts">
+              {c.data.puntos.map((p) => (
+                <li data-node>{p}</li>
+              ))}
+            </ul>
+            <ul class="tags" aria-label="Tecnologías">
+              {c.data.tags.map((t) => (
+                <li>{t}</li>
+              ))}
+            </ul>
+            <div class="links">
+              <a class="btn ghost sm" href={`/trabajo/${c.id}`}>
+                Ver caso <span aria-hidden="true">→</span>
+              </a>
+              {c.data.repo && (
+                <a class="code" href={c.data.repo} target="_blank" rel="noopener">
+                  Código ↗
                 </a>
-                {c.data.repo && (
-                  <a class="code" href={c.data.repo} target="_blank" rel="noopener">
-                    Código ↗
-                  </a>
-                )}
-              </div>
-            </div>
-            <div class="shot" data-mockup={c.data.mockup} data-duration="18">
-              {c.data.mockup === 'runescope' && <RuntimeMap client:visible />}
-              {c.data.mockup === 'mission' && <MissionLanes client:visible />}
-              {c.data.mockup === 'erp' && <ErpModules client:visible />}
-              {c.data.mockup === 'datos' && <DataStory client:visible />}
+              )}
             </div>
           </div>
-        </article>
-        <div class="hold" aria-hidden="true" />
-      ))
-    }
-  </div>
+
+          <div class:list={['shot', { duo: c.data.mockup === 'erp' }]}>
+            <div class="screen" data-mockup={c.data.mockup} data-duration="20">
+              {c.data.mockup === 'runescope' && <RuntimeMap client:visible />}
+              {c.data.mockup === 'mission' && <MissionLanes client:visible />}
+              {c.data.mockup === 'erp' && <ErpSuite client:visible />}
+              {c.data.mockup === 'datos' && <DataStory client:visible />}
+            </div>
+            {c.data.mockup === 'erp' && (
+              <div class="phone" data-mockup="movil" data-duration="18">
+                <MobileTomas client:visible />
+              </div>
+            )}
+          </div>
+        </div>
+      </article>
+    ))
+  }
 </section>
 
 <script>
@@ -72,153 +76,153 @@ const tonos = ['#121418', '#181B20', '#13161A', '#1B1E23'];
   const NS = 'http://www.w3.org/2000/svg';
 
   /**
-   * Proyectos como hojas: cada una se queda fija y la siguiente sube por encima.
-   * La de atrás se aleja en 3D y se apaga. Una línea de luz entra por un borde, se detiene en el texto
-   * como viñeta y sale por el borde contrario; la hoja siguiente la retoma desde ese mismo lado.
+   * Cada proyecto ocupa su propia pantalla. Al entrar, el texto y la demo llegan desde lados opuestos;
+   * al salir, se desvanecen antes de que aparezca el siguiente, así nunca se ven dos a la vez.
+   * Las viñetas son nodos que se encienden uno tras otro, unidos por un trazo que avanza con el scroll.
    */
   onPage(() => {
-    const deck = document.querySelector<HTMLElement>('#proyectos .deck');
-    const sheets = gsap.utils.toArray<HTMLElement>('#proyectos .sheet');
-    if (!deck || !sheets.length) return;
+    const rows = gsap.utils.toArray<HTMLElement>('#proyectos article.row');
+    if (!rows.length) return;
     const mm = gsap.matchMedia();
 
-    // Posición de un elemento dentro de su hoja, sin contar transformaciones.
-    const within = (el: HTMLElement, sheet: HTMLElement) => {
-      let x = 0;
-      let y = 0;
-      let n: HTMLElement | null = el;
-      while (n && n !== sheet) {
-        x += n.offsetLeft;
-        y += n.offsetTop;
-        n = n.offsetParent as HTMLElement | null;
-      }
-      return { x, y };
-    };
-
-    type Line = { a: SVGPathElement; b: SVGPathElement; ta: SVGPathElement; tb: SVGPathElement; hub: SVGCircleElement };
-    const mk = <T extends SVGElement>(svg: SVGSVGElement, tag: string, cls: string) => {
-      const el = document.createElementNS(NS, tag) as T;
-      el.setAttribute('class', cls);
-      if (tag === 'path') el.setAttribute('pathLength', '1');
-      svg.appendChild(el);
-      return el;
-    };
-    // Los elementos se crean una vez; al cambiar el tamaño solo se recalculan sus coordenadas.
-    const lines: Line[] = sheets.map((sheet) => {
-      const svg = sheet.querySelector<SVGSVGElement>('.trace')!;
-      svg.replaceChildren();
-      return {
-        ta: mk<SVGPathElement>(svg, 'path', 'track'),
-        tb: mk<SVGPathElement>(svg, 'path', 'track'),
-        a: mk<SVGPathElement>(svg, 'path', 'lit'),
-        b: mk<SVGPathElement>(svg, 'path', 'lit'),
-        hub: mk<SVGCircleElement>(svg, 'circle', 'hub'),
+    // Construye la constelación de viñetas de una fila, medida sin transformaciones.
+    const spark = (row: HTMLElement) => {
+      const txt = row.querySelector<HTMLElement>('.txt')!;
+      const svg = txt.querySelector<SVGSVGElement>('.spark')!;
+      const nodes = Array.from(txt.querySelectorAll<HTMLElement>('[data-node]'));
+      const pos = (el: HTMLElement) => {
+        let y = 0;
+        let n: HTMLElement | null = el;
+        while (n && n !== txt) {
+          y += n.offsetTop;
+          n = n.offsetParent as HTMLElement | null;
+        }
+        return y + Math.min(el.offsetHeight, 26) / 2;
       };
-    });
-    const layout = () =>
-      sheets.forEach((sheet, i) => {
-        const svg = sheet.querySelector<SVGSVGElement>('.trace')!;
-        const txt = sheet.querySelector<HTMLElement>('.txt')!;
-        const kicker = sheet.querySelector<HTMLElement>('.kicker')!;
-        const w = sheet.clientWidth;
-        const h = sheet.clientHeight;
-        svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
-        const k = within(kicker, sheet);
-        const t = within(txt, sheet);
-        const nx = t.x + 10;
-        const ny = k.y + kicker.offsetHeight / 2;
-        const ty = t.y + txt.offsetHeight + 24;
-        const fromLeft = i % 2 === 0;
-        const ex = fromLeft ? 0 : w;
-        const xx = fromLeft ? w : 0;
-        const inD = `M${ex} ${h * 0.1} C${(ex + nx) / 2} ${h * 0.1} ${nx} ${ny - 120} ${nx} ${ny}`;
-        const outD = `M${nx} ${ny} L${nx} ${ty} C${nx} ${h * 0.97} ${(nx + xx) / 2} ${h * 0.95} ${xx} ${h * 0.95}`;
-        const l = lines[i];
-        l.ta.setAttribute('d', inD);
-        l.a.setAttribute('d', inD);
-        l.tb.setAttribute('d', outD);
-        l.b.setAttribute('d', outD);
-        l.hub.setAttribute('cx', String(nx));
-        l.hub.setAttribute('cy', String(ny));
-        l.hub.setAttribute('r', '6');
-      });
+      const make = () => {
+        svg.replaceChildren();
+        svg.setAttribute('viewBox', `0 0 40 ${txt.offsetHeight}`);
+        const ys = nodes.map(pos);
+        const segs: SVGPathElement[] = [];
+        const dots: SVGGElement[] = [];
+        ys.forEach((y, i) => {
+          // Cada tramo se curva un poco hacia afuera, como una rama.
+          if (i > 0) {
+            const y0 = ys[i - 1];
+            const bend = i % 2 ? 22 : 6;
+            const p = document.createElementNS(NS, 'path');
+            p.setAttribute('d', `M12 ${y0} C${bend} ${y0 + (y - y0) * 0.3} ${bend} ${y - (y - y0) * 0.3} 12 ${y}`);
+            p.setAttribute('pathLength', '1');
+            p.setAttribute('class', 'seg');
+            svg.appendChild(p);
+            segs.push(p);
+          }
+          const g = document.createElementNS(NS, 'g');
+          g.setAttribute('class', 'dot');
+          g.setAttribute('transform', `translate(12 ${y})`);
+          g.innerHTML = '<circle class="halo" r="9"/><circle class="core" r="4"/>';
+          svg.appendChild(g);
+          dots.push(g);
+        });
+        return { segs, dots };
+      };
+      return make;
+    };
 
     mm.add(
       {
-        stack: '(min-width: 961px) and (min-height: 640px) and (prefers-reduced-motion: no-preference)',
-        flat: '(max-width: 960px), (max-height: 639px)',
+        motion: '(prefers-reduced-motion: no-preference)',
+        wide: '(min-width: 961px)',
       },
       (ctx) => {
-        const { stack } = ctx.conditions as { stack: boolean; flat: boolean };
-        if (!stack) {
-          // Sin hojas fijas: cada proyecto entra con un fundido corto.
-          sheets.forEach((s) =>
-            gsap.from(s.querySelectorAll('.txt > *, .shot'), {
-              y: 24,
-              opacity: 0,
-              duration: 0.7,
-              stagger: 0.05,
-              ease: 'power3.out',
-              scrollTrigger: { trigger: s, start: 'top 80%', once: true },
-            }),
-          );
-          return;
-        }
+        const { motion, wide } = ctx.conditions as { motion: boolean; wide: boolean };
+        const cleanups: Array<() => void> = [];
 
-        layout();
-        // Cada hoja mide una pantalla y va seguida de un espacio de lectura (.hold) de 0.7 pantallas.
-        const HOLD = 0.7;
-        const top = () => deck.getBoundingClientRect().top + scrollY;
-        const at = (i: number, f: number) => () => top() + (i * (1 + HOLD) + f) * innerHeight;
-
-        sheets.forEach((sheet, i) => {
-          const flip = sheet.classList.contains('flip');
-          const txt = sheet.querySelectorAll('.txt > *');
-          const shot = sheet.querySelector('.shot');
-          const prev = sheets[i - 1];
-
-          // Llegada: el texto entra desde su lado y el mockup gira en 3D hasta quedar de frente.
-          gsap
-            .timeline({ scrollTrigger: { start: at(i, -0.75), end: at(i, -0.05), scrub: 1 } })
-            .from(txt, { x: flip ? 80 : -80, opacity: 0, stagger: 0.06, ease: 'power2.out' }, 0)
-            .from(
-              shot,
-              { rotationY: flip ? 22 : -22, rotationX: 6, x: flip ? -140 : 140, z: -260, opacity: 0.2, ease: 'power2.out', duration: 1.1 },
-              0,
-            );
-
-          // La hoja anterior se aleja y se apaga mientras esta la cubre.
-          if (prev)
-            gsap.to(prev.querySelector('.in'), {
-              scale: 0.9,
-              rotationX: -8,
-              yPercent: -4,
-              filter: 'brightness(0.35)',
-              ease: 'none',
-              scrollTrigger: { start: at(i, -1), end: at(i, 0), scrub: 1 },
-            });
-
-          // Línea de luz: entra, se enciende el nodo y sale por el borde contrario.
-          const { a, b, hub } = lines[i];
-          gsap
-            .timeline({ scrollTrigger: { start: at(i, -0.55), end: at(i, 0.55), scrub: 1 } })
-            .fromTo(a, { strokeDashoffset: 1 }, { strokeDashoffset: 0, ease: 'none', duration: 0.45 })
-            .fromTo(hub, { attr: { r: 3 }, opacity: 0.3 }, { attr: { r: 6 }, opacity: 1, duration: 0.08 })
-            .call(() => hub.classList.add('on'), undefined, '<')
-            .fromTo(b, { strokeDashoffset: 1 }, { strokeDashoffset: 0, ease: 'none', duration: 0.47 });
-          // El nodo se apaga si se vuelve hacia atrás.
-          gsap.timeline({
-            scrollTrigger: {
-              start: at(i, -0.1),
-              onLeaveBack: () => hub.classList.remove('on'),
-              onEnter: () => hub.classList.add('on'),
-            },
+        rows.forEach((row) => {
+          const make = spark(row);
+          let { segs, dots } = make();
+          const ro = new ResizeObserver(() => {
+            const fresh = make();
+            segs = fresh.segs;
+            dots = fresh.dots;
+            if (!motion) dots.forEach((d) => d.classList.add('on'));
+            build();
           });
+          let tl: gsap.core.Timeline | null = null;
+
+          // Las viñetas se encienden de forma continua entre "top 70%" y "center 45%".
+          const build = () => {
+            tl?.scrollTrigger?.kill();
+            tl?.kill();
+            if (!motion) {
+              dots.forEach((d) => d.classList.add('on'));
+              return;
+            }
+            tl = gsap.timeline({
+              defaults: { ease: 'none' },
+              scrollTrigger: { trigger: row, start: 'top 70%', end: 'center 45%', scrub: 0.6 },
+            });
+            dots.forEach((d, i) => {
+              if (i > 0) tl!.fromTo(segs[i - 1], { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1 });
+              tl!.fromTo(
+                d,
+                { opacity: 0.25, scale: 0.4, transformOrigin: '50% 50%' },
+                {
+                  opacity: 1,
+                  scale: 1,
+                  duration: 0.4,
+                  ease: 'back.out(3)',
+                  onStart: () => d.classList.add('on'),
+                  onReverseComplete: () => d.classList.remove('on'),
+                },
+              );
+            });
+          };
+          build();
+          ro.observe(row.querySelector('.txt')!);
+          cleanups.push(() => {
+            ro.disconnect();
+            tl?.scrollTrigger?.kill();
+            tl?.kill();
+          });
+
+          if (!motion) return;
+          const flip = row.classList.contains('flip');
+          const txt = row.querySelectorAll('.txt > :not(.spark)');
+          const screen = row.querySelector('.screen');
+          const phone = row.querySelector('.phone');
+
+          // Entrada con scroll, precisa: termina cuando la fila está centrada.
+          const enter = gsap.timeline({
+            defaults: { ease: 'power2.out' },
+            scrollTrigger: { trigger: row, start: 'top 85%', end: 'center 55%', scrub: 0.6 },
+          });
+          enter.from(txt, { x: flip ? 60 : -60, opacity: 0, stagger: 0.08, duration: 0.6 }, 0);
+          enter.from(
+            screen,
+            wide
+              ? { rotationY: flip ? 16 : -16, x: flip ? -90 : 90, opacity: 0, duration: 1 }
+              : { y: 40, opacity: 0, duration: 1 },
+            0,
+          );
+          if (phone)
+            enter.from(phone, wide ? { y: 160, rotationZ: 8, rotationY: -20, opacity: 0, duration: 0.9 } : { y: 60, opacity: 0, duration: 0.9 }, 0.25);
+
+          // Salida: se desvanece antes de que la siguiente fila ocupe la pantalla.
+          gsap.fromTo(
+            row.querySelector('.in'),
+            { opacity: 1, scale: 1 },
+            {
+              opacity: 0,
+              scale: 0.96,
+              ease: 'power1.in',
+              immediateRender: false,
+              scrollTrigger: { trigger: row, start: 'bottom 55%', end: 'bottom 15%', scrub: 0.6 },
+            },
+          );
         });
 
-        const ro = new ResizeObserver(() => layout());
-        ro.observe(deck);
-        return () => ro.disconnect();
+        return () => cleanups.forEach((f) => f());
       },
     );
 
@@ -233,62 +237,29 @@ const tonos = ['#121418', '#181B20', '#13161A', '#1B1E23'];
   .accent {
     color: var(--ice);
   }
-  .deck {
+  /* Cada proyecto es su propia pantalla, separada de la siguiente. */
+  .row {
     position: relative;
+    min-height: 100svh;
+    display: flex;
+    align-items: center;
   }
-  .hold {
-    display: none;
-  }
-  .sheet {
-    position: relative;
-    background: var(--tone);
-    overflow: hidden;
-  }
-  .trace {
+  .row + .row::before {
+    content: '';
     position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    pointer-events: none;
-    z-index: 0;
-  }
-  .trace :global(.track) {
-    fill: none;
-    stroke: var(--line);
-    stroke-width: 1.5;
-  }
-  .trace :global(.lit) {
-    fill: none;
-    stroke: var(--ice);
-    stroke-width: 1.6;
-    stroke-linecap: round;
-    stroke-dasharray: 1;
-    filter: drop-shadow(0 0 6px rgb(143 211 255 / 0.85));
-  }
-  .trace :global(.hub) {
-    fill: var(--tone);
-    stroke: var(--line-2);
-    stroke-width: 2;
-    transition:
-      fill 0.4s,
-      stroke 0.4s,
-      filter 0.4s;
-  }
-  .trace :global(.hub.on) {
-    fill: var(--ice);
-    stroke: rgb(143 211 255 / 0.35);
-    stroke-width: 6;
-    filter: drop-shadow(0 0 12px rgb(143 211 255 / 0.9));
+    top: 0;
+    left: var(--gutter);
+    right: var(--gutter);
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--line-2), transparent);
   }
   .in {
-    position: relative;
-    z-index: 1;
+    width: 100%;
     display: grid;
     grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
     gap: clamp(32px, 4vw, 80px);
     align-items: center;
-    padding: clamp(64px, 10vh, 110px) var(--gutter);
-    transform-origin: 50% 0%;
+    padding: clamp(72px, 10vh, 120px) var(--gutter);
     perspective: 1800px;
   }
   .flip .in {
@@ -299,13 +270,76 @@ const tonos = ['#121418', '#181B20', '#13161A', '#1B1E23'];
   }
   .txt {
     position: relative;
-    padding-left: 44px;
+    padding-left: 40px;
+  }
+  .spark {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 40px;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+  }
+  .spark :global(.seg) {
+    fill: none;
+    stroke: var(--ice);
+    stroke-width: 1.4;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    opacity: 0.7;
+    filter: drop-shadow(0 0 4px rgb(143 211 255 / 0.8));
+  }
+  .spark :global(.halo) {
+    fill: rgb(143 211 255 / 0);
+    transition: fill 0.4s;
+  }
+  .spark :global(.core) {
+    fill: var(--bg);
+    stroke: var(--line-2);
+    stroke-width: 2;
+    transition:
+      fill 0.4s,
+      stroke 0.4s;
+  }
+  .spark :global(.dot.on .halo) {
+    fill: rgb(143 211 255 / 0.16);
+    animation: halo 2.6s ease-out infinite;
+  }
+  .spark :global(.dot.on .core) {
+    fill: var(--ice);
+    stroke: var(--ice);
+    filter: drop-shadow(0 0 6px var(--ice));
+  }
+  @keyframes halo {
+    0% {
+      r: 5;
+      fill: rgb(143 211 255 / 0.35);
+    }
+    100% {
+      r: 13;
+      fill: rgb(143 211 255 / 0);
+    }
   }
   .shot {
-    width: 100%;
-    max-width: calc((100svh - 200px) * 1.6);
-    justify-self: center;
+    position: relative;
     transform-style: preserve-3d;
+  }
+  .screen {
+    width: 100%;
+    max-width: calc((100svh - 220px) * 1.6);
+    margin-inline: auto;
+  }
+  .duo .screen {
+    width: 86%;
+    margin-left: 0;
+  }
+  .phone {
+    position: absolute;
+    right: 0;
+    bottom: -8%;
+    z-index: 2;
+    filter: drop-shadow(0 40px 60px rgb(0 0 0 / 0.6));
   }
   .kicker {
     margin: 0;
@@ -331,29 +365,18 @@ const tonos = ['#121418', '#181B20', '#13161A', '#1B1E23'];
   }
   .pts {
     list-style: none;
-    margin: 20px 0 0;
+    margin: 22px 0 0;
     padding: 0;
     display: grid;
-    gap: 8px;
+    gap: 12px;
   }
   .pts li {
-    position: relative;
-    padding-left: 20px;
     font-size: 15px;
     color: var(--mut);
   }
-  .pts li::before {
-    content: '';
-    position: absolute;
-    left: 0;
-    top: 0.68em;
-    width: 8px;
-    height: 2px;
-    background: var(--ice);
-  }
   .tags {
     list-style: none;
-    margin: 18px 0 0;
+    margin: 20px 0 0;
     padding: 0;
     display: flex;
     flex-wrap: wrap;
@@ -385,28 +408,10 @@ const tonos = ['#121418', '#181B20', '#13161A', '#1B1E23'];
   .code:hover {
     color: var(--ink);
   }
-
-  /* Hojas fijas que se apilan: solo en pantallas anchas y altas, con movimiento permitido. */
-  @media (min-width: 961px) and (min-height: 640px) and (prefers-reduced-motion: no-preference) {
-    .sheet {
-      position: sticky;
-      top: 0;
-      height: 100svh;
-      display: flex;
-      align-items: center;
-      border-radius: 36px 36px 0 0;
-      box-shadow: 0 -40px 90px -20px rgb(0 0 0 / 0.75);
-    }
-    .in {
-      width: 100%;
-      padding-block: 72px 32px;
-    }
-    .hold {
-      display: block;
-      height: 70svh;
-    }
-  }
   @media (max-width: 960px) {
+    .row {
+      min-height: 0;
+    }
     .in,
     .flip .in {
       grid-template-columns: 1fr;
@@ -414,11 +419,16 @@ const tonos = ['#121418', '#181B20', '#13161A', '#1B1E23'];
     .flip .txt {
       order: 0;
     }
-    .txt {
-      padding-left: 0;
+    .duo .screen {
+      width: 100%;
     }
-    .trace {
-      display: none;
+    .phone {
+      position: relative;
+      right: auto;
+      bottom: auto;
+      display: flex;
+      justify-content: center;
+      margin-top: 32px;
     }
   }
 </style>

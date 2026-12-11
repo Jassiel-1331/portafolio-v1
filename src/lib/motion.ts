@@ -55,33 +55,6 @@ function reveals() {
   });
 }
 
-/**
- * Ritmo de color: cada sección declara su tono con `data-tone` y el fondo de la página
- * se funde hacia él a medida que la sección sube por la pantalla.
- */
-function tones() {
-  const secs = gsap.utils.toArray<HTMLElement>('[data-tone]');
-  if (!secs.length) return () => {};
-  const cols = secs.map((s) => s.dataset.tone!);
-  const update = () => {
-    const vh = innerHeight;
-    let color = cols[0];
-    for (let i = 1; i < secs.length; i++) {
-      const top = secs[i].getBoundingClientRect().top;
-      const f = gsap.utils.clamp(0, 1, (vh * 0.85 - top) / (vh * 0.6));
-      if (f <= 0) break;
-      color = gsap.utils.interpolate(color, cols[i], f);
-    }
-    document.body.style.backgroundColor = color;
-  };
-  const st = ScrollTrigger.create({ start: 0, end: 'max', onUpdate: update, onRefresh: update });
-  update();
-  return () => {
-    st.kill();
-    document.body.style.backgroundColor = '';
-  };
-}
-
 /** Mockups en autoplay lento: [data-mockup="<id>"] publica `panel:progress` para su componente. */
 function mockups() {
   const send = (id: string, p: number) =>
@@ -154,7 +127,6 @@ document.addEventListener('astro:page-load', () => {
       if (typeof done === 'function') cleanups.push(done);
     });
   });
-  cleanups.push(tones());
   // Los mockups se hidratan como islas: esperamos un momento para que escuchen el evento.
   const t = window.setTimeout(() => cleanups.push(mockups()), 300);
   cleanups.push(() => window.clearTimeout(t));
