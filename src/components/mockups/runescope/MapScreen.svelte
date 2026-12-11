@@ -567,9 +567,6 @@
     font-size: 9.5px;
     color: rgb(154 156 159 / 0.6);
   }
-  .drawer .note {
-    margin-top: auto;
-  }
 
   .kpis {
     display: flex;
