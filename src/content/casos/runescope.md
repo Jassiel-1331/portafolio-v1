@@ -4,11 +4,11 @@ order: 1
 kicker: Proyecto propio · Observabilidad
 headline: Pegas un repositorio. Runescope te muestra cómo vive.
 lead: Una plataforma que toma cualquier repositorio, lo levanta aislado y dibuja cómo se comunican sus partes, sin tocar su código.
-resumen: Plataforma propia que levanta cualquier repositorio en aislamiento y dibuja cómo se comunican sus servicios, sin tocar su código.
+resumen: Levanta cualquier repositorio aislado y dibuja cómo se comunican sus servicios.
 puntos:
-  - Arquitectura hexagonal en NestJS, con trabajos largos en un worker BullMQ sobre Redis.
-  - Construye repos sin Dockerfile con Railpack y aísla cada servicio con límites por contenedor.
-  - Observa el tráfico real con eBPF y lo cruza con pruebas de carga en k6.
+  - Arquitectura hexagonal en NestJS con worker BullMQ.
+  - Construye repos sin Dockerfile con Railpack.
+  - Observa tráfico real con eBPF y pruebas k6.
 tags: [Next.js, NestJS, BullMQ, PostgreSQL, Docker, eBPF]
 mockup: runescope
 steps:

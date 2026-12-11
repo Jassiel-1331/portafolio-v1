@@ -4,11 +4,11 @@ order: 4
 kicker: Proyecto académico · Datos, ML y RAG
 headline: De datos públicos dispersos a respuestas con fuente.
 lead: Un flujo completo de datos sobre la economía de Panamá, desde la extracción hasta un asistente que responde citando la fuente.
-resumen: Flujo completo de datos públicos de Panamá, desde la extracción hasta un asistente que responde citando la fuente.
+resumen: Datos públicos de Panamá, de la extracción a respuestas con fuente.
 puntos:
-  - Scrapers de INEC y Banco Mundial que alimentan un modelo estrella.
-  - Modelos de ML y un tablero de Power BI con 36 visuales.
-  - Asistente RAG local con Ollama que cita la tabla de origen.
+  - Scrapers de INEC y Banco Mundial.
+  - Modelo estrella, ML y Power BI.
+  - Asistente RAG local con Ollama.
 tags: [Python, ML, Power BI, RAG, Ollama]
 mockup: datos
 steps:

@@ -4,11 +4,11 @@ order: 3
 kicker: CPT-SOFT · Trabajo actual
 headline: El sistema con el que una empresa opera cada día.
 lead: Desarrollo módulos de un ERP en producción, en web y móvil, desde el requerimiento con el usuario hasta el despliegue.
-resumen: Módulos de operaciones, CRM y finanzas de un ERP en producción, en web y móvil.
+resumen: Operaciones, CRM y finanzas de un ERP en producción, en web y móvil.
 puntos:
-  - Levanto requerimientos con los usuarios y los llevo hasta producción.
-  - Interfaces en Next.js, Angular y React Native sobre APIs en Spring Boot y NestJS.
-  - Integré un chatbot sobre modelos de IA locales, sin sacar datos de la empresa.
+  - Del requerimiento con el usuario a producción.
+  - Next.js, Angular y React Native sobre Spring Boot y NestJS.
+  - Chatbot con modelos de IA locales.
 tags: [Next.js, Angular, React Native, Spring Boot, NestJS, Oracle]
 mockup: erp
 steps:

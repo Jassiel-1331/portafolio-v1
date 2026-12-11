@@ -9,175 +9,122 @@ const casos = (await getCollection('casos')).sort((a, b) => a.data.order - b.dat
 ---
 
 <section id="proyectos" class="section">
-  <div class="wrap">
+  <div class="wrap wide">
     <header class="section-head" data-reveal>
       <div>
         <p class="eyebrow">Proyectos</p>
         <h2>Cuatro sistemas, <span class="accent">cuatro maneras</span> de resolver.</h2>
       </div>
-      <p>Cada demo funciona: usa su menú o déjala avanzar sola.</p>
+      <p>Cada demo funciona: úsala o déjala avanzar sola.</p>
     </header>
 
-    <div class="cross">
     {
-      casos.map((c) => (
-        <article class="proj">
-          <div class="bend">
-          <div class="info" data-reveal>
-            <div>
-              <p class="kicker">{c.data.kicker}</p>
-              <h3>{c.data.title}</h3>
-              <p class="sum">{c.data.resumen}</p>
-              <div class="links">
-                <a class="btn ghost sm" href={`/trabajo/${c.id}`}>
-                  Ver caso <span aria-hidden="true">→</span>
+      casos.map((c, i) => (
+        <article class:list={['row', { flip: i % 2 === 1 }]}>
+          <div class="txt">
+            <p class="kicker">{c.data.kicker}</p>
+            <h3>{c.data.title}</h3>
+            <p class="sum">{c.data.resumen}</p>
+            <ul class="pts">
+              {c.data.puntos.map((p) => (
+                <li>{p}</li>
+              ))}
+            </ul>
+            <ul class="tags" aria-label="Tecnologías">
+              {c.data.tags.map((t) => (
+                <li>{t}</li>
+              ))}
+            </ul>
+            <div class="links">
+              <a class="btn ghost sm" href={`/trabajo/${c.id}`}>
+                Ver caso <span aria-hidden="true">→</span>
+              </a>
+              {c.data.repo && (
+                <a class="code" href={c.data.repo} target="_blank" rel="noopener">
+                  Código ↗
                 </a>
-                {c.data.repo && (
-                  <a class="code" href={c.data.repo} target="_blank" rel="noopener">
-                    Código en GitHub ↗
-                  </a>
-                )}
-              </div>
-            </div>
-            <div>
-              <ul class="pts">
-                {c.data.puntos.map((p) => (
-                  <li>{p}</li>
-                ))}
-              </ul>
-              <ul class="tags" aria-label="Tecnologías">
-                {c.data.tags.map((t) => (
-                  <li>{t}</li>
-                ))}
-              </ul>
+              )}
             </div>
           </div>
-          <div class="shot" data-reveal data-delay="0.1" data-mockup={c.data.mockup} data-duration="18">
+          <div class="shot" data-mockup={c.data.mockup} data-duration="18">
             {c.data.mockup === 'runescope' && <RuntimeMap client:visible />}
             {c.data.mockup === 'mission' && <MissionLanes client:visible />}
             {c.data.mockup === 'erp' && <ErpModules client:visible />}
             {c.data.mockup === 'datos' && <DataStory client:visible />}
           </div>
-          </div>
         </article>
       ))
     }
-    </div>
   </div>
-  <div class="horizon" aria-hidden="true"></div>
 </section>
 
 <script>
   import { gsap, onPage } from '../lib/motion';
 
-  // Efecto "horizonte": al acercarse al borde superior, cada proyecto se curva hacia atrás
-  // como si cayera por la curvatura de un agujero negro; al entrar por abajo se endereza.
   onPage(() => {
-    const sec = document.getElementById('proyectos');
-    if (!sec) return;
+    const rows = gsap.utils.toArray<HTMLElement>('#proyectos .row');
+    if (!rows.length) return;
     const mm = gsap.matchMedia();
-    mm.add('(min-width: 900px) and (prefers-reduced-motion: no-preference)', () => {
-      gsap.utils.toArray<HTMLElement>('#proyectos .bend').forEach((el) => {
+
+    mm.add('(prefers-reduced-motion: no-preference)', () => {
+      rows.forEach((row) => {
+        const flip = row.classList.contains('flip');
+        const txt = row.querySelectorAll('.txt > *');
+        const shot = row.querySelector('.shot');
+
+        // Entrada: el texto llega desde su lado y el mockup desde el contrario.
+        gsap
+          .timeline({ scrollTrigger: { trigger: row, start: 'top 78%', once: true } })
+          .from(txt, { x: flip ? 40 : -40, opacity: 0, duration: 0.7, stagger: 0.06, ease: 'power3.out' })
+          .from(shot, { x: flip ? -80 : 80, opacity: 0, duration: 0.9, ease: 'power3.out' }, 0.1);
+
+        // Salida tipo agujero negro: al llegar arriba, la fila se estira hacia el centro superior,
+        // se inclina hacia atrás y se apaga, como si la absorbiera el horizonte.
         gsap.fromTo(
-          el,
-          { rotateX: -14, y: 60, opacity: 0.4 },
+          row,
+          { rotateX: 0, scaleX: 1, scaleY: 1, opacity: 1, filter: 'blur(0px)' },
           {
-            rotateX: 0,
-            y: 0,
-            opacity: 1,
-            ease: 'power1.out',
-            scrollTrigger: { trigger: el, start: 'top bottom', end: 'top 55%', scrub: 0.5 },
+            rotateX: 28,
+            scaleX: 0.78,
+            scaleY: 1.12,
+            opacity: 0.15,
+            filter: 'blur(3px)',
+            ease: 'power2.in',
+            immediateRender: false,
+            scrollTrigger: { trigger: row, start: 'bottom 38%', end: 'bottom top', scrub: 0.4 },
           },
         );
-        gsap.to(el, {
-          rotateX: 22,
-          scale: 0.9,
-          opacity: 0.35,
-          ease: 'power2.in',
-          immediateRender: false,
-          scrollTrigger: { trigger: el, start: 'bottom 45%', end: 'bottom top', scrub: 0.5 },
-        });
       });
-      // El arco de luz aparece solo mientras se recorren los proyectos.
-      gsap.fromTo(
-        '#proyectos .horizon',
-        { opacity: 0 },
-        {
-          opacity: 1,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: sec,
-            start: 'top 40%',
-            end: 'bottom 60%',
-            toggleActions: 'play reverse play reverse',
-          },
-          duration: 0.6,
-        },
-      );
     });
+
     return () => mm.revert();
   });
 </script>
 
 <style>
+  .wide {
+    max-width: 1440px;
+    perspective: 1600px;
+  }
   .accent {
     color: var(--ice);
   }
-  #proyectos {
-    position: relative;
-    isolation: isolate;
-  }
-  .wrap:has(.cross) {
-    max-width: 1440px;
-  }
-  .cross {
+  .row {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: clamp(28px, 3.5vw, 56px);
-    row-gap: clamp(72px, 8vw, 120px);
-    perspective: 1400px;
-  }
-  /* Disposición cruzada: la columna derecha baja media tarjeta. */
-  .proj:nth-child(even) {
-    transform: translateY(clamp(120px, 18vw, 280px));
-  }
-  .cross {
-    padding-bottom: clamp(120px, 18vw, 280px);
-  }
-  .bend {
-    transform-origin: 50% 100%;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    gap: clamp(32px, 4vw, 72px);
+    align-items: center;
+    transform-origin: 50% 0%;
     will-change: transform;
   }
-  .info {
-    margin-bottom: 24px;
+  .row + .row {
+    margin-top: clamp(80px, 9vw, 130px);
   }
-  .info > div + div {
-    margin-top: 18px;
+  .row.flip {
+    grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
   }
-  .horizon {
-    height: 0;
-    pointer-events: none;
-  }
-  .horizon::before {
-    content: '';
-    position: fixed;
-    left: 50%;
-    top: -62vh;
-    width: 180vw;
-    height: 80vh;
-    translate: -50% 0;
-    z-index: -1;
-    border-radius: 50%;
-    box-shadow:
-      0 2px 0 0 rgb(143 211 255 / 0.35),
-      0 10px 60px 10px rgb(62 123 255 / 0.18),
-      0 30px 140px 40px rgb(255 122 69 / 0.06);
-    opacity: inherit;
-  }
-  .horizon {
-    position: relative;
-    z-index: -1;
-    opacity: 0;
+  .row.flip .txt {
+    order: 2;
   }
   .kicker {
     margin: 0;
@@ -186,7 +133,7 @@ const casos = (await getCollection('casos')).sort((a, b) => a.data.order - b.dat
   }
   h3 {
     margin: 8px 0 12px;
-    font-size: clamp(28px, 2.8vw, 38px);
+    font-size: clamp(28px, 2.6vw, 38px);
     font-weight: 600;
     line-height: 1.1;
     letter-spacing: -0.02em;
@@ -194,14 +141,50 @@ const casos = (await getCollection('casos')).sort((a, b) => a.data.order - b.dat
   .sum {
     margin: 0;
     color: var(--ink-2);
-    max-width: 30em;
+    font-size: 17px;
+  }
+  .pts {
+    list-style: none;
+    margin: 20px 0 0;
+    padding: 0;
+    display: grid;
+    gap: 8px;
+  }
+  .pts li {
+    position: relative;
+    padding-left: 20px;
+    font-size: 15px;
+    color: var(--mut);
+  }
+  .pts li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.68em;
+    width: 8px;
+    height: 2px;
+    background: var(--ice);
+  }
+  .tags {
+    list-style: none;
+    margin: 18px 0 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .tags li {
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgb(236 235 230 / 0.06);
+    font-size: 12px;
+    color: var(--ink-2);
   }
   .links {
     display: flex;
     align-items: center;
     gap: 18px;
-    flex-wrap: wrap;
-    margin-top: 22px;
+    margin-top: 24px;
   }
   .btn.sm {
     min-height: 38px;
@@ -216,52 +199,13 @@ const casos = (await getCollection('casos')).sort((a, b) => a.data.order - b.dat
   .code:hover {
     color: var(--ink);
   }
-  .pts {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-    gap: 12px;
-  }
-  .pts li {
-    position: relative;
-    padding-left: 22px;
-    color: var(--ink-2);
-  }
-  .pts li::before {
-    content: '';
-    position: absolute;
-    left: 0;
-    top: 0.62em;
-    width: 8px;
-    height: 2px;
-    background: var(--ice);
-  }
-  .tags {
-    list-style: none;
-    margin: 20px 0 0;
-    padding: 0;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-  }
-  .tags li {
-    padding: 4px 10px;
-    border-radius: 999px;
-    background: rgb(236 235 230 / 0.06);
-    font-size: 12px;
-    color: var(--ink-2);
-  }
-  @media (max-width: 899px) {
-    .cross {
+  @media (max-width: 960px) {
+    .row,
+    .row.flip {
       grid-template-columns: 1fr;
-      padding-bottom: 0;
     }
-    .proj:nth-child(even) {
-      transform: none;
-    }
-    .horizon {
-      display: none;
+    .row.flip .txt {
+      order: 0;
     }
   }
 </style>
