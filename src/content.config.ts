@@ -10,7 +10,7 @@ const casos = defineCollection({
     kicker: z.string(),
     headline: z.string(),
     lead: z.string(),
-    mockup: z.enum(['runescope', 'mission', 'erp', 'datos']),
+    mockup: z.enum(['runescope', 'mission', 'erp', 'datos', 'fincore']),
     steps: z.array(z.string()).default([]),
     puntos: z.array(z.string()).default([]),
     tags: z.array(z.string()).default([]),
@@ -28,6 +28,7 @@ const casos = defineCollection({
       )
       .default([]),
     repo: z.url().optional(),
+    demo: z.url().optional(),
     nota: z.string().optional(),
   }),
 });

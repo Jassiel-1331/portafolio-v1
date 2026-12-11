@@ -1,6 +1,6 @@
 ---
 title: Panamá Económico
-order: 4
+order: 5
 kicker: Proyecto académico · Datos, ML y RAG
 headline: De datos públicos dispersos a respuestas con fuente.
 lead: Un flujo completo de datos sobre la economía de Panamá, desde la extracción hasta un asistente que responde citando la fuente.

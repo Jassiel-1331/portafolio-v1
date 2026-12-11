@@ -1,6 +1,6 @@
 ---
 title: ERP de operaciones, CRM y finanzas
-order: 3
+order: 4
 kicker: CPT-SOFT · Trabajo actual
 headline: El sistema con el que una empresa opera cada día.
 lead: Desarrollo módulos de un ERP en producción, en web y móvil, desde el requerimiento con el usuario hasta el despliegue.

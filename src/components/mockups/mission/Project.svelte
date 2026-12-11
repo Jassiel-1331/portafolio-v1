@@ -71,9 +71,18 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr) 210px;
     gap: 14px;
+    grid-template-rows: minmax(0, 1fr);
     height: 100%;
     padding: 18px 20px;
     overflow: hidden;
+  }
+  /* Si la ventana es baja, cada columna se desplaza por dentro en vez de cortarse. */
+  .left,
+  aside {
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: #34363b transparent;
   }
   header {
     display: flex;

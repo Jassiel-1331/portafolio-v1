@@ -6,6 +6,7 @@ import MissionLanes from '../../components/mockups/MissionLanes.svelte';
 import ErpSuite from '../../components/mockups/ErpSuite.svelte';
 import MobileTomas from '../../components/mockups/MobileTomas.svelte';
 import DataStory from '../../components/mockups/DataStory.svelte';
+import FinCore from '../../components/mockups/FinCore.svelte';
 
 export async function getStaticPaths() {
   const casos = (await getCollection('casos')).sort((a, b) => a.data.order - b.data.order);
@@ -35,6 +36,7 @@ const d = caso.data;
       {d.mockup === 'mission' && <MissionLanes client:load />}
       {d.mockup === 'erp' && <ErpSuite client:load />}
       {d.mockup === 'datos' && <DataStory client:load />}
+      {d.mockup === 'fincore' && <FinCore client:load />}
     </div>
     {
       d.mockup === 'erp' && (
@@ -90,8 +92,13 @@ const d = caso.data;
     }
 
     {
-      (d.repo || d.nota) && (
+      (d.repo || d.nota || d.demo) && (
         <section class="wrap extra" data-reveal>
+          {d.demo && (
+            <a class="btn" href={d.demo} target="_blank" rel="noopener">
+              Ver el sistema en vivo <span aria-hidden="true">↗</span>
+            </a>
+          )}
           {d.repo && (
             <a class="btn" href={d.repo} target="_blank" rel="noopener">
               Ver el código en GitHub <span aria-hidden="true">↗</span>

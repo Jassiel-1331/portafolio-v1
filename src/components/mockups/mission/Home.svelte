@@ -60,7 +60,9 @@
   .home {
     height: 100%;
     padding: 18px 22px;
-    overflow: hidden;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: #34363b transparent;
   }
   header {
     display: flex;

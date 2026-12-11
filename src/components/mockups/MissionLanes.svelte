@@ -43,9 +43,18 @@
 
   const go = (i: number) => deck.go(i);
   const crumbs = ['Inicio', 'Pomodoro (demo)', 'Base técnica', 'Tu revisión'];
+  // Pasos del recorrido, visibles en la barra de título para saber dónde estás.
+  const pasos = ['Tus proyectos', 'El equipo', 'El flujo', 'Tu revisión'];
 </script>
 
 {#snippet toggle()}
+  <nav class="steps" aria-label="Recorrido de la demo">
+    {#each pasos as paso, i}
+      <button class:on={deck.index === i} class:past={deck.index > i} aria-current={deck.index === i ? 'step' : undefined} onclick={() => go(i)}>
+        <span class="sn">{i + 1}</span><span class="sl">{paso}</span>
+      </button>
+    {/each}
+  </nav>
   <button class="real-btn" class:on={real} aria-pressed={real} onclick={() => (realManual = !real)}>
     <span class="dot" aria-hidden="true"></span>{real ? 'Ver recreación' : 'Ver captura real'}
   </button>
@@ -370,6 +379,59 @@
     font-size: 10.5px;
     font-weight: 600;
   }
+  .steps {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    margin-right: 10px;
+    padding: 2px;
+    border-radius: 99px;
+    background: #141518;
+    border: 1px solid rgb(255 255 255 / 0.06);
+  }
+  .steps button {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 8px 2px 3px;
+    border: 0;
+    border-radius: 99px;
+    background: none;
+    color: #8a8c90;
+    font-size: 10.5px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition:
+      background 0.4s,
+      color 0.4s;
+  }
+  .steps button.on {
+    background: #26272c;
+    color: #f1f1ee;
+  }
+  .sn {
+    display: grid;
+    place-items: center;
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    background: #26272c;
+    font-family: var(--mono);
+    font-size: 8.5px;
+    transition: background 0.4s, color 0.4s;
+  }
+  .past .sn {
+    background: rgb(43 212 160 / 0.18);
+    color: #2bd4a0;
+  }
+  .on .sn {
+    background: #f25f73;
+    color: #fff;
+  }
+  /* Transición entre pantallas más pausada y sin restos de la anterior. */
+  .main :global(.track) {
+    transition-duration: 1.1s;
+  }
   .real-btn {
     display: flex;
     align-items: center;
@@ -415,6 +477,25 @@
       animation: none;
     }
   }
+  @container win (max-width: 900px) {
+    .steps button:not(.on) .sl {
+      display: none;
+    }
+    .steps button:not(.on) {
+      padding: 2px 3px;
+    }
+  }
+  @container win (max-width: 560px) {
+    .steps {
+      margin-right: 4px;
+    }
+    .steps .sl {
+      display: none;
+    }
+    .steps button {
+      padding: 2px 3px;
+    }
+  }
   @container mc (max-width: 760px) {
     .app {
       grid-template-columns: minmax(0, 1fr);
@@ -427,7 +508,61 @@
     .app {
       height: 460px;
     }
-    .real-btn {
+
+    .steps {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    margin-right: 10px;
+    padding: 2px;
+    border-radius: 99px;
+    background: #141518;
+    border: 1px solid rgb(255 255 255 / 0.06);
+  }
+  .steps button {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 8px 2px 3px;
+    border: 0;
+    border-radius: 99px;
+    background: none;
+    color: #8a8c90;
+    font-size: 10.5px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition:
+      background 0.4s,
+      color 0.4s;
+  }
+  .steps button.on {
+    background: #26272c;
+    color: #f1f1ee;
+  }
+  .sn {
+    display: grid;
+    place-items: center;
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    background: #26272c;
+    font-family: var(--mono);
+    font-size: 8.5px;
+    transition: background 0.4s, color 0.4s;
+  }
+  .past .sn {
+    background: rgb(43 212 160 / 0.18);
+    color: #2bd4a0;
+  }
+  .on .sn {
+    background: #f25f73;
+    color: #fff;
+  }
+  /* Transición entre pantallas más pausada y sin restos de la anterior. */
+  .main :global(.track) {
+    transition-duration: 1.1s;
+  }
+  .real-btn {
       font-size: 9.5px;
       padding: 2px 7px;
     }

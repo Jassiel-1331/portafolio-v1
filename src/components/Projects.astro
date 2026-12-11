@@ -5,6 +5,7 @@ import MissionLanes from './mockups/MissionLanes.svelte';
 import ErpSuite from './mockups/ErpSuite.svelte';
 import MobileTomas from './mockups/MobileTomas.svelte';
 import DataStory from './mockups/DataStory.svelte';
+import FinCore from './mockups/FinCore.svelte';
 
 const casos = (await getCollection('casos')).sort((a, b) => a.data.order - b.data.order);
 ---
@@ -20,11 +21,11 @@ const casos = (await getCollection('casos')).sort((a, b) => a.data.order - b.dat
 
   {
     casos.map((c, i) => (
-      <article class:list={['row', { flip: i % 2 === 1 }]} id={`p-${c.id}`}>
+      <article class:list={['row', { flip: i % 2 === 1, wide: c.data.mockup === 'erp' }]} id={`p-${c.id}`}>
         <div class="in">
           <div class="txt">
             <svg class="spark" aria-hidden="true" />
-            <p class="kicker" data-node>
+            <p class="kicker" data-node={c.data.mockup === 'erp' ? undefined : ''}>
               <span class="n">{String(i + 1).padStart(2, '0')}</span> {c.data.kicker}
             </p>
             <h3>{c.data.title}</h3>
@@ -43,6 +44,11 @@ const casos = (await getCollection('casos')).sort((a, b) => a.data.order - b.dat
               <a class="btn ghost sm" href={`/trabajo/${c.id}`}>
                 Ver caso <span aria-hidden="true">→</span>
               </a>
+              {c.data.demo && (
+                <a class="live" href={c.data.demo} target="_blank" rel="noopener">
+                  <span class="pulse" aria-hidden="true" /> Ver en vivo ↗
+                </a>
+              )}
               {c.data.repo && (
                 <a class="code" href={c.data.repo} target="_blank" rel="noopener">
                   Código ↗
@@ -57,6 +63,7 @@ const casos = (await getCollection('casos')).sort((a, b) => a.data.order - b.dat
               {c.data.mockup === 'mission' && <MissionLanes client:visible />}
               {c.data.mockup === 'erp' && <ErpSuite client:visible />}
               {c.data.mockup === 'datos' && <DataStory client:visible />}
+              {c.data.mockup === 'fincore' && <FinCore client:visible />}
             </div>
             {c.data.mockup === 'erp' && (
               <div class="phone" data-mockup="movil" data-duration="18">
@@ -91,27 +98,29 @@ const casos = (await getCollection('casos')).sort((a, b) => a.data.order - b.dat
       const svg = txt.querySelector<SVGSVGElement>('.spark')!;
       const nodes = Array.from(txt.querySelectorAll<HTMLElement>('[data-node]'));
       const pos = (el: HTMLElement) => {
+        let x = 0;
         let y = 0;
         let n: HTMLElement | null = el;
         while (n && n !== txt) {
+          x += n.offsetLeft;
           y += n.offsetTop;
           n = n.offsetParent as HTMLElement | null;
         }
-        return y + Math.min(el.offsetHeight, 26) / 2;
+        return { x: x - 28, y: y + Math.min(el.offsetHeight, 26) / 2 };
       };
       const make = () => {
         svg.replaceChildren();
-        svg.setAttribute('viewBox', `0 0 40 ${txt.offsetHeight}`);
-        const ys = nodes.map(pos);
+        svg.setAttribute('viewBox', `0 0 ${txt.offsetWidth} ${txt.offsetHeight}`);
+        const ps = nodes.map(pos);
         const segs: SVGPathElement[] = [];
         const dots: SVGGElement[] = [];
-        ys.forEach((y, i) => {
+        ps.forEach(({ x, y }, i) => {
           // Cada tramo se curva un poco hacia afuera, como una rama.
           if (i > 0) {
-            const y0 = ys[i - 1];
-            const bend = i % 2 ? 22 : 6;
+            const { x: x0, y: y0 } = ps[i - 1];
+            const bend = i % 2 ? 10 : -6;
             const p = document.createElementNS(NS, 'path');
-            p.setAttribute('d', `M12 ${y0} C${bend} ${y0 + (y - y0) * 0.3} ${bend} ${y - (y - y0) * 0.3} 12 ${y}`);
+            p.setAttribute('d', `M${x0} ${y0} C${x0 + bend} ${y0 + (y - y0) * 0.45} ${x + bend} ${y - (y - y0) * 0.45} ${x} ${y}`);
             p.setAttribute('pathLength', '1');
             p.setAttribute('class', 'seg');
             svg.appendChild(p);
@@ -119,7 +128,7 @@ const casos = (await getCollection('casos')).sort((a, b) => a.data.order - b.dat
           }
           const g = document.createElementNS(NS, 'g');
           g.setAttribute('class', 'dot');
-          g.setAttribute('transform', `translate(12 ${y})`);
+          g.setAttribute('transform', `translate(${x} ${y})`);
           g.innerHTML = '<circle class="halo" r="9"/><circle class="core" r="4"/>';
           svg.appendChild(g);
           dots.push(g);
@@ -276,7 +285,7 @@ const casos = (await getCollection('casos')).sort((a, b) => a.data.order - b.dat
     position: absolute;
     left: 0;
     top: 0;
-    width: 40px;
+    width: 100%;
     height: 100%;
     overflow: visible;
     pointer-events: none;
@@ -330,15 +339,57 @@ const casos = (await getCollection('casos')).sort((a, b) => a.data.order - b.dat
     max-width: calc((100svh - 220px) * 1.6);
     margin-inline: auto;
   }
+  /* ERP + móvil: el texto arriba y debajo el navegador y el teléfono, lado a lado y sin encimarse. */
+  .wide .in,
+  .wide.flip .in {
+    grid-template-columns: 1fr;
+    gap: 32px;
+    padding-block: clamp(64px, 9vh, 96px) clamp(40px, 6vh, 72px);
+  }
+  .wide h3 {
+    font-size: clamp(28px, 2.4vw, 40px);
+  }
+  .wide .pts {
+    gap: 8px;
+  }
+  .wide .tags {
+    margin-top: 14px;
+  }
+  .wide .links {
+    margin-top: 16px;
+  }
+  .wide .txt {
+    order: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    column-gap: clamp(32px, 5vw, 96px);
+    align-items: start;
+  }
+  .wide .txt > :global(*) {
+    grid-column: 1;
+  }
+  .wide .txt > .pts {
+    grid-column: 2;
+    grid-row: 1 / span 6;
+    align-self: center;
+    margin-top: 0;
+  }
+  .wide .txt > .spark {
+    grid-column: auto;
+  }
+  .duo {
+    display: flex;
+    align-items: center;
+    gap: clamp(28px, 3vw, 56px);
+  }
   .duo .screen {
-    width: 86%;
-    margin-left: 0;
+    flex: 1;
+    min-width: 0;
+    max-width: none;
+    margin: 0;
   }
   .phone {
-    position: absolute;
-    right: 0;
-    bottom: -8%;
-    z-index: 2;
+    flex: none;
     filter: drop-shadow(0 40px 60px rgb(0 0 0 / 0.6));
   }
   .kicker {
@@ -408,6 +459,30 @@ const casos = (await getCollection('casos')).sort((a, b) => a.data.order - b.dat
   .code:hover {
     color: var(--ink);
   }
+  .live {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .live:hover {
+    color: var(--ice);
+  }
+  .pulse {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #4ade80;
+    box-shadow: 0 0 0 0 rgb(74 222 128 / 0.6);
+    animation: live 2s ease-out infinite;
+  }
+  @keyframes live {
+    to {
+      box-shadow: 0 0 0 8px rgb(74 222 128 / 0);
+    }
+  }
   @media (max-width: 960px) {
     .row {
       min-height: 0;
@@ -419,16 +494,18 @@ const casos = (await getCollection('casos')).sort((a, b) => a.data.order - b.dat
     .flip .txt {
       order: 0;
     }
+    .wide .txt {
+      display: block;
+    }
+    .duo {
+      flex-direction: column;
+    }
     .duo .screen {
       width: 100%;
     }
     .phone {
-      position: relative;
-      right: auto;
-      bottom: auto;
       display: flex;
       justify-content: center;
-      margin-top: 32px;
     }
   }
 </style>
