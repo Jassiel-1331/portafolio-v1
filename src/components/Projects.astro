@@ -10,6 +10,7 @@ const casos = (await getCollection('casos')).sort((a, b) => a.data.order - b.dat
 
 <section id="proyectos" class="section">
   <div class="wrap wide">
+    <svg class="circuit" aria-hidden="true"></svg>
     <header class="section-head" data-reveal>
       <div>
         <p class="eyebrow">Proyectos</p>
@@ -59,10 +60,132 @@ const casos = (await getCollection('casos')).sort((a, b) => a.data.order - b.dat
 </section>
 
 <script>
-  import { gsap, onPage } from '../lib/motion';
+  import { gsap, ScrollTrigger, onPage, reducedMotion } from '../lib/motion';
+
+  const NS = 'http://www.w3.org/2000/svg';
+  const LINE = '60%';
+
+  /**
+   * Grafo de fondo: una línea que baja por el lado del texto de cada proyecto, con un nodo como viñeta,
+   * y salta de un lado a otro entre filas. Se enciende con el scroll y se apaga al terminar la sección.
+   */
+  onPage(() => {
+    const wide = document.querySelector<HTMLElement>('#proyectos .wide');
+    const svg = wide?.querySelector<SVGSVGElement>('.circuit');
+    const rows = Array.from(wide?.querySelectorAll<HTMLElement>(':scope > article.row') ?? []);
+    if (!wide || !svg || !rows.length) return;
+    let triggers: ScrollTrigger[] = [];
+
+    const node = (row: HTMLElement) => {
+      const txt = row.querySelector<HTMLElement>('.txt')!;
+      const k = txt.querySelector<HTMLElement>('.kicker')!;
+      return {
+        x: row.offsetLeft + txt.offsetLeft + 7,
+        y: row.offsetTop + txt.offsetTop + k.offsetTop + k.offsetHeight / 2,
+      };
+    };
+
+    const build = () => {
+      triggers.forEach((t) => t.kill());
+      triggers = [];
+      svg.replaceChildren();
+      svg.style.opacity = '';
+      const calm = reducedMotion();
+      const pts = rows.map(node);
+      const r = 16;
+
+      const segs: Array<{ d: string; y0: number; y1: number }> = [];
+      segs.push({ d: `M${pts[0].x},${pts[0].y - 70} L${pts[0].x},${pts[0].y}`, y0: pts[0].y - 70, y1: pts[0].y });
+      pts.forEach((p, i) => {
+        const next = pts[i + 1];
+        const bottom = rows[i].offsetTop + rows[i].offsetHeight;
+        if (!next) {
+          segs.push({ d: `M${p.x},${p.y} L${p.x},${bottom + 60}`, y0: p.y, y1: bottom + 60 });
+          return;
+        }
+        const mid = (bottom + rows[i + 1].offsetTop) / 2;
+        const dir = Math.sign(next.x - p.x) || 1;
+        const d =
+          Math.abs(next.x - p.x) < 2
+            ? `M${p.x},${p.y} L${next.x},${next.y}`
+            : `M${p.x},${p.y} L${p.x},${mid - r} Q${p.x},${mid} ${p.x + dir * r},${mid} L${next.x - dir * r},${mid} Q${next.x},${mid} ${next.x},${mid + r} L${next.x},${next.y}`;
+        segs.push({ d, y0: p.y, y1: next.y });
+      });
+
+      segs.forEach((s) => {
+        const base = document.createElementNS(NS, 'path');
+        base.setAttribute('d', s.d);
+        base.setAttribute('class', 'track');
+        const lit = document.createElementNS(NS, 'path');
+        lit.setAttribute('d', s.d);
+        lit.setAttribute('pathLength', '1');
+        lit.setAttribute('class', 'lit');
+        svg.append(base, lit);
+        if (calm) return;
+        gsap.set(lit, { strokeDasharray: 1, strokeDashoffset: 1 });
+        triggers.push(
+          ScrollTrigger.create({
+            trigger: wide,
+            start: `top+=${s.y0} ${LINE}`,
+            end: `top+=${s.y1} ${LINE}`,
+            scrub: 0.3,
+            animation: gsap.to(lit, { strokeDashoffset: 0, ease: 'none' }),
+          }),
+        );
+      });
+
+      pts.forEach((p) => {
+        const c = document.createElementNS(NS, 'circle');
+        c.setAttribute('cx', String(p.x));
+        c.setAttribute('cy', String(p.y));
+        c.setAttribute('r', '6');
+        c.setAttribute('class', calm ? 'hub on' : 'hub');
+        svg.append(c);
+        if (calm) return;
+        triggers.push(
+          ScrollTrigger.create({
+            trigger: wide,
+            start: `top+=${p.y} ${LINE}`,
+            onEnter: () => c.classList.add('on'),
+            onLeaveBack: () => c.classList.remove('on'),
+          }),
+        );
+      });
+
+      // Al acabar la sección, la línea se apaga antes de "Con qué trabajo".
+      if (!calm) {
+        const last = rows.at(-1)!;
+        triggers.push(
+          ScrollTrigger.create({
+            trigger: wide,
+            start: `top+=${last.offsetTop + last.offsetHeight * 0.6} 40%`,
+            end: `top+=${last.offsetTop + last.offsetHeight + 60} 40%`,
+            scrub: 0.3,
+            animation: gsap.fromTo(svg, { opacity: 1 }, { opacity: 0, ease: 'none' }),
+          }),
+        );
+      }
+    };
+
+    build();
+    let raf = 0;
+    const ro = new ResizeObserver(() => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        build();
+        ScrollTrigger.refresh();
+      });
+    });
+    ro.observe(wide);
+    return () => {
+      ro.disconnect();
+      cancelAnimationFrame(raf);
+      triggers.forEach((t) => t.kill());
+    };
+  });
 
   onPage(() => {
-    const rows = gsap.utils.toArray<HTMLElement>('#proyectos .row');
+    const rows = gsap.utils.toArray<HTMLElement>('#proyectos article.row');
     if (!rows.length) return;
     const mm = gsap.matchMedia();
 
@@ -103,13 +226,50 @@ const casos = (await getCollection('casos')).sort((a, b) => a.data.order - b.dat
 
 <style>
   .wide {
+    position: relative;
     max-width: 1440px;
     perspective: 1600px;
+  }
+  .circuit {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+  }
+  .circuit :global(.track) {
+    fill: none;
+    stroke: var(--line);
+    stroke-width: 1.5;
+  }
+  .circuit :global(.lit) {
+    fill: none;
+    stroke: var(--ice);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    filter: drop-shadow(0 0 5px rgb(143 211 255 / 0.8));
+  }
+  .circuit :global(.hub) {
+    fill: var(--bg);
+    stroke: var(--line-2);
+    stroke-width: 2;
+    transition:
+      fill 0.4s,
+      stroke 0.4s,
+      filter 0.4s;
+  }
+  .circuit :global(.hub.on) {
+    fill: var(--ice);
+    stroke: rgb(143 211 255 / 0.35);
+    stroke-width: 6;
+    filter: drop-shadow(0 0 10px rgb(143 211 255 / 0.9));
   }
   .accent {
     color: var(--ice);
   }
   .row {
+    position: relative;
     display: grid;
     grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
     gap: clamp(32px, 4vw, 72px);
@@ -125,6 +285,10 @@ const casos = (await getCollection('casos')).sort((a, b) => a.data.order - b.dat
   }
   .row.flip .txt {
     order: 2;
+  }
+  .txt {
+    position: relative;
+    padding-left: 40px;
   }
   .kicker {
     margin: 0;

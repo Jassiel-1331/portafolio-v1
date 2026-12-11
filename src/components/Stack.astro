@@ -1,11 +1,16 @@
 ---
-const capas = [
-  { k: 'Frontend', v: ['Next.js', 'Angular', 'React Native', 'Svelte', 'TypeScript'] },
-  { k: 'Backend', v: ['Spring Boot', 'NestJS', 'Go', 'REST', 'BullMQ'] },
-  { k: 'Datos', v: ['Oracle', 'MySQL', 'PostgreSQL', 'Redis', 'Python'] },
-  { k: 'Infraestructura', v: ['Docker', 'Oracle Linux', 'Tomcat', 'Caddy', 'Linux'] },
-  { k: 'IA aplicada', v: ['Agentes con MCP', 'RAG', 'Ollama', 'Modelos locales'] },
+import Logo from './Logo.astro';
+import { logo } from '../lib/logos';
+
+type T = { slug: string; name?: string };
+const capas: Array<{ k: string; v: T[] }> = [
+  { k: 'Frontend', v: [{ slug: 'next' }, { slug: 'angular' }, { slug: 'react', name: 'React Native' }, { slug: 'svelte' }, { slug: 'typescript' }] },
+  { k: 'Backend', v: [{ slug: 'springboot' }, { slug: 'nestjs' }, { slug: 'node' }, { slug: 'go' }, { slug: 'bullmq' }] },
+  { k: 'Datos', v: [{ slug: 'oracle' }, { slug: 'postgresql' }, { slug: 'mysql' }, { slug: 'redis' }, { slug: 'python' }] },
+  { k: 'Infraestructura', v: [{ slug: 'docker' }, { slug: 'linux', name: 'Oracle Linux' }, { slug: 'tomcat', name: 'Tomcat' }, { slug: 'caddy' }, { slug: 'git' }] },
+  { k: 'IA aplicada', v: [{ slug: 'mcp', name: 'Agentes con MCP' }, { slug: 'rag' }, { slug: 'ollama' }] },
 ];
+const nombre = (t: T) => t.name ?? logo(t.slug).title;
 ---
 
 <section id="stack" class="section">
@@ -17,52 +22,139 @@ const capas = [
       </div>
       <p>Lo que uso en producción o en proyectos propios, agrupado por capa.</p>
     </header>
-    <dl class="rows">
+    <div class="layers">
       {
-        capas.map((c, i) => (
-          <div class="row" data-reveal data-delay={i * 0.04}>
-            <dt>{c.k}</dt>
-            <dd>
+        capas.map((c) => (
+          <div class="layer">
+            <h3>{c.k}</h3>
+            <ul>
               {c.v.map((t) => (
-                <span>{t}</span>
+                <li class="tile" style={`--c:${logo(t.slug).color}`}>
+                  <span class="ic">
+                    <Logo slug={t.slug} size={30} />
+                  </span>
+                  <span class="nm">{nombre(t)}</span>
+                </li>
               ))}
-            </dd>
+            </ul>
           </div>
         ))
       }
-    </dl>
+    </div>
   </div>
 </section>
 
+<script>
+  import { gsap, onPage } from '../lib/motion';
+
+  // Cada capa entra con sus logos uno por uno y se desvanece al salir por arriba.
+  onPage(() => {
+    const layers = gsap.utils.toArray<HTMLElement>('#stack .layer');
+    if (!layers.length) return;
+    const mm = gsap.matchMedia();
+    mm.add('(prefers-reduced-motion: no-preference)', () => {
+      layers.forEach((layer) => {
+        const tiles = layer.querySelectorAll('.tile');
+        const head = layer.querySelector('h3');
+        gsap
+          .timeline({
+            scrollTrigger: { trigger: layer, start: 'top 96%', end: 'bottom 4%', scrub: 0.5 },
+            defaults: { ease: 'none' },
+          })
+          .fromTo(head, { autoAlpha: 0, x: -24 }, { autoAlpha: 1, x: 0, duration: 0.14 }, 0)
+          .fromTo(
+            tiles,
+            { autoAlpha: 0, scale: 0.4, y: 40, filter: 'blur(8px)' },
+            { autoAlpha: 1, scale: 1, y: 0, filter: 'blur(0px)', duration: 0.16, stagger: 0.035, ease: 'back.out(1.6)' },
+            0.02,
+          )
+          .to(tiles, { autoAlpha: 0, scale: 0.7, y: -30, filter: 'blur(6px)', duration: 0.14, stagger: 0.025, ease: 'power1.in' }, 0.72)
+          .to(head, { autoAlpha: 0, x: -24, duration: 0.12 }, 0.8)
+          .set({}, {}, 1);
+      });
+    });
+    return () => mm.revert();
+  });
+</script>
+
 <style>
-  .rows {
-    margin: 0;
+  .layers {
+    display: grid;
+    gap: clamp(36px, 6vh, 64px);
   }
-  .row {
+  .layer {
     display: grid;
     grid-template-columns: 220px 1fr;
     gap: 24px;
-    align-items: baseline;
-    padding: 20px 0;
-    border-top: 1px solid var(--line);
+    align-items: center;
   }
-  .row:last-child {
-    border-bottom: 1px solid var(--line);
-  }
-  dt {
+  h3 {
+    margin: 0;
+    font-size: 18px;
     font-weight: 600;
   }
-  dd {
+  ul {
+    list-style: none;
     margin: 0;
+    padding: 0;
     display: flex;
     flex-wrap: wrap;
-    gap: 8px 22px;
-    color: var(--ink-2);
+    gap: 14px;
   }
-  @media (max-width: 640px) {
-    .row {
+  .tile {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    width: 118px;
+    padding: 18px 8px 14px;
+    border-radius: 16px;
+    background: var(--bg-2);
+    transition:
+      background 0.3s,
+      translate 0.3s;
+  }
+  .tile::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(60% 50% at 50% 30%, color-mix(in srgb, var(--c) 22%, transparent), transparent 70%);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .tile:hover {
+    translate: 0 -4px;
+    background: var(--bg-3);
+  }
+  .tile:hover::before {
+    opacity: 1;
+  }
+  .ic {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+  }
+  .nm {
+    position: relative;
+    font-size: 13px;
+    color: var(--ink-2);
+    text-align: center;
+    line-height: 1.25;
+  }
+  @media (max-width: 760px) {
+    .layer {
       grid-template-columns: 1fr;
-      gap: 8px;
+      gap: 14px;
+    }
+    ul {
+      gap: 10px;
+    }
+    .tile {
+      width: calc((100% - 20px) / 3);
     }
   }
 </style>
