@@ -4,6 +4,12 @@ order: 2
 kicker: Proyecto propio · Agentes de IA
 headline: Un equipo de agentes que programa. La última palabra es tuya.
 lead: Una app de escritorio que reparte cada tarea entre agentes que planifican, programan, prueban y revisan, y deja la decisión final a una persona.
+resumen: App de escritorio que reparte cada tarea entre agentes de IA con papeles fijos y deja la decisión final a una persona.
+puntos:
+  - Flujo planificador, programador, pruebas y revisor, con vuelta atrás si algo falla.
+  - Cada tarea corre en su propio git worktree para avanzar en paralelo sin conflictos.
+  - Servidor MCP para conectar herramientas y agentes.
+tags: [Go, Wails, Svelte 5, SQLite, MCP]
 mockup: mission
 steps:
   - El planificador divide la tarea y fija criterios de aceptación.

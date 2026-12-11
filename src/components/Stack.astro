@@ -1,0 +1,68 @@
+---
+const capas = [
+  { k: 'Frontend', v: ['Next.js', 'Angular', 'React Native', 'Svelte', 'TypeScript'] },
+  { k: 'Backend', v: ['Spring Boot', 'NestJS', 'Go', 'REST', 'BullMQ'] },
+  { k: 'Datos', v: ['Oracle', 'MySQL', 'PostgreSQL', 'Redis', 'Python'] },
+  { k: 'Infraestructura', v: ['Docker', 'Oracle Linux', 'Tomcat', 'Caddy', 'Linux'] },
+  { k: 'IA aplicada', v: ['Agentes con MCP', 'RAG', 'Ollama', 'Modelos locales'] },
+];
+---
+
+<section id="stack" class="section">
+  <div class="wrap">
+    <header class="section-head" data-reveal>
+      <div>
+        <p class="eyebrow">Stack</p>
+        <h2>Con qué trabajo</h2>
+      </div>
+      <p>Lo que uso en producción o en proyectos propios, agrupado por capa.</p>
+    </header>
+    <dl class="rows">
+      {
+        capas.map((c, i) => (
+          <div class="row" data-reveal data-delay={i * 0.04}>
+            <dt>{c.k}</dt>
+            <dd>
+              {c.v.map((t) => (
+                <span>{t}</span>
+              ))}
+            </dd>
+          </div>
+        ))
+      }
+    </dl>
+  </div>
+</section>
+
+<style>
+  .rows {
+    margin: 0;
+  }
+  .row {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    gap: 24px;
+    align-items: baseline;
+    padding: 20px 0;
+    border-top: 1px solid var(--line);
+  }
+  .row:last-child {
+    border-bottom: 1px solid var(--line);
+  }
+  dt {
+    font-weight: 600;
+  }
+  dd {
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 22px;
+    color: var(--ink-2);
+  }
+  @media (max-width: 640px) {
+    .row {
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+  }
+</style>

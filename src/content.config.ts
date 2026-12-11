@@ -12,6 +12,9 @@ const casos = defineCollection({
     lead: z.string(),
     mockup: z.enum(['runescope', 'mission', 'erp', 'datos']),
     steps: z.array(z.string()).default([]),
+    puntos: z.array(z.string()).default([]),
+    tags: z.array(z.string()).default([]),
+    resumen: z.string(),
     ficha: z.array(z.object({ label: z.string(), value: z.string() })),
     decisiones: z
       .array(

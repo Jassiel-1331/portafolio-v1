@@ -17,22 +17,19 @@ export async function getStaticPaths() {
 const { caso, next } = Astro.props;
 const { Content } = await render(caso);
 const d = caso.data;
-const pad = (n: number) => String(n).padStart(2, '0');
 ---
 
 <Base title={`${d.title} · Einer Mosquera`} description={d.lead}>
   <article class="caso" data-mockup={d.mockup}>
     <div class="grid-lines" aria-hidden="true"></div>
     <header class="wrap head">
-      <a class="back hud" href="/#trabajo">← Volver al trabajo</a>
-      <p class="hud lbl" data-decode={`[ ${pad(d.order)} ] ${d.kicker.toUpperCase()}`}>
-        [ {pad(d.order)} ] {d.kicker.toUpperCase()}
-      </p>
-      <h1 class="serif"><span class="line"><span>{d.title}</span></span></h1>
-      <p class="lead serif" data-reveal data-delay="0.2">{d.lead}</p>
+      <a class="back" href="/#proyectos">← Volver a proyectos</a>
+      <p class="eyebrow">{d.kicker}</p>
+      <h1 data-reveal>{d.title}</h1>
+      <p class="lead" data-reveal data-delay="0.1">{d.lead}</p>
     </header>
 
-    <div class="wrap shot" data-reveal data-delay="0.3" data-cursor="Explorar">
+    <div class="wrap shot" data-reveal data-delay="0.15" data-mockup={d.mockup} data-duration="16">
       {d.mockup === 'runescope' && <RuntimeMap client:load />}
       {d.mockup === 'mission' && <MissionLanes client:load />}
       {d.mockup === 'erp' && <ErpModules client:load />}
@@ -57,9 +54,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
     {
       d.decisiones.length > 0 && (
         <section class="wrap adrs" aria-labelledby="adr-titulo">
-          <h2 id="adr-titulo" class="hud" data-decode="[ DECISIONES DE ARQUITECTURA ]">
-            [ DECISIONES DE ARQUITECTURA ]
-          </h2>
+          <h2 id="adr-titulo" class="eyebrow">Decisiones de arquitectura</h2>
           {d.decisiones.map((a) => (
             <div class="adr" data-reveal>
               <div>
@@ -101,35 +96,13 @@ const pad = (n: number) => String(n).padStart(2, '0');
 
     <a class="next" href={`/trabajo/${next.id}`}>
       <span class="wrap">
-        <span class="hud">Siguiente caso · [ {pad(next.data.order)} ]</span>
+        <span class="hud">Siguiente proyecto</span>
         <span class="serif t">{next.data.title} <span aria-hidden="true">→</span></span>
       </span>
     </a>
   </article>
 </Base>
 
-<script>
-  import { gsap, onPage } from '../../lib/motion';
-
-  onPage(() => {
-    const caso = document.querySelector<HTMLElement>('article.caso');
-    if (!caso) return;
-    gsap.from('.caso h1 .line > span', { yPercent: 110, duration: 1.3, ease: 'expo.out', delay: 0.35 });
-
-    // En la página del caso, el mockup se arma con el scroll mientras cruza la pantalla.
-    const id = caso.dataset.mockup!;
-    const send = (p: number) => window.dispatchEvent(new CustomEvent('panel:progress', { detail: { id, p } }));
-    // Al entrar, el mockup se arma solo; luego queda interactivo.
-    const state = { p: 0 };
-    gsap.to(state, {
-      p: 1,
-      duration: 3.2,
-      delay: 0.9,
-      ease: 'power1.inOut',
-      onUpdate: () => send(Math.round(state.p * 1000) / 1000),
-    });
-  });
-</script>
 
 <style>
   .caso {
@@ -141,7 +114,9 @@ const pad = (n: number) => String(n).padStart(2, '0');
   }
   .back {
     display: inline-block;
-    margin-bottom: 56px;
+    margin-bottom: 40px;
+    font-size: 14px;
+    color: var(--mut);
     text-decoration: none;
     transition: color 0.3s;
   }
@@ -153,10 +128,11 @@ const pad = (n: number) => String(n).padStart(2, '0');
     color: var(--ice);
   }
   h1 {
-    margin: 14px 0 22px;
-    font-size: clamp(52px, 8vw, 128px);
-    line-height: 0.95;
-    letter-spacing: -0.03em;
+    margin: 10px 0 18px;
+    font-size: clamp(40px, 5.6vw, 76px);
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -0.035em;
   }
   .line {
     display: block;
@@ -167,10 +143,10 @@ const pad = (n: number) => String(n).padStart(2, '0');
     display: inline-block;
   }
   .lead {
-    max-width: 30em;
+    max-width: 34em;
     margin: 0;
-    font-size: clamp(22px, 2.2vw, 30px);
-    line-height: 1.3;
+    font-size: clamp(18px, 1.6vw, 21px);
+    line-height: 1.5;
     color: var(--ink-2);
   }
   .shot {
@@ -272,7 +248,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
     gap: 10px;
   }
   .next .t {
-    font-size: clamp(44px, 6vw, 96px);
+    font-size: clamp(32px, 4vw, 56px);
     line-height: 1;
     letter-spacing: -0.02em;
     transition: color 0.4s, transform 0.6s var(--ease-out);

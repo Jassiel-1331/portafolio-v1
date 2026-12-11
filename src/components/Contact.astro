@@ -12,10 +12,10 @@ const year = new Date().getFullYear();
   <div class="wrap">
     <div class="cols">
       <div class="left">
-        <p class="hud" data-decode="[ CONTACTO ]">[ CONTACTO ]</p>
-        <h2 id="contacto-titulo" class="serif"><span class="line"><span>Hablemos.</span></span></h2>
+        <p class="eyebrow">Contacto</p>
+        <h2 id="contacto-titulo" class="serif" data-reveal>Hablemos.</h2>
         <p class="lead" data-reveal>
-          Si buscas a alguien para tu equipo o necesitas construir un sistema, escríbeme. Leo cada mensaje.
+          ¿Tienes una vacante o un sistema por construir? Escríbeme y te respondo por correo.
         </p>
         <dl data-reveal data-delay="0.1">
           {
@@ -56,28 +56,12 @@ const year = new Date().getFullYear();
   </div>
 </section>
 
-<script>
-  import { gsap, onPage } from '../lib/motion';
-
-  onPage(() => {
-    gsap.from('#contacto h2 .line > span', {
-      yPercent: 110,
-      duration: 1.3,
-      ease: 'expo.out',
-      scrollTrigger: { trigger: '#contacto', start: 'top 70%' },
-    });
-    gsap.fromTo(
-      '#contacto .glow',
-      { opacity: 0, scale: 0.7 },
-      { opacity: 1, scale: 1, ease: 'none', scrollTrigger: { trigger: '#contacto', start: 'top bottom', end: 'center center', scrub: true } },
-    );
-  });
-</script>
 
 <style>
   #contacto {
     position: relative;
-    padding: clamp(110px, 14vw, 200px) 0 40px;
+    padding: clamp(80px, 10vw, 140px) 0 40px;
+    background: var(--bg-2);
     overflow: hidden;
   }
   .glow {
@@ -88,7 +72,7 @@ const year = new Date().getFullYear();
     height: 70vw;
     translate: -50% 0;
     border-radius: 50%;
-    background: radial-gradient(closest-side, rgb(62 123 255 / 0.22), rgb(62 123 255 / 0.06) 60%, transparent);
+    background: radial-gradient(closest-side, rgb(62 123 255 / 0.14), rgb(62 123 255 / 0.04) 60%, transparent);
     pointer-events: none;
   }
   .wrap {
@@ -101,7 +85,7 @@ const year = new Date().getFullYear();
   }
   h2 {
     margin: 18px 0 24px;
-    font-size: clamp(56px, 6.6vw, 112px);
+    font-size: clamp(48px, 5.4vw, 84px);
     line-height: 0.95;
     letter-spacing: -0.03em;
   }

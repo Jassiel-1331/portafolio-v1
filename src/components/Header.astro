@@ -1,53 +1,95 @@
 ---
+const cv = import.meta.env.PUBLIC_CV_URL;
 const links = [
-  { href: '/#trabajo', label: 'Trabajo' },
-  { href: '/#sobre-mi', label: 'Sobre mí' },
-  { href: '/#contacto', label: 'Contacto' },
+  { href: '/#proyectos', label: 'Proyectos' },
+  { href: '/#experiencia', label: 'Experiencia' },
+  { href: '/#stack', label: 'Stack' },
 ];
 ---
 
-<header class="top">
-  <a href="/" class="name" aria-label="Einer Mosquera, inicio">EINER MOSQUERA</a>
-  <nav aria-label="Principal">
-    {links.map((l) => <a href={l.href}>{l.label}</a>)}
-  </nav>
+<header class="top" transition:persist>
+  <div class="bar">
+    <a href="/" class="name">Einer Mosquera</a>
+    <nav aria-label="Principal">
+      {links.map((l) => <a class="lnk" href={l.href}>{l.label}</a>)}
+      {cv && <a class="lnk" href={cv} target="_blank" rel="noopener">CV</a>}
+      <a class="cta" href="/#contacto">Contactar</a>
+    </nav>
+  </div>
 </header>
+
+<script>
+  // La cabecera gana fondo al bajar, para que el texto no se mezcle con el contenido.
+  const top = document.querySelector<HTMLElement>('header.top');
+  const onScroll = () => top?.classList.toggle('solid', scrollY > 24);
+  addEventListener('scroll', onScroll, { passive: true });
+  document.addEventListener('astro:page-load', onScroll);
+</script>
 
 <style>
   .top {
     position: fixed;
     inset: 0 0 auto;
     z-index: 50;
+    transition:
+      background 0.3s,
+      box-shadow 0.3s;
+  }
+  .top:global(.solid) {
+    background: rgb(11 12 14 / 0.82);
+    backdrop-filter: blur(12px);
+    box-shadow: 0 1px 0 var(--line);
+  }
+  .bar {
+    max-width: var(--max);
+    margin: 0 auto;
+    padding: 14px var(--gutter);
     display: flex;
-    justify-content: space-between;
     align-items: center;
+    justify-content: space-between;
     gap: 16px;
-    padding: 20px var(--gutter);
-    mix-blend-mode: difference;
-    color: #fff;
   }
   .name {
     font-weight: 600;
-    font-size: 13px;
-    letter-spacing: 0.06em;
+    font-size: 15px;
     text-decoration: none;
+    white-space: nowrap;
   }
   nav {
     display: flex;
-    flex-wrap: wrap;
-    gap: 22px;
+    align-items: center;
+    gap: 6px;
     font-size: 14px;
   }
-  nav a {
+  .lnk {
+    padding: 8px 10px;
+    border-radius: 8px;
+    color: var(--ink-2);
     text-decoration: none;
+    transition:
+      color 0.2s,
+      background 0.2s;
   }
-  @media (max-width: 560px) {
-    nav a:not(:last-child) {
+  .lnk:hover {
+    color: var(--ink);
+    background: rgb(236 235 230 / 0.06);
+  }
+  .cta {
+    margin-left: 8px;
+    padding: 9px 16px;
+    border-radius: 999px;
+    background: var(--ink);
+    color: var(--bg);
+    font-weight: 500;
+    text-decoration: none;
+    transition: background 0.2s;
+  }
+  .cta:hover {
+    background: #fff;
+  }
+  @media (max-width: 640px) {
+    .lnk {
       display: none;
     }
-  }
-  nav a:hover {
-    text-decoration: underline;
-    text-underline-offset: 4px;
   }
 </style>
