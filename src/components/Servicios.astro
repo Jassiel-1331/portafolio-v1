@@ -1,0 +1,443 @@
+---
+import Logo from './Logo.astro';
+import Icon3D from './servicios/Icon3D.astro';
+
+type Kind = 'erp' | 'movil' | 'integracion' | 'ia' | 'web' | 'proceso';
+
+/** Todos los textos de la sección. Para el inglés basta con añadir una segunda copia de este objeto. */
+const t = {
+  eyebrow: 'Qué aporto',
+  title: 'Qué aporto a tu empresa',
+  lead: 'Software que tu equipo usa a diario, conectado con lo que ya tienes y acompañado hasta que funciona.',
+  doWith: 'Lo hago con',
+  services: [
+    {
+      kind: 'erp' as Kind,
+      title: 'Sistemas a la medida de tu operación',
+      value: 'Pedidos, inventario, clientes y finanzas en un solo lugar, en vez de hojas de cálculo sueltas.',
+      items: ['Módulos de ERP y CRM', 'Reportes y estados financieros', 'Permisos por rol y auditoría'],
+      logos: ['angular', 'next', 'springboot', 'oracle'],
+    },
+    {
+      kind: 'movil' as Kind,
+      title: 'Apps móviles para tu equipo en campo',
+      value: 'Tu gente registra desde el teléfono, aunque no tenga señal, y todo llega al sistema central.',
+      items: ['Escaneo de códigos QR y de barras', 'Trabajo sin conexión y sincronización', 'Android e iOS con una sola base'],
+      logos: ['react', 'typescript', 'sqlite'],
+    },
+    {
+      kind: 'integracion' as Kind,
+      title: 'Integración con lo que ya usas',
+      value: 'Trabajo sobre tu sistema actual y lo conecto con lo nuevo, sin obligarte a empezar de cero.',
+      items: ['APIs REST', 'Bases Oracle, MySQL y PostgreSQL', 'Importación desde Excel y consultas optimizadas'],
+      logos: ['nestjs', 'springboot', 'mysql', 'postgresql'],
+    },
+    {
+      kind: 'ia' as Kind,
+      title: 'Chatbots e IA aplicada',
+      value: 'Asistentes que responden con los datos de tu empresa, con modelos locales para que la información no salga.',
+      items: ['Chatbot integrado a un ERP', 'Búsqueda con fuentes (RAG)', 'Agentes que automatizan tareas'],
+      logos: ['ollama', 'python', 'mcp'],
+    },
+    {
+      kind: 'web' as Kind,
+      title: 'Webs rápidas y fáciles de encontrar',
+      value: 'Sitios que cargan rápido, se ven bien en el teléfono y aparecen en Google.',
+      items: ['SEO técnico y datos estructurados', 'Rendimiento y accesibilidad', 'Analítica para medir resultados'],
+      logos: ['next', 'svelte', 'typescript'],
+    },
+    {
+      kind: 'proceso' as Kind,
+      title: 'Del requerimiento a producción',
+      value: 'Entiendo cómo trabaja tu negocio antes de programar y me quedo hasta que el cambio funciona en el servidor.',
+      items: ['Levantamiento con las áreas de negocio', 'Kanban y avances visibles', 'Pruebas funcionales y despliegue'],
+      logos: ['git', 'docker', 'linux', 'tomcat'],
+    },
+  ],
+  howTitle: 'Cómo trabajamos',
+  steps: ['Escucho', 'Propongo', 'Construyo y muestro avances', 'Entrego y acompaño'],
+  stepsText: [
+    'Cómo trabaja tu equipo y qué duele hoy.',
+    'Alcance, tiempos y lo que se entrega primero.',
+    'Versiones que puedes probar cada semana.',
+    'Despliegue, capacitación y soporte.',
+  ],
+  cta: 'Cuéntame tu proyecto',
+};
+---
+
+<section id="servicios" class="srv" aria-labelledby="servicios-titulo">
+  <div class="panel">
+    <div class="wrap">
+      <header class="head">
+        <p class="eyebrow">{t.eyebrow}</p>
+        <h2 id="servicios-titulo">{t.title}</h2>
+        <p class="lead">{t.lead}</p>
+      </header>
+
+      <ul class="grid">
+        {
+          t.services.map((s) => (
+            <li class="card">
+              <Icon3D kind={s.kind} />
+              <h3>{s.title}</h3>
+              <p class="value">{s.value}</p>
+              <p class="with">{t.doWith}</p>
+              <ul class="items">
+                {s.items.map((it) => (
+                  <li>{it}</li>
+                ))}
+              </ul>
+              <div class="logos">
+                {s.logos.map((l) => (
+                  <span class="lg">
+                    <Logo slug={l} size={18} mono />
+                  </span>
+                ))}
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+
+      <div class="how">
+        <p class="how-title">{t.howTitle}</p>
+        <ol class="steps">
+          {
+            t.steps.map((st, i) => (
+              <li>
+                <span class="num">{i + 1}</span>
+                <div>
+                  <b>{st}</b>
+                  <span>{t.stepsText[i]}</span>
+                </div>
+              </li>
+            ))
+          }
+        </ol>
+        <a class="btn cta" href="#contacto">
+          {t.cta} <span aria-hidden="true">→</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { gsap, onPage } from '../lib/motion';
+
+  /**
+   * La sección es una "página" clara dentro del sitio oscuro: al entrar crece hasta ocupar toda la pantalla
+   * y al salir se encoge con esquinas redondeadas. El recorte vive solo dentro de su propia caja.
+   */
+  onPage(() => {
+    const sec = document.getElementById('servicios');
+    if (!sec) return;
+    const panel = sec.querySelector<HTMLElement>('.panel')!;
+    const cards = gsap.utils.toArray<HTMLElement>('#servicios .card');
+    const mm = gsap.matchMedia();
+
+    mm.add('(prefers-reduced-motion: no-preference)', () => {
+      const small = innerWidth < 700;
+      const closed = small ? 'inset(3% 3% round 28px)' : 'inset(6% 5% round 48px)';
+      gsap.fromTo(
+        panel,
+        { clipPath: closed, scale: 0.97 },
+        {
+          clipPath: 'inset(0% 0% round 0px)',
+          scale: 1,
+          ease: 'none',
+          scrollTrigger: { trigger: sec, start: 'top bottom', end: 'top 15%', scrub: 0.6 },
+        },
+      );
+      gsap.fromTo(
+        panel,
+        { clipPath: 'inset(0% 0% round 0px)', scale: 1 },
+        {
+          clipPath: closed,
+          scale: 0.97,
+          ease: 'none',
+          immediateRender: false,
+          scrollTrigger: { trigger: sec, start: 'bottom 85%', end: 'bottom top', scrub: 0.6 },
+        },
+      );
+
+      gsap.from('#servicios .head > *', {
+        y: 30,
+        opacity: 0,
+        stagger: 0.08,
+        duration: 0.8,
+        ease: 'power3.out',
+        scrollTrigger: { trigger: sec, start: 'top 60%', once: true },
+      });
+
+      // Tarjetas en cascada; el ícono da un pequeño giro 3D al aparecer.
+      cards.forEach((card, i) => {
+        const tl = gsap.timeline({ scrollTrigger: { trigger: card, start: 'top 88%', once: true } });
+        tl.from(card, { y: 50, opacity: 0, duration: 0.8, delay: (i % 3) * 0.08, ease: 'power3.out' }).from(
+          card.querySelector('.i3d'),
+          { rotationY: -200, z: -60, duration: 1.1, ease: 'back.out(1.4)', clearProps: 'transform' },
+          '<0.1',
+        );
+      });
+
+      gsap.from('#servicios .steps li', {
+        x: -24,
+        opacity: 0,
+        stagger: 0.1,
+        duration: 0.6,
+        ease: 'power2.out',
+        scrollTrigger: { trigger: '#servicios .how', start: 'top 85%', once: true },
+      });
+    });
+
+    // Inclinación del ícono con el puntero, solo con mouse.
+    const offs = cards.map((card) => {
+      const icon = card.querySelector<HTMLElement>('.i3d')!;
+      const move = (e: PointerEvent) => {
+        if (e.pointerType !== 'mouse') return;
+        const r = card.getBoundingClientRect();
+        const nx = (e.clientX - r.left) / r.width - 0.5;
+        const ny = (e.clientY - r.top) / r.height - 0.5;
+        icon.style.setProperty('--ry', `${nx * 40}deg`);
+        icon.style.setProperty('--rx', `${ny * -30}deg`);
+      };
+      const leave = () => {
+        icon.style.setProperty('--ry', '0deg');
+        icon.style.setProperty('--rx', '0deg');
+      };
+      card.addEventListener('pointermove', move);
+      card.addEventListener('pointerleave', leave);
+      return () => {
+        card.removeEventListener('pointermove', move);
+        card.removeEventListener('pointerleave', leave);
+      };
+    });
+
+    return () => {
+      offs.forEach((f) => f());
+      mm.revert();
+    };
+  });
+</script>
+
+<style>
+  .srv {
+    position: relative;
+    background: var(--bg);
+  }
+  .panel {
+    --ink-l: #0b0c0e;
+    --mut-l: #5b6270;
+    position: relative;
+    padding: clamp(96px, 13vh, 150px) 0 clamp(80px, 11vh, 130px);
+    background: #eceef2;
+    color: var(--ink-l);
+    transform-origin: 50% 50%;
+    will-change: clip-path, transform;
+  }
+  .head {
+    max-width: 44em;
+    margin-bottom: clamp(40px, 6vw, 72px);
+  }
+  .eyebrow {
+    margin: 0;
+    color: var(--ice-2);
+  }
+  h2 {
+    margin: 10px 0 0;
+    font-family: var(--serif);
+    font-weight: 300;
+    font-size: clamp(38px, 5vw, 72px);
+    line-height: 1.02;
+    letter-spacing: -0.015em;
+  }
+  .lead {
+    margin: 18px 0 0;
+    font-size: clamp(17px, 1.4vw, 20px);
+    color: var(--mut-l);
+  }
+  .grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+  }
+  .card {
+    display: flex;
+    flex-direction: column;
+    padding: 28px 26px 24px;
+    border-radius: 24px;
+    background: #fff;
+    box-shadow:
+      0 1px 0 rgb(15 23 42 / 0.04),
+      0 24px 50px -30px rgb(30 58 138 / 0.35);
+    transition:
+      translate 0.5s var(--ease-out),
+      box-shadow 0.5s var(--ease-out);
+  }
+  .card:hover {
+    translate: 0 -4px;
+    box-shadow:
+      0 1px 0 rgb(15 23 42 / 0.04),
+      0 34px 60px -30px rgb(30 58 138 / 0.45);
+  }
+  h3 {
+    margin: 22px 0 8px;
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+  }
+  .value {
+    margin: 0;
+    color: var(--mut-l);
+    font-size: 15.5px;
+    line-height: 1.5;
+  }
+  .with {
+    margin: 18px 0 8px;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ice-2);
+  }
+  .items {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 6px;
+  }
+  .items li {
+    position: relative;
+    padding-left: 16px;
+    font-size: 14.5px;
+  }
+  .items li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.62em;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--ice-2);
+  }
+  .logos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: auto;
+    padding-top: 20px;
+  }
+  .lg {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: #f1f4f9;
+    color: #1f2937;
+    transition:
+      background 0.3s,
+      color 0.3s;
+  }
+  .card:hover .lg {
+    background: #e6eeff;
+    color: var(--ice-2);
+  }
+
+  .how {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 22px 28px;
+    margin-top: 28px;
+    padding: 26px 30px 28px;
+    border-radius: 24px;
+    background: #0b0c0e;
+    color: var(--ink);
+  }
+  .how-title {
+    margin: 0;
+    font-family: var(--serif);
+    font-size: 24px;
+    white-space: nowrap;
+  }
+  .steps {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    list-style: none;
+    margin: 0;
+    padding: 20px 0 0;
+    border-top: 1px solid var(--line);
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
+  }
+  .steps li {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .num {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--ice-2);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .steps b {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .steps span:not(.num) {
+    display: block;
+    font-size: 13px;
+    color: var(--mut);
+    line-height: 1.4;
+  }
+  .cta {
+    white-space: nowrap;
+  }
+
+  @media (max-width: 1100px) {
+    .steps {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 960px) {
+    .grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 620px) {
+    .grid {
+      grid-template-columns: 1fr;
+    }
+    .how {
+      grid-template-columns: 1fr;
+    }
+    .steps {
+      grid-template-columns: 1fr;
+      grid-row: auto;
+    }
+    .cta {
+      grid-row: 3;
+      justify-self: start;
+    }
+    .card {
+      padding: 24px 22px 22px;
+    }
+  }
+</style>

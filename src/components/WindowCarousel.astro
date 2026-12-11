@@ -1,0 +1,349 @@
+---
+/**
+ * Carrusel tipo ventana para el ERP y la app móvil.
+ * El scroll sigue siendo vertical, pero las capturas cruzan la ventana de lado a lado:
+ * la sección se fija y cada imagen se desplaza con un leve paralaje interno al entrar y salir.
+ * Las capturas son de nuestras propias recreaciones con datos ficticios (Nodo ERP / Nodo Activos).
+ */
+import erpInicio from '../assets/erp-carrusel/erp-inicio.webp';
+import erpArticulos from '../assets/erp-carrusel/erp-articulos.webp';
+import erpActivo from '../assets/erp-carrusel/erp-activo.webp';
+import erpDepreciacion from '../assets/erp-carrusel/erp-depreciacion.webp';
+import movilInicio from '../assets/erp-carrusel/movil-inicio.webp';
+import movilLectura from '../assets/erp-carrusel/movil-lectura.webp';
+import movilCatalogo from '../assets/erp-carrusel/movil-catalogo.webp';
+
+const slides = [
+  { img: erpInicio, kind: 'web', cap: 'Inicio · flujo de pedidos', alt: 'Inicio del ERP con indicadores y el estado de los pedidos' },
+  { img: movilInicio, kind: 'movil', cap: 'App móvil · avance de tomas', alt: 'App móvil con el avance de las tomas de inventario' },
+  { img: erpArticulos, kind: 'web', cap: 'Artículos · catálogo maestro', alt: 'Catálogo de artículos del ERP con búsqueda y tabla' },
+  { img: movilLectura, kind: 'movil', cap: 'App móvil · lectura con escáner', alt: 'App móvil leyendo activos con el escáner' },
+  { img: erpActivo, kind: 'web', cap: 'Activo fijo · ubicación desde la app', alt: 'Ficha de un activo fijo con su ubicación en un mapa' },
+  { img: movilCatalogo, kind: 'movil', cap: 'App móvil · catálogo de activos', alt: 'Catálogo de activos en la app móvil' },
+  { img: erpDepreciacion, kind: 'web', cap: 'Depreciación · línea recta', alt: 'Gráfico y tabla de depreciación mensual de un activo' },
+];
+const total = String(slides.length).padStart(2, '0');
+---
+
+<div class="wc" data-wc>
+  <div class="window">
+    <div class="bar" aria-hidden="true">
+      <span></span><span></span><span></span>
+      <p>Nodo ERP · web y móvil</p>
+    </div>
+    <ol class="track" aria-label="Pantallas del ERP y de la app móvil">
+      {
+        slides.map((s, i) => (
+          <li class:list={['slide', s.kind]} data-i={i}>
+            <figure>
+              <div class="frame">
+                <img
+                  src={s.img.src}
+                  width={s.img.width}
+                  height={s.img.height}
+                  alt={s.alt}
+                  loading={i < 2 ? 'eager' : 'lazy'}
+                  decoding="async"
+                  draggable="false"
+                />
+              </div>
+              <figcaption>
+                <span class="num">{String(i + 1).padStart(2, '0')}</span>
+                {s.cap}
+              </figcaption>
+            </figure>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+  <div class="meta">
+    <p class="count" aria-hidden="true"><b data-wc-now>01</b> / {total}</p>
+    <div class="line" aria-hidden="true"><span data-wc-bar></span></div>
+    <p class="note">Recreación con datos ficticios</p>
+  </div>
+</div>
+
+<script>
+  import { gsap, ScrollTrigger, onPage } from '../lib/motion';
+
+  onPage(() => {
+    const root = document.querySelector<HTMLElement>('[data-wc]');
+    if (!root) return;
+    const win = root.querySelector<HTMLElement>('.window')!;
+    const track = root.querySelector<HTMLElement>('.track')!;
+    const slides = Array.from(root.querySelectorAll<HTMLElement>('.slide'));
+    const imgs = slides.map((s) => s.querySelector<HTMLElement>('img')!);
+    const now = root.querySelector<HTMLElement>('[data-wc-now]')!;
+    const bar = root.querySelector<HTMLElement>('[data-wc-bar]')!;
+    const mm = gsap.matchMedia();
+
+    // Paralaje interno y giro leve según qué tan lejos está cada captura del centro de la ventana.
+    const paint = (trackX: number) => {
+      const w = win.clientWidth;
+      const mid = w / 2;
+      let best = 0;
+      let bestD = Infinity;
+      slides.forEach((s, i) => {
+        const c = s.offsetLeft + s.offsetWidth / 2 + trackX;
+        const off = gsap.utils.clamp(-1.4, 1.4, (c - mid) / w);
+        const a = Math.abs(off);
+        if (a < bestD) {
+          bestD = a;
+          best = i;
+        }
+        gsap.set(s, { rotationY: off * -14, scale: 1 - Math.min(a, 1) * 0.1, opacity: 1 - Math.min(a, 1.2) * 0.45 });
+        gsap.set(imgs[i], { xPercent: off * -9 });
+      });
+      now.textContent = String(best + 1).padStart(2, '0');
+    };
+
+    mm.add('(min-width: 961px) and (min-height: 640px) and (prefers-reduced-motion: no-preference)', () => {
+      root.classList.add('pinned');
+      const dist = () => Math.max(0, track.scrollWidth - win.clientWidth);
+      const state = { x: 0 };
+      const tw = gsap.to(state, {
+        x: () => -dist(),
+        ease: 'none',
+        onUpdate: () => {
+          gsap.set(track, { x: state.x });
+          paint(state.x);
+        },
+      });
+      const st = ScrollTrigger.create({
+        trigger: root,
+        start: 'center 52%',
+        end: () => `+=${dist() * 1.15}`,
+        pin: true,
+        // El padre es flex: sin esto ScrollTrigger no reserva espacio y lo siguiente se encima.
+        pinSpacing: true,
+        scrub: 0.8,
+        anticipatePin: 1,
+        refreshPriority: 1,
+        invalidateOnRefresh: true,
+        animation: tw,
+        onUpdate: (self) => gsap.set(bar, { scaleX: self.progress }),
+        onRefresh: () => paint(state.x),
+      });
+      paint(0);
+      // El fijado agrega espacio a la página: reordena y recalcula los disparadores que vienen después.
+      ScrollTrigger.sort();
+      ScrollTrigger.refresh();
+      return () => {
+        st.kill();
+        tw.kill();
+        root.classList.remove('pinned');
+        gsap.set([track, ...slides, ...imgs], { clearProps: 'all' });
+      };
+    });
+
+    // Sin fijado (móvil o movimiento reducido): tira desplazable con imán; el contador sigue al scroll.
+    mm.add('(max-width: 960px), (max-height: 639px), (prefers-reduced-motion: reduce)', () => {
+      const onScroll = () => {
+        const p = track.scrollLeft / Math.max(1, track.scrollWidth - track.clientWidth);
+        gsap.set(bar, { scaleX: p });
+        const mid = track.scrollLeft + track.clientWidth / 2;
+        let best = 0;
+        let bestD = Infinity;
+        slides.forEach((s, i) => {
+          const d = Math.abs(s.offsetLeft + s.offsetWidth / 2 - mid);
+          if (d < bestD) {
+            bestD = d;
+            best = i;
+          }
+        });
+        now.textContent = String(best + 1).padStart(2, '0');
+      };
+      track.addEventListener('scroll', onScroll, { passive: true });
+      onScroll();
+      return () => track.removeEventListener('scroll', onScroll);
+    });
+
+    return () => mm.revert();
+  });
+</script>
+
+<style>
+  .wc {
+    width: 100%;
+    padding: 0 var(--gutter);
+  }
+  .window {
+    position: relative;
+    overflow: hidden;
+    border-radius: 22px;
+    background:
+      radial-gradient(70% 90% at 50% 110%, rgb(62 123 255 / 0.16), transparent 70%),
+      #0d0f12;
+    box-shadow:
+      0 0 0 1px rgb(236 235 230 / 0.08),
+      0 40px 100px -40px rgb(0 0 0 / 0.9);
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    height: 40px;
+    padding: 0 16px;
+    border-bottom: 1px solid var(--line);
+  }
+  .bar span {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: rgb(236 235 230 / 0.14);
+  }
+  .bar p {
+    margin: 0 0 0 10px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--mut);
+  }
+  .track {
+    list-style: none;
+    margin: 0;
+    padding: 34px 0 30px;
+    display: flex;
+    align-items: center;
+    gap: clamp(24px, 3vw, 48px);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: thin;
+    perspective: 1600px;
+    padding-inline: 6%;
+  }
+  .slide {
+    flex: none;
+    scroll-snap-align: center;
+    transform-style: preserve-3d;
+  }
+  figure {
+    margin: 0;
+  }
+  .frame {
+    overflow: hidden;
+    border-radius: 12px;
+    box-shadow: 0 30px 60px -30px rgb(0 0 0 / 0.9);
+  }
+  .movil .frame {
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .frame img {
+    display: block;
+    width: 100%;
+    height: auto;
+    user-select: none;
+  }
+  .web .frame img {
+    width: 112%;
+    margin-left: -6%;
+  }
+  .web {
+    width: min(82vw, 760px);
+  }
+  .movil {
+    width: min(46vw, 230px);
+  }
+  figcaption {
+    display: flex;
+    gap: 10px;
+    align-items: baseline;
+    margin-top: 14px;
+    font-size: 13px;
+    color: var(--ink-2);
+  }
+  .num {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--ice);
+  }
+  .meta {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    margin-top: 18px;
+  }
+  .count {
+    margin: 0;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--mut);
+  }
+  .count b {
+    color: var(--ink);
+    font-weight: 500;
+  }
+  .line {
+    flex: 1;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--line-2);
+    overflow: hidden;
+  }
+  .line span {
+    display: block;
+    height: 100%;
+    background: var(--ice);
+    transform-origin: 0 50%;
+    transform: scaleX(0);
+  }
+  .note {
+    margin: 0;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--mut);
+  }
+
+  /* Escritorio con movimiento: la ventana se fija y la pista la mueve el scroll. */
+  .wc:global(.pinned) .track {
+    overflow: visible;
+    scroll-snap-type: none;
+    padding-inline: 30%;
+    will-change: transform;
+  }
+  .wc:global(.pinned) .web {
+    width: auto;
+    height: min(52vh, 470px);
+  }
+  .wc:global(.pinned) .web figure,
+  .wc:global(.pinned) .movil figure {
+    height: 100%;
+  }
+  .wc:global(.pinned) .slide {
+    display: flex;
+  }
+  .wc:global(.pinned) .web .frame {
+    height: calc(100% - 32px);
+    aspect-ratio: 1600 / 791;
+  }
+  .wc:global(.pinned) .web .frame img {
+    height: 100%;
+    width: auto;
+    max-width: none;
+    margin-left: -6%;
+    min-width: 112%;
+    object-fit: cover;
+  }
+  .wc:global(.pinned) .movil {
+    width: auto;
+    height: min(52vh, 470px);
+  }
+  .wc:global(.pinned) .movil .frame {
+    height: calc(100% - 32px);
+    aspect-ratio: 700 / 1431;
+    overflow: visible;
+  }
+  .wc:global(.pinned) .movil .frame img {
+    height: 100%;
+    width: auto;
+  }
+  @media (max-width: 560px) {
+    .track {
+      padding: 24px 8% 22px;
+    }
+    .note {
+      display: none;
+    }
+  }
+</style>

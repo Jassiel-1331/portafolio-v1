@@ -8,6 +8,7 @@ const hitos = [
   { lane: 1, when: 'En la carrera', t: 'Panamá Económico', d: 'Datos públicos, ML y un asistente RAG.', href: '/trabajo/panama-economico' },
   { lane: 0, when: 'Feb 2026', t: 'Desarrollador full-stack', org: 'CPT-SOFT', d: 'ERP en producción: operaciones, CRM y finanzas, en web y móvil.' },
   { lane: 1, when: 'Ago 2026', t: 'Runescope', d: 'Proyecto propio de observabilidad.', href: '/trabajo/runescope' },
+  { lane: 1, when: '2026', t: 'FinCore', d: 'Sistema contable desplegado en Azure.', href: '/trabajo/fincore' },
   { lane: 1, when: 'Dic 2026', t: 'Mission Control', d: 'Agentes de IA que programan; una persona decide.', href: '/trabajo/mission-control' },
   { lane: 0, when: 'Hoy', t: 'En titulación', d: 'Disponible para nuevas oportunidades.', now: true },
 ];
@@ -15,15 +16,22 @@ const hitos = [
 ---
 
 <section id="trayectoria" class="section alt">
-  <div class="wrap">
+  <div class="wrap about">
+    <div class="intro">
+      <p class="eyebrow" data-reveal>Sobre mí</p>
+      <h2 data-reveal>Cómo llegué hasta aquí</h2>
+      <p class="bio" data-reveal>
+        Desarrollo software web y móvil, del frontend al backend, para sistemas empresariales como ERP y CRM. Acompaño cada
+        cambio desde la conversación con el usuario hasta que corre en producción.
+      </p>
+      <ul class="traits" data-reveal>
+        <li><b>Hablo con el negocio</b> y lo traduzco a requisitos claros.</li>
+        <li><b>Resuelvo incidencias</b> con diagnóstico, no con parches.</li>
+        <li><b>Aprendo rápido</b>: del ERP en Oracle a agentes de IA.</li>
+        <li><b>Valido cada cambio</b> antes de liberarlo.</li>
+      </ul>
+    </div>
     <div>
-      <header class="section-head" data-reveal>
-        <div>
-          <p class="eyebrow">Trayectoria</p>
-          <h2>Cómo llegué hasta aquí</h2>
-        </div>
-        <p>La línea principal es formación y trabajo. Los proyectos propios salen en una rama aparte.</p>
-      </header>
       <div class="git" data-git>
         <svg class="rails" aria-hidden="true"></svg>
         <ol>
@@ -191,7 +199,7 @@ const hitos = [
     position: relative;
     display: grid;
     grid-template-columns: 76px 1fr;
-    padding: 0 0 clamp(28px, 4vh, 40px);
+    padding: 0 0 22px;
   }
   .git li:last-child {
     padding-bottom: 0;
@@ -291,37 +299,39 @@ const hitos = [
       transition: none;
     }
   }
-  /* En pantallas anchas la línea va al centro: el trabajo a la izquierda, los proyectos a la derecha. */
-  @media (min-width: 861px) {
-    .git li {
-      grid-template-columns: minmax(0, 1fr) 160px minmax(0, 1fr);
-      padding-bottom: clamp(44px, 8vh, 80px);
-    }
-    .dot {
-      top: 6px;
-      left: calc(50% - 40px - 7px);
-    }
-    .lane-1 .dot {
-      left: calc(50% + 40px - 7px);
-    }
-    .lane-0 .body {
-      grid-column: 1;
-      text-align: right;
-      transform: translateX(-28px);
-    }
-    .lane-1 .body {
-      grid-column: 3;
-      transform: translateX(28px);
-    }
-    .git h3 {
-      font-size: clamp(22px, 2vw, 30px);
-      letter-spacing: -0.015em;
-    }
-    .when {
-      font-size: 14px;
-    }
-    .git li p {
-      font-size: 17px;
+  .about {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: clamp(40px, 6vw, 110px);
+    align-items: center;
+  }
+  .intro h2 {
+    margin: 8px 0 18px;
+  }
+  .bio {
+    margin: 0;
+    font-size: 18px;
+    color: var(--ink-2);
+    max-width: 46ch;
+  }
+  .traits {
+    list-style: none;
+    margin: 24px 0 0;
+    padding: 0;
+    display: grid;
+    gap: 10px;
+  }
+  .traits li {
+    font-size: 15px;
+    color: var(--mut);
+  }
+  .traits b {
+    color: var(--ink);
+    font-weight: 600;
+  }
+  @media (max-width: 860px) {
+    .about {
+      grid-template-columns: 1fr;
     }
   }
   @media (max-width: 560px) {

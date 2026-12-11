@@ -2,8 +2,7 @@
 import { getCollection } from 'astro:content';
 import RuntimeMap from './mockups/RuntimeMap.svelte';
 import MissionLanes from './mockups/MissionLanes.svelte';
-import ErpSuite from './mockups/ErpSuite.svelte';
-import MobileTomas from './mockups/MobileTomas.svelte';
+import WindowCarousel from './WindowCarousel.astro';
 import DataStory from './mockups/DataStory.svelte';
 import FinCore from './mockups/FinCore.svelte';
 
@@ -57,21 +56,19 @@ const casos = (await getCollection('casos')).sort((a, b) => a.data.order - b.dat
             </div>
           </div>
 
-          <div class:list={['shot', { duo: c.data.mockup === 'erp' }]}>
-            <div class="screen" data-mockup={c.data.mockup} data-duration="20">
-              {c.data.mockup === 'runescope' && <RuntimeMap client:visible />}
-              {c.data.mockup === 'mission' && <MissionLanes client:visible />}
-              {c.data.mockup === 'erp' && <ErpSuite client:visible />}
-              {c.data.mockup === 'datos' && <DataStory client:visible />}
-              {c.data.mockup === 'fincore' && <FinCore client:visible />}
-            </div>
-            {c.data.mockup === 'erp' && (
-              <div class="phone" data-mockup="movil" data-duration="18">
-                <MobileTomas client:visible />
+          {c.data.mockup !== 'erp' && (
+            <div class="shot">
+              <div class="screen" data-mockup={c.data.mockup} data-duration="20">
+                {c.data.mockup === 'runescope' && <RuntimeMap client:visible />}
+                {c.data.mockup === 'mission' && <MissionLanes client:visible />}
+                {c.data.mockup === 'datos' && <DataStory client:visible />}
+                {c.data.mockup === 'fincore' && <FinCore client:visible />}
               </div>
-            )}
-          </div>
+            </div>
+          )}
         </div>
+        {/* ERP + móvil: carrusel tipo ventana fuera de .in, para que el fijado no herede transformaciones. */}
+        {c.data.mockup === 'erp' && <WindowCarousel />}
       </article>
     ))
   }
@@ -207,7 +204,8 @@ const casos = (await getCollection('casos')).sort((a, b) => a.data.order - b.dat
             scrollTrigger: { trigger: row, start: 'top 85%', end: 'center 55%', scrub: 0.6 },
           });
           enter.from(txt, { x: flip ? 60 : -60, opacity: 0, stagger: 0.08, duration: 0.6 }, 0);
-          enter.from(
+          if (screen)
+            enter.from(
             screen,
             wide
               ? { rotationY: flip ? 16 : -16, x: flip ? -90 : 90, opacity: 0, duration: 1 }
@@ -340,8 +338,15 @@ const casos = (await getCollection('casos')).sort((a, b) => a.data.order - b.dat
     margin-inline: auto;
   }
   /* ERP + móvil: el texto arriba y debajo el navegador y el teléfono, lado a lado y sin encimarse. */
+  .row.wide {
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: center;
+    padding-bottom: clamp(56px, 8vh, 96px);
+  }
   .wide .in,
   .wide.flip .in {
+    perspective: none;
     grid-template-columns: 1fr;
     gap: 32px;
     padding-block: clamp(64px, 9vh, 96px) clamp(40px, 6vh, 72px);
