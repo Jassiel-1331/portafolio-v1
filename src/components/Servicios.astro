@@ -4,66 +4,24 @@ import Icon3D from './servicios/Icon3D.astro';
 
 type Kind = 'erp' | 'movil' | 'integracion' | 'ia' | 'web' | 'proceso';
 
-/** Todos los textos de la sección. Para el inglés basta con añadir una segunda copia de este objeto. */
-const t = {
-  eyebrow: 'Qué aporto',
-  title: 'Qué aporto a tu empresa',
-  lead: 'Software que tu equipo usa a diario, conectado con lo que ya tienes y acompañado hasta que funciona.',
-  doWith: 'Lo hago con',
-  services: [
-    {
-      kind: 'erp' as Kind,
-      title: 'Sistemas a la medida de tu operación',
-      value: 'Pedidos, inventario, clientes y finanzas en un solo lugar, en vez de hojas de cálculo sueltas.',
-      items: ['Módulos de ERP y CRM', 'Reportes y estados financieros', 'Permisos por rol y auditoría'],
-      logos: ['angular', 'next', 'springboot', 'oracle'],
-    },
-    {
-      kind: 'movil' as Kind,
-      title: 'Apps móviles para tu equipo en campo',
-      value: 'Tu gente registra desde el teléfono, aunque no tenga señal, y todo llega al sistema central.',
-      items: ['Escaneo de códigos QR y de barras', 'Trabajo sin conexión y sincronización', 'Android e iOS con una sola base'],
-      logos: ['react', 'typescript', 'sqlite'],
-    },
-    {
-      kind: 'integracion' as Kind,
-      title: 'Integración con lo que ya usas',
-      value: 'Trabajo sobre tu sistema actual y lo conecto con lo nuevo, sin obligarte a empezar de cero.',
-      items: ['APIs REST', 'Bases Oracle, MySQL y PostgreSQL', 'Importación desde Excel y consultas optimizadas'],
-      logos: ['nestjs', 'springboot', 'mysql', 'postgresql'],
-    },
-    {
-      kind: 'ia' as Kind,
-      title: 'Chatbots e IA aplicada',
-      value: 'Asistentes que responden con los datos de tu empresa, con modelos locales para que la información no salga.',
-      items: ['Chatbot integrado a un ERP', 'Búsqueda con fuentes (RAG)', 'Agentes que automatizan tareas'],
-      logos: ['ollama', 'python', 'mcp'],
-    },
-    {
-      kind: 'web' as Kind,
-      title: 'Webs rápidas y fáciles de encontrar',
-      value: 'Sitios que cargan rápido, se ven bien en el teléfono y aparecen en Google.',
-      items: ['SEO técnico y datos estructurados', 'Rendimiento y accesibilidad', 'Analítica para medir resultados'],
-      logos: ['next', 'svelte', 'typescript'],
-    },
-    {
-      kind: 'proceso' as Kind,
-      title: 'Del requerimiento a producción',
-      value: 'Entiendo cómo trabaja tu negocio antes de programar y me quedo hasta que el cambio funciona en el servidor.',
-      items: ['Levantamiento con las áreas de negocio', 'Kanban y avances visibles', 'Pruebas funcionales y despliegue'],
-      logos: ['git', 'docker', 'linux', 'tomcat'],
-    },
-  ],
-  howTitle: 'Cómo trabajamos',
-  steps: ['Escucho', 'Propongo', 'Construyo y muestro avances', 'Entrego y acompaño'],
-  stepsText: [
-    'Cómo trabaja tu equipo y qué duele hoy.',
-    'Alcance, tiempos y lo que se entrega primero.',
-    'Versiones que puedes probar cada semana.',
-    'Despliegue, capacitación y soporte.',
-  ],
-  cta: 'Cuéntame tu proyecto',
-};
+import { useT, type Locale } from '../i18n';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const dict = useT(locale).services;
+
+/** Ícono y logos de cada servicio; los textos vienen del diccionario, en el mismo orden. */
+const visual: Array<{ kind: Kind; logos: string[] }> = [
+  { kind: 'erp', logos: ['angular', 'next', 'springboot', 'oracle'] },
+  { kind: 'movil', logos: ['react', 'typescript', 'sqlite'] },
+  { kind: 'integracion', logos: ['nestjs', 'springboot', 'mysql', 'postgresql'] },
+  { kind: 'ia', logos: ['ollama', 'python', 'mcp'] },
+  { kind: 'web', logos: ['next', 'svelte', 'typescript'] },
+  { kind: 'proceso', logos: ['git', 'docker', 'linux', 'tomcat'] },
+];
+const t = { ...dict, services: dict.items.map((s, i) => ({ ...s, ...visual[i] })) };
 ---
 
 <section id="servicios" class="srv" aria-labelledby="servicios-titulo">

@@ -1,0 +1,59 @@
+---
+/** Página de inicio. La usan / (español) y /en/ (inglés). */
+import Base from '../layouts/Base.astro';
+import Hero from './Hero.astro';
+import Projects from './Projects.astro';
+import Trayectoria from './Trayectoria.astro';
+import Servicios from './Servicios.astro';
+import Contact from './Contact.astro';
+import { localizePath, useT, type Locale } from '../i18n';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const t = useT(locale);
+const linkedin = import.meta.env.PUBLIC_LINKEDIN_URL;
+
+const person = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: 'Einer Mosquera',
+  jobTitle: t.meta.jobTitle,
+  description: t.meta.description,
+  url: new URL(localizePath('/', locale), Astro.site).href,
+  image: new URL(t.meta.ogImage, Astro.site).href,
+  address: { '@type': 'PostalAddress', addressLocality: locale === 'es' ? 'Ciudad de Panamá' : 'Panama City', addressCountry: 'PA' },
+  worksFor: { '@type': 'Organization', name: 'CPT-SOFT' },
+  sameAs: ['https://github.com/Jassiel-1331', ...(linkedin ? [linkedin] : [])],
+  knowsAbout: [
+    'Full-stack development',
+    'ERP',
+    'CRM',
+    'Next.js',
+    'Angular',
+    'React Native',
+    'Svelte',
+    'TypeScript',
+    'Spring Boot',
+    'NestJS',
+    'Oracle Database',
+    'PostgreSQL',
+    'MySQL',
+    'Docker',
+    'REST APIs',
+    'Go',
+    'Python',
+    'RAG',
+    'AI agents',
+  ],
+};
+---
+
+<Base title={t.meta.title} description={t.meta.description} jsonLd={person}>
+  <Hero locale={locale} />
+  <Trayectoria locale={locale} />
+  <Servicios locale={locale} />
+  <Projects locale={locale} />
+  <Contact locale={locale} />
+</Base>

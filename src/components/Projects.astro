@@ -1,26 +1,33 @@
 ---
-import { getCollection } from 'astro:content';
 import RuntimeMap from './mockups/RuntimeMap.svelte';
 import MissionLanes from './mockups/MissionLanes.svelte';
 import WindowCarousel from './WindowCarousel.astro';
 import DataStory from './mockups/DataStory.svelte';
 import FinCore from './mockups/FinCore.svelte';
 
-const casos = (await getCollection('casos')).sort((a, b) => a.data.order - b.data.order);
+import { caseHref, useT, type Locale } from '../i18n';
+import { getCasos, slugOf } from '../i18n/casos';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const t = useT(locale).projects;
+const casos = await getCasos(locale);
 ---
 
 <section id="proyectos">
   <header class="wrap section-head intro" data-reveal>
     <div>
-      <p class="eyebrow">Proyectos</p>
-      <h2>Sistemas reales, <span class="accent">funcionando</span>.</h2>
+      <p class="eyebrow">{t.eyebrow}</p>
+      <h2>{t.titleA}<span class="accent">{t.titleAccent}</span>{t.titleB}</h2>
     </div>
-    <p>Cada demo se mueve sola mientras bajas. También puedes usarla.</p>
+    <p>{t.lead}</p>
   </header>
 
   {
     casos.map((c, i) => (
-      <article class:list={['row', { flip: i % 2 === 1, wide: c.data.mockup === 'erp' }]} id={`p-${c.id}`}>
+      <article class:list={['row', { flip: i % 2 === 1, wide: c.data.mockup === 'erp' }]} id={`p-${slugOf(c)}`}>
         <div class="in">
           <div class="txt">
             <svg class="spark" aria-hidden="true" />
@@ -34,23 +41,23 @@ const casos = (await getCollection('casos')).sort((a, b) => a.data.order - b.dat
                 <li data-node>{p}</li>
               ))}
             </ul>
-            <ul class="tags" aria-label="Tecnologías">
+            <ul class="tags" aria-label={t.tech}>
               {c.data.tags.map((t) => (
                 <li>{t}</li>
               ))}
             </ul>
             <div class="links">
-              <a class="btn ghost sm" href={`/trabajo/${c.id}`}>
-                Ver caso <span aria-hidden="true">→</span>
+              <a class="btn ghost sm" href={caseHref(slugOf(c), locale)}>
+                {t.viewCase} <span aria-hidden="true">→</span>
               </a>
               {c.data.demo && (
                 <a class="live" href={c.data.demo} target="_blank" rel="noopener">
-                  <span class="pulse" aria-hidden="true" /> Ver en vivo ↗
+                  <span class="pulse" aria-hidden="true" /> {t.live}
                 </a>
               )}
               {c.data.repo && (
                 <a class="code" href={c.data.repo} target="_blank" rel="noopener">
-                  Código ↗
+                  {t.code}
                 </a>
               )}
             </div>
@@ -68,7 +75,7 @@ const casos = (await getCollection('casos')).sort((a, b) => a.data.order - b.dat
           )}
         </div>
         {/* ERP + móvil: carrusel tipo ventana fuera de .in, para que el fijado no herede transformaciones. */}
-        {c.data.mockup === 'erp' && <WindowCarousel />}
+        {c.data.mockup === 'erp' && <WindowCarousel locale={locale} />}
       </article>
     ))
   }

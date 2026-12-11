@@ -1,15 +1,16 @@
 <script lang="ts">
+  import type { Dict } from '../i18n/es';
+
   interface Props {
     /** URL del servicio de formularios (Formspree u otro que acepte JSON). Sin ella, el formulario avisa. */
     endpoint?: string;
+    /** Textos del formulario en el idioma de la página. */
+    t: Dict['form'];
   }
-  let { endpoint }: Props = $props();
+  let { endpoint, t }: Props = $props();
 
   type Motivo = 'vacante' | 'proyecto';
-  const textos: Record<Motivo, { label: string; ph: string }> = {
-    vacante: { label: 'Cuéntame sobre el rol y el equipo', ph: 'Puesto, stack, modalidad y cómo es el equipo.' },
-    proyecto: { label: 'Cuéntame qué necesitas construir', ph: 'Qué problema quieres resolver, para quién y para cuándo.' },
-  };
+  const textos = $derived<Record<Motivo, { label: string; ph: string }>>({ vacante: t.jobMsg, proyecto: t.projectMsg });
 
   let motivo = $state<Motivo>('vacante');
   let nombre = $state('');
@@ -20,9 +21,9 @@
   let estado = $state<'idle' | 'enviando' | 'ok' | 'error'>('idle');
 
   const errores = $derived({
-    nombre: nombre.trim().length < 2 ? 'Escribe tu nombre.' : '',
-    correo: /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(correo.trim()) ? '' : 'Revisa tu correo, parece incompleto.',
-    mensaje: mensaje.trim().length < 20 ? 'Cuéntame un poco más (mínimo 20 caracteres).' : '',
+    nombre: nombre.trim().length < 2 ? t.errName : '',
+    correo: /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(correo.trim()) ? '' : t.errEmail,
+    mensaje: mensaje.trim().length < 20 ? t.errMsg : '',
   });
   const valido = $derived(!errores.nombre && !errores.correo && !errores.mensaje);
 
@@ -39,16 +40,17 @@
       return;
     }
     estado = 'enviando';
+    const tipo = motivo === 'vacante' ? t.jobTag : t.projectTag;
     try {
       const r = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({
-          motivo: motivo === 'vacante' ? 'Vacante' : 'Proyecto',
+          motivo: tipo,
           nombre: nombre.trim(),
           email: correo.trim(),
           mensaje: mensaje.trim(),
-          _subject: `Portafolio · ${motivo === 'vacante' ? 'Vacante' : 'Proyecto'} de ${nombre.trim()}`,
+          _subject: t.subject.replace('{tipo}', tipo).replace('{nombre}', nombre.trim()),
         }),
       });
       estado = r.ok ? 'ok' : 'error';
@@ -63,19 +65,19 @@
 </script>
 
 <form onsubmit={enviar} novalidate>
-  <div class="seg" role="group" aria-label="Motivo del mensaje">
-    <button type="button" aria-pressed={motivo === 'vacante'} onclick={() => (motivo = 'vacante')}>Tengo una vacante</button>
-    <button type="button" aria-pressed={motivo === 'proyecto'} onclick={() => (motivo = 'proyecto')}>Tengo un proyecto</button>
+  <div class="seg" role="group" aria-label={t.reasonLabel}>
+    <button type="button" aria-pressed={motivo === 'vacante'} onclick={() => (motivo = 'vacante')}>{t.job}</button>
+    <button type="button" aria-pressed={motivo === 'proyecto'} onclick={() => (motivo = 'proyecto')}>{t.project}</button>
   </div>
 
   <div class="row">
     <label class:bad={tocado && errores.nombre}>
-      <span>Tu nombre</span>
+      <span>{t.name}</span>
       <input bind:value={nombre} name="nombre" autocomplete="name" aria-invalid={tocado && !!errores.nombre} />
       <small>{tocado ? errores.nombre : ''}</small>
     </label>
     <label class:bad={tocado && errores.correo}>
-      <span>Tu correo</span>
+      <span>{t.email}</span>
       <input bind:value={correo} name="email" type="email" autocomplete="email" inputmode="email" aria-invalid={tocado && !!errores.correo} />
       <small>{tocado ? errores.correo : ''}</small>
     </label>
@@ -88,19 +90,19 @@
   </label>
 
   <label class="trap" aria-hidden="true">
-    No llenar<input bind:value={trampa} tabindex="-1" autocomplete="off" />
+    {t.trap}<input bind:value={trampa} tabindex="-1" autocomplete="off" />
   </label>
 
   <div class="send">
     <button class="btn" type="submit" disabled={estado === 'enviando'}>
-      {estado === 'enviando' ? 'Enviando…' : 'Enviar mensaje'}
+      {estado === 'enviando' ? t.sending : t.send}
       <span aria-hidden="true">→</span>
     </button>
     <p role="status" class:ok={estado === 'ok'} class:err={estado === 'error'}>
       {#if estado === 'ok'}
-        Recibido. Te respondo a tu correo.
+        {t.ok}
       {:else if estado === 'error'}
-        No se pudo enviar. Inténtalo de nuevo o escríbeme por correo.
+        {t.err}
       {/if}
     </p>
   </div>

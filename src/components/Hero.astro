@@ -1,24 +1,32 @@
 ---
 import DeployCard from './hero/DeployCard.svelte';
+import { useT, type Locale } from '../i18n';
 
-const headline = 'Construyo el software con el que las empresas operan, del requerimiento al despliegue.';
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const t = useT(locale).hero;
+
+const headline = t.headline;
 const words = headline.split(' ');
 // Palabras que se destacan en azul dentro del titular.
-const accent = new Set(['software', 'despliegue.']);
+const accent = new Set(t.accent);
 
 /**
  * Grafo de cualidades: cómo trabajo, unido hasta la tarjeta de despliegue.
  * x/y en % del campo; z es la profundidad (0 cerca, 2 lejos).
  */
-const nodes = [
-  { id: 'proceso', t: 'Entiendo el proceso', d: 'Hablo con quien usará el sistema antes de diseñar pantallas.', x: 1, y: 12, z: 1 },
-  { id: 'producto', t: 'Pienso en producto', d: 'Cada pantalla resuelve una tarea concreta de alguien.', x: 11, y: 64, z: 0 },
-  { id: 'decisiones', t: 'Decisiones por escrito', d: 'Dejo el porqué y el costo de cada decisión importante.', x: 24, y: 28, z: 2 },
-  { id: 'aprendo', t: 'Aprendo rápido', d: 'Del ERP sobre Oracle a agentes de IA en Go.', x: 29, y: 88, z: 1 },
-  { id: 'mantenible', t: 'Código que se mantiene', d: 'Arquitectura clara para que otra persona pueda seguirla.', x: 41, y: 56, z: 0 },
-  { id: 'pruebas', t: 'Pruebas antes de entregar', d: 'Lo que llega a producción ya pasó por pruebas.', x: 51, y: 10, z: 1 },
-  { id: 'produccion', t: 'Hasta producción', d: 'Un cambio está listo cuando corre y alguien lo usa.', x: 59, y: 80, z: 2 },
-];
+const layout = [
+  { id: 'proceso', x: 1, y: 12, z: 1 },
+  { id: 'producto', x: 11, y: 64, z: 0 },
+  { id: 'decisiones', x: 24, y: 28, z: 2 },
+  { id: 'aprendo', x: 29, y: 88, z: 1 },
+  { id: 'mantenible', x: 41, y: 56, z: 0 },
+  { id: 'pruebas', x: 51, y: 10, z: 1 },
+  { id: 'produccion', x: 59, y: 80, z: 2 },
+] as const;
+const nodes = layout.map((n) => ({ ...n, ...t.nodes[n.id] }));
 const edges: Array<[string, string]> = [
   ['proceso', 'producto'],
   ['proceso', 'decisiones'],
@@ -38,7 +46,7 @@ const edges: Array<[string, string]> = [
 
   <div class="field" id="cualidades" data-edges={JSON.stringify(edges)}>
     <svg class="wires" aria-hidden="true"></svg>
-    <ul class="nodes" aria-label="Cómo trabajo">
+    <ul class="nodes" aria-label={t.nodesLabel}>
       {
         nodes.map((n, i) => (
           <li class="node" data-id={n.id} data-z={n.z} tabindex="0" style={`--x:${n.x}%;--y:${n.y}%`}>
@@ -52,14 +60,14 @@ const edges: Array<[string, string]> = [
       }
     </ul>
     <div class="node deploy" data-id="deploy" data-z="0">
-      <DeployCard client:load />
+      <DeployCard client:load t={t.deploy} />
     </div>
   </div>
 
   <div class="body">
     <p class="who">
       <span class="dot" aria-hidden="true"></span>
-      Einer Mosquera · Desarrollador full-stack · Disponible
+      {t.who}
     </p>
     <h1 class="title serif" aria-label={headline}>
       {
@@ -72,13 +80,13 @@ const edges: Array<[string, string]> = [
     </h1>
     <div class="foot">
       <div class="ctas">
-        <a class="btn" href="#proyectos">Ver proyectos</a>
-        <a class="btn ghost" href="#contacto">Contactar</a>
+        <a class="btn" href="#proyectos">{t.ctaProjects}</a>
+        <a class="btn ghost" href="#contacto">{t.ctaContact}</a>
       </div>
       <div class="meta hud">
-        <span>Ciudad de Panamá · <time id="clock">--:--</time></span>
-        <span>Hoy en CPT-SOFT</span>
-        <span>Baja ↓</span>
+        <span>{t.city} · <time id="clock" data-locale={t.clockLocale}>--:--</time></span>
+        <span>{t.now}</span>
+        <span>{t.scroll}</span>
       </div>
     </div>
   </div>
@@ -96,7 +104,7 @@ const edges: Array<[string, string]> = [
     const clock = document.getElementById('clock');
     const tick = () => {
       if (clock)
-        clock.textContent = new Intl.DateTimeFormat('es-PA', {
+        clock.textContent = new Intl.DateTimeFormat(clock.dataset.locale || 'es-PA', {
           hour: '2-digit',
           minute: '2-digit',
           timeZone: 'America/Panama',

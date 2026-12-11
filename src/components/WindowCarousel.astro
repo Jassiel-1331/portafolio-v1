@@ -13,15 +13,23 @@ import movilInicio from '../assets/erp-carrusel/movil-inicio.webp';
 import movilLectura from '../assets/erp-carrusel/movil-lectura.webp';
 import movilCatalogo from '../assets/erp-carrusel/movil-catalogo.webp';
 
-const slides = [
-  { img: erpInicio, kind: 'web', cap: 'Inicio · flujo de pedidos', alt: 'Inicio del ERP con indicadores y el estado de los pedidos' },
-  { img: movilInicio, kind: 'movil', cap: 'App móvil · avance de tomas', alt: 'App móvil con el avance de las tomas de inventario' },
-  { img: erpArticulos, kind: 'web', cap: 'Artículos · catálogo maestro', alt: 'Catálogo de artículos del ERP con búsqueda y tabla' },
-  { img: movilLectura, kind: 'movil', cap: 'App móvil · lectura con escáner', alt: 'App móvil leyendo activos con el escáner' },
-  { img: erpActivo, kind: 'web', cap: 'Activo fijo · ubicación desde la app', alt: 'Ficha de un activo fijo con su ubicación en un mapa' },
-  { img: movilCatalogo, kind: 'movil', cap: 'App móvil · catálogo de activos', alt: 'Catálogo de activos en la app móvil' },
-  { img: erpDepreciacion, kind: 'web', cap: 'Depreciación · línea recta', alt: 'Gráfico y tabla de depreciación mensual de un activo' },
+import { useT, type Locale } from '../i18n';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const t = useT(locale).carousel;
+const shots = [
+  { img: erpInicio, kind: 'web' },
+  { img: movilInicio, kind: 'movil' },
+  { img: erpArticulos, kind: 'web' },
+  { img: movilLectura, kind: 'movil' },
+  { img: erpActivo, kind: 'web' },
+  { img: movilCatalogo, kind: 'movil' },
+  { img: erpDepreciacion, kind: 'web' },
 ];
+const slides = shots.map((s, i) => ({ ...s, ...t.slides[i] }));
 const total = String(slides.length).padStart(2, '0');
 ---
 
@@ -29,9 +37,9 @@ const total = String(slides.length).padStart(2, '0');
   <div class="window">
     <div class="bar" aria-hidden="true">
       <span></span><span></span><span></span>
-      <p>Nodo ERP · web y móvil</p>
+      <p>{t.bar}</p>
     </div>
-    <ol class="track" aria-label="Pantallas del ERP y de la app móvil">
+    <ol class="track" aria-label={t.label}>
       {
         slides.map((s, i) => (
           <li class:list={['slide', s.kind]} data-i={i}>
@@ -60,7 +68,7 @@ const total = String(slides.length).padStart(2, '0');
   <div class="meta">
     <p class="count" aria-hidden="true"><b data-wc-now>01</b> / {total}</p>
     <div class="line" aria-hidden="true"><span data-wc-bar></span></div>
-    <p class="note">Recreación con datos ficticios</p>
+    <p class="note">{t.note}</p>
   </div>
 </div>
 

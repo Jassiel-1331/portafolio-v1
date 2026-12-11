@@ -3,32 +3,25 @@
  * Trayectoria como un historial de git: la rama principal es la formación y el trabajo;
  * los proyectos salen en una rama lateral y vuelven a unirse. La línea se enciende con el scroll.
  */
-const hitos = [
-  { lane: 0, when: '2023', t: 'Empiezo la licenciatura', org: 'UTP', d: 'Gestión y Desarrollo de Software.' },
-  { lane: 1, when: 'En la carrera', t: 'Panamá Económico', d: 'Datos públicos, ML y un asistente RAG.', href: '/trabajo/panama-economico' },
-  { lane: 0, when: 'Feb 2026', t: 'Desarrollador full-stack', org: 'CPT-SOFT', d: 'ERP en producción: operaciones, CRM y finanzas, en web y móvil.' },
-  { lane: 1, when: 'Ago 2026', t: 'Runescope', d: 'Proyecto propio de observabilidad.', href: '/trabajo/runescope' },
-  { lane: 1, when: '2026', t: 'FinCore', d: 'Sistema contable desplegado en Azure.', href: '/trabajo/fincore' },
-  { lane: 1, when: 'Dic 2026', t: 'Mission Control', d: 'Agentes de IA que programan; una persona decide.', href: '/trabajo/mission-control' },
-  { lane: 0, when: 'Hoy', t: 'En titulación', d: 'Disponible para nuevas oportunidades.', now: true },
-];
+import { caseHref, useT, type Locale } from '../i18n';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const t = useT(locale).about;
+const hitos = t.hitos.map((h) => ({ ...h, href: h.slug ? caseHref(h.slug, locale) : undefined }));
 
 ---
 
 <section id="trayectoria" class="section alt">
   <div class="wrap about">
     <div class="intro">
-      <p class="eyebrow" data-reveal>Sobre mí</p>
-      <h2 data-reveal>Cómo llegué hasta aquí</h2>
-      <p class="bio" data-reveal>
-        Desarrollo software web y móvil, del frontend al backend, para sistemas empresariales como ERP y CRM. Acompaño cada
-        cambio desde la conversación con el usuario hasta que corre en producción.
-      </p>
+      <p class="eyebrow" data-reveal>{t.eyebrow}</p>
+      <h2 data-reveal>{t.title}</h2>
+      <p class="bio" data-reveal>{t.bio}</p>
       <ul class="traits" data-reveal>
-        <li><b>Hablo con el negocio</b> y lo traduzco a requisitos claros.</li>
-        <li><b>Resuelvo incidencias</b> con diagnóstico, no con parches.</li>
-        <li><b>Aprendo rápido</b>: del ERP en Oracle a agentes de IA.</li>
-        <li><b>Valido cada cambio</b> antes de liberarlo.</li>
+        {t.traits.map((tr) => <li><b>{tr.b}</b>{tr.rest}</li>)}
       </ul>
     </div>
     <div>

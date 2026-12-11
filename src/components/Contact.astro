@@ -1,5 +1,13 @@
 ---
 import ContactForm from './ContactForm.svelte';
+import { useT, type Locale } from '../i18n';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const dict = useT(locale);
+const t = dict.contact;
 
 const endpoint = import.meta.env.PUBLIC_FORM_ENDPOINT;
 const email = import.meta.env.PUBLIC_CONTACT_EMAIL;
@@ -12,46 +20,46 @@ const year = new Date().getFullYear();
   <div class="wrap">
     <div class="cols">
       <div class="left">
-        <p class="eyebrow">Contacto</p>
-        <h2 id="contacto-titulo" class="serif" data-reveal>Hablemos.</h2>
+        <p class="eyebrow">{t.eyebrow}</p>
+        <h2 id="contacto-titulo" class="serif" data-reveal>{t.title}</h2>
         <p class="lead" data-reveal>
-          ¿Tienes una vacante o un sistema por construir? Escríbeme y te respondo por correo.
+          {t.lead}
         </p>
         <dl data-reveal data-delay="0.1">
           {
             email && (
               <div>
-                <dt class="hud">Correo</dt>
+                <dt class="hud">{t.email}</dt>
                 <dd><a href={`mailto:${email}`}>{email}</a></dd>
               </div>
             )
           }
           <div>
-            <dt class="hud">Código</dt>
+            <dt class="hud">{t.code}</dt>
             <dd><a href="https://github.com/Jassiel-1331" rel="me noopener" target="_blank">github.com/Jassiel-1331</a></dd>
           </div>
           {
             linkedin && (
               <div>
-                <dt class="hud">LinkedIn</dt>
-                <dd><a href={linkedin} rel="me noopener" target="_blank">Ver perfil</a></dd>
+                <dt class="hud">{t.linkedin}</dt>
+                <dd><a href={linkedin} rel="me noopener" target="_blank">{t.linkedinCta}</a></dd>
               </div>
             )
           }
           <div>
-            <dt class="hud">Desde</dt>
-            <dd>Ciudad de Panamá · remoto o presencial</dd>
+            <dt class="hud">{t.from}</dt>
+            <dd>{t.fromValue}</dd>
           </div>
         </dl>
       </div>
       <div data-reveal data-delay="0.15">
-        <ContactForm client:visible endpoint={endpoint} />
+        <ContactForm client:visible endpoint={endpoint} t={dict.form} />
       </div>
     </div>
 
     <footer class="hud">
       <span>© {year} Einer Mosquera</span>
-      <a href="#inicio">Volver arriba ↑</a>
+      <a href="#inicio">{t.top}</a>
     </footer>
   </div>
 </section>

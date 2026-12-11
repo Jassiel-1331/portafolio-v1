@@ -1,13 +1,18 @@
 <script lang="ts">
   // Tarjeta del inicio: un cambio que recorre el camino completo, del requerimiento a producción.
   // Avanza un paso cada poco tiempo y vuelve a empezar. Con movimiento reducido se muestra completa.
-  const steps = [
-    { k: 'Requerimiento', v: 'Registrar devoluciones desde la ruta', t: '09:12' },
-    { k: 'Datos', v: 'Tabla devoluciones y endpoint POST /devoluciones', t: '10:40' },
-    { k: 'Interfaz', v: 'Formulario en la app móvil y vista en el panel web', t: '14:05' },
-    { k: 'Pruebas', v: '48 de 48 pasan', t: '15:22' },
-    { k: 'Despliegue', v: 'Imagen Docker publicada en producción', t: '16:03' },
-  ];
+  interface Props {
+    /** Textos de la tarjeta en el idioma de la página. */
+    t: {
+      label: string;
+      live: string;
+      running: string;
+      tag: string;
+      steps: Array<{ k: string; v: string; t: string }>;
+    };
+  }
+  let { t }: Props = $props();
+  const steps = $derived(t.steps);
 
   let shown = $state(0);
   let paused = $state(false);
@@ -31,14 +36,14 @@
 <div
   class="card"
   role="img"
-  aria-label="Ejemplo de un cambio que pasa por requerimiento, datos, interfaz, pruebas y despliegue"
+  aria-label={t.label}
   onpointerenter={() => (paused = true)}
   onpointerleave={() => (paused = false)}
 >
   <div class="head">
     <span class="dot" class:ok={done}></span>
-    <span>{done ? 'En producción' : 'En curso'}</span>
-    <span class="tag">flujo de ejemplo</span>
+    <span>{done ? t.live : t.running}</span>
+    <span class="tag">{t.tag}</span>
   </div>
   <ol>
     {#each steps as s, i}
