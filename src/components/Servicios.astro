@@ -99,6 +99,10 @@ const cols = [0, 1, 2].map((c) => t.items.map((s, i) => ({ s, i })).filter(({ i 
     padding: clamp(96px, 13vh, 150px) 0 clamp(80px, 11vh, 130px);
     background: var(--bg);
   }
+  /* Esta sección usa todo el ancho de la ventana, no la columna central del sitio. */
+  .srv > .wrap {
+    max-width: none;
+  }
   .head {
     max-width: 44em;
     margin-bottom: clamp(40px, 6vw, 72px);
