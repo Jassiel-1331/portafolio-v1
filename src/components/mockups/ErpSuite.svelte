@@ -12,9 +12,12 @@
   import Depreciacion from './erp-suite/Depreciacion.svelte';
   import { panelProgress, deckState } from '../../lib/progress.svelte';
 
+  /** `at` fija el progreso (0..1) para mostrar una pantalla quieta, sin depender del scroll. */
+  let { at }: { at?: number } = $props();
+
   const N = 4;
   const progress = panelProgress('erp');
-  const p = $derived(progress.value);
+  const p = $derived(at ?? progress.value);
   const deck = deckState(() => p, N);
 
   const nav = [

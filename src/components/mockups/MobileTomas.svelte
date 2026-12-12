@@ -16,11 +16,12 @@
   let {
     width = 'clamp(260px, 24vw, 330px)',
     caption = 'Recreación con datos ficticios',
-  }: { width?: string; caption?: string } = $props();
+    at,
+  }: { width?: string; caption?: string; at?: number } = $props();
 
   const N = 5;
   const progress = panelProgress('movil');
-  const p = $derived(progress.value);
+  const p = $derived(at ?? progress.value);
   const deck = deckState(() => p, N);
   const localOf = (i: number) => (i === deck.index ? deck.local : Math.min(1, Math.max(0, p * N - i)));
 

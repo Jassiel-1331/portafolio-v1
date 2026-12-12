@@ -1,7 +1,8 @@
 ---
 import RuntimeMap from './mockups/RuntimeMap.svelte';
 import MissionLanes from './mockups/MissionLanes.svelte';
-import WindowCarousel from './WindowCarousel.astro';
+import ErpSuite from './mockups/ErpSuite.svelte';
+import MobileTomas from './mockups/MobileTomas.svelte';
 import DataStory from './mockups/DataStory.svelte';
 import FinCore from './mockups/FinCore.svelte';
 
@@ -74,8 +75,17 @@ const casos = await getCasos(locale);
             </div>
           )}
         </div>
-        {/* ERP + móvil: carrusel tipo ventana fuera de .in, para que el fijado no herede transformaciones. */}
-        {c.data.mockup === 'erp' && <WindowCarousel locale={locale} />}
+        {/* ERP + móvil: composición fija tipo producto, el teléfono delante de la esquina del escritorio. Sin animación. */}
+        {c.data.mockup === 'erp' && (
+          <div class="showcase">
+            <div class="desk">
+              <ErpSuite client:visible at={0.2499} />
+            </div>
+            <div class="handset">
+              <MobileTomas client:visible at={0.3999} caption="" width="clamp(200px, 17vw, 260px)" />
+            </div>
+          </div>
+        )}
       </article>
     ))
   }
@@ -202,8 +212,7 @@ const casos = await getCasos(locale);
           if (!motion) return;
           const flip = row.classList.contains('flip');
           const txt = row.querySelectorAll('.txt > :not(.spark)');
-          const screen = row.querySelector('.screen');
-          const phone = row.querySelector('.phone');
+          const screen = row.querySelector('.shot > .screen');
 
           // Entrada con scroll, precisa: termina cuando la fila está centrada.
           const enter = gsap.timeline({
@@ -219,8 +228,6 @@ const casos = await getCasos(locale);
               : { y: 40, opacity: 0, duration: 1 },
             0,
           );
-          if (phone)
-            enter.from(phone, wide ? { y: 160, rotationZ: 8, rotationY: -20, opacity: 0, duration: 0.9 } : { y: 60, opacity: 0, duration: 0.9 }, 0.25);
 
           // Salida: se desvanece antes de que la siguiente fila ocupe la pantalla.
           gsap.fromTo(
@@ -389,20 +396,19 @@ const casos = await getCasos(locale);
   .wide .txt > .spark {
     grid-column: auto;
   }
-  .duo {
-    display: flex;
-    align-items: center;
-    gap: clamp(28px, 3vw, 56px);
+  /* Composición estilo producto: el escritorio al fondo y el teléfono delante de su esquina inferior derecha. */
+  .showcase {
+    position: relative;
+    padding: 0 calc(var(--gutter) + clamp(120px, 12vw, 210px)) clamp(28px, 4vw, 56px) var(--gutter);
   }
-  .duo .screen {
-    flex: 1;
-    min-width: 0;
-    max-width: none;
-    margin: 0;
+  .desk {
+    filter: drop-shadow(0 40px 70px rgb(0 0 0 / 0.55));
   }
-  .phone {
-    flex: none;
-    filter: drop-shadow(0 40px 60px rgb(0 0 0 / 0.6));
+  .handset {
+    position: absolute;
+    right: var(--gutter);
+    bottom: 0;
+    filter: drop-shadow(0 30px 50px rgb(0 0 0 / 0.7));
   }
   .kicker {
     margin: 0;
@@ -509,15 +515,14 @@ const casos = await getCasos(locale);
     .wide .txt {
       display: block;
     }
-    .duo {
-      flex-direction: column;
+    .showcase {
+      padding: 0 var(--gutter);
     }
-    .duo .screen {
-      width: 100%;
-    }
-    .phone {
+    .handset {
+      position: static;
       display: flex;
       justify-content: center;
+      margin-top: 28px;
     }
   }
 </style>
