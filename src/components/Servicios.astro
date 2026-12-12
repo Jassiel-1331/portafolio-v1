@@ -1,82 +1,55 @@
 ---
-import Logo from './Logo.astro';
-import Icon3D from './servicios/Icon3D.astro';
-
-type Kind = 'erp' | 'movil' | 'integracion' | 'ia' | 'web' | 'proceso';
-
 import { useT, type Locale } from '../i18n';
 
 interface Props {
   locale: Locale;
 }
 const { locale } = Astro.props;
-const dict = useT(locale).services;
-
-/** Ícono y logos de cada servicio; los textos vienen del diccionario, en el mismo orden. */
-const visual: Array<{ kind: Kind; logos: string[] }> = [
-  { kind: 'erp', logos: ['angular', 'next', 'springboot', 'oracle'] },
-  { kind: 'movil', logos: ['react', 'typescript', 'sqlite'] },
-  { kind: 'integracion', logos: ['nestjs', 'springboot', 'mysql', 'postgresql'] },
-  { kind: 'ia', logos: ['ollama', 'python', 'mcp'] },
-  { kind: 'web', logos: ['next', 'svelte', 'typescript'] },
-  { kind: 'proceso', logos: ['git', 'docker', 'linux', 'tomcat'] },
-];
-const t = { ...dict, services: dict.items.map((s, i) => ({ ...s, ...visual[i] })) };
+const t = useT(locale).services;
+const pad = (n: number) => String(n).padStart(2, '0');
 ---
 
 <section id="servicios" class="srv" aria-labelledby="servicios-titulo">
-  <div class="panel">
-    <div class="wrap">
-      <header class="head">
-        <p class="eyebrow">{t.eyebrow}</p>
-        <h2 id="servicios-titulo">{t.title}</h2>
-        <p class="lead">{t.lead}</p>
-      </header>
+  <div class="wrap">
+    <header class="head">
+      <p class="eyebrow">{t.eyebrow}</p>
+      <h2 id="servicios-titulo">{t.title}</h2>
+      <p class="lead">{t.lead}</p>
+    </header>
 
-      <ul class="grid">
+    <ul class="list">
+      {
+        t.items.map((s, i) => (
+          <li class="item">
+            <span class="n">{pad(i + 1)}</span>
+            <h3>{s.title}</h3>
+            <p class="value">{s.value}</p>
+            <ul class="tags">
+              {s.items.map((it) => (
+                <li>{it}</li>
+              ))}
+            </ul>
+          </li>
+        ))
+      }
+    </ul>
+
+    <div class="how">
+      <p class="how-title">{t.howTitle}</p>
+      <ol class="steps">
         {
-          t.services.map((s) => (
-            <li class="card">
-              <Icon3D kind={s.kind} />
-              <h3>{s.title}</h3>
-              <p class="value">{s.value}</p>
-              <p class="with">{t.doWith}</p>
-              <ul class="items">
-                {s.items.map((it) => (
-                  <li>{it}</li>
-                ))}
-              </ul>
-              <div class="logos">
-                {s.logos.map((l) => (
-                  <span class="lg">
-                    <Logo slug={l} size={18} mono />
-                  </span>
-                ))}
-              </div>
+          t.steps.map((st, i) => (
+            <li>
+              <span class="n">{pad(i + 1)}</span>
+              <b>{st}</b>
+              <span class="txt">{t.stepsText[i]}</span>
             </li>
           ))
         }
-      </ul>
-
-      <div class="how">
-        <p class="how-title">{t.howTitle}</p>
-        <ol class="steps">
-          {
-            t.steps.map((st, i) => (
-              <li>
-                <span class="num">{i + 1}</span>
-                <div>
-                  <b>{st}</b>
-                  <span>{t.stepsText[i]}</span>
-                </div>
-              </li>
-            ))
-          }
-        </ol>
-        <a class="btn cta" href="#contacto">
-          {t.cta} <span aria-hidden="true">→</span>
-        </a>
-      </div>
+      </ol>
+      <a class="btn cta" href="#contacto">
+        {t.cta} <span aria-hidden="true">→</span>
+      </a>
     </div>
   </div>
 </section>
@@ -84,115 +57,41 @@ const t = { ...dict, services: dict.items.map((s, i) => ({ ...s, ...visual[i] })
 <script>
   import { gsap, onPage } from '../lib/motion';
 
-  /**
-   * La sección es una "página" clara dentro del sitio oscuro: al entrar crece hasta ocupar toda la pantalla
-   * y al salir se encoge con esquinas redondeadas. El recorte vive solo dentro de su propia caja.
-   */
+  /** Entrada sobria: el texto sube un poco y las líneas divisorias se trazan de izquierda a derecha. */
   onPage(() => {
     const sec = document.getElementById('servicios');
     if (!sec) return;
-    const panel = sec.querySelector<HTMLElement>('.panel')!;
-    const cards = gsap.utils.toArray<HTMLElement>('#servicios .card');
     const mm = gsap.matchMedia();
-
     mm.add('(prefers-reduced-motion: no-preference)', () => {
-      const small = innerWidth < 700;
-      const closed = small ? 'inset(3% 3% round 28px)' : 'inset(6% 5% round 48px)';
-      gsap.fromTo(
-        panel,
-        { clipPath: closed, scale: 0.97 },
-        {
-          clipPath: 'inset(0% 0% round 0px)',
-          scale: 1,
-          ease: 'none',
-          scrollTrigger: { trigger: sec, start: 'top bottom', end: 'top 15%', scrub: 0.6 },
-        },
-      );
-      gsap.fromTo(
-        panel,
-        { clipPath: 'inset(0% 0% round 0px)', scale: 1 },
-        {
-          clipPath: closed,
-          scale: 0.97,
-          ease: 'none',
-          immediateRender: false,
-          scrollTrigger: { trigger: sec, start: 'bottom 85%', end: 'bottom top', scrub: 0.6 },
-        },
-      );
-
       gsap.from('#servicios .head > *', {
-        y: 30,
+        y: 24,
         opacity: 0,
         stagger: 0.08,
         duration: 0.8,
         ease: 'power3.out',
-        scrollTrigger: { trigger: sec, start: 'top 60%', once: true },
+        scrollTrigger: { trigger: sec, start: 'top 65%', once: true },
       });
-
-      // Tarjetas en cascada; el ícono da un pequeño giro 3D al aparecer.
-      cards.forEach((card, i) => {
-        const tl = gsap.timeline({ scrollTrigger: { trigger: card, start: 'top 88%', once: true } });
-        tl.from(card, { y: 50, opacity: 0, duration: 0.8, delay: (i % 3) * 0.08, ease: 'power3.out' }).from(
-          card.querySelector('.i3d'),
-          { rotationY: -200, z: -60, duration: 1.1, ease: 'back.out(1.4)', clearProps: 'transform' },
-          '<0.1',
-        );
-      });
-
-      gsap.from('#servicios .steps li', {
-        x: -24,
-        opacity: 0,
-        stagger: 0.1,
-        duration: 0.6,
-        ease: 'power2.out',
-        scrollTrigger: { trigger: '#servicios .how', start: 'top 85%', once: true },
+      gsap.utils.toArray<HTMLElement>('#servicios .item, #servicios .how').forEach((el, i) => {
+        gsap.from(el, {
+          '--draw': 0,
+          y: 18,
+          opacity: 0,
+          duration: 0.9,
+          delay: el.classList.contains('item') ? (i % 3) * 0.08 : 0,
+          ease: 'power3.out',
+          scrollTrigger: { trigger: el, start: 'top 90%', once: true },
+        });
       });
     });
-
-    // Inclinación del ícono con el puntero, solo con mouse.
-    const offs = cards.map((card) => {
-      const icon = card.querySelector<HTMLElement>('.i3d')!;
-      const move = (e: PointerEvent) => {
-        if (e.pointerType !== 'mouse') return;
-        const r = card.getBoundingClientRect();
-        const nx = (e.clientX - r.left) / r.width - 0.5;
-        const ny = (e.clientY - r.top) / r.height - 0.5;
-        icon.style.setProperty('--ry', `${nx * 40}deg`);
-        icon.style.setProperty('--rx', `${ny * -30}deg`);
-      };
-      const leave = () => {
-        icon.style.setProperty('--ry', '0deg');
-        icon.style.setProperty('--rx', '0deg');
-      };
-      card.addEventListener('pointermove', move);
-      card.addEventListener('pointerleave', leave);
-      return () => {
-        card.removeEventListener('pointermove', move);
-        card.removeEventListener('pointerleave', leave);
-      };
-    });
-
-    return () => {
-      offs.forEach((f) => f());
-      mm.revert();
-    };
+    return () => mm.revert();
   });
 </script>
 
 <style>
   .srv {
     position: relative;
-    background: var(--bg);
-  }
-  .panel {
-    --ink-l: #0b0c0e;
-    --mut-l: #5b6270;
-    position: relative;
     padding: clamp(96px, 13vh, 150px) 0 clamp(80px, 11vh, 130px);
-    background: #eceef2;
-    color: var(--ink-l);
-    transform-origin: 50% 50%;
-    will-change: clip-path, transform;
+    background: var(--bg);
   }
   .head {
     max-width: 44em;
@@ -200,7 +99,6 @@ const t = { ...dict, services: dict.items.map((s, i) => ({ ...s, ...visual[i] })
   }
   .eyebrow {
     margin: 0;
-    color: var(--ice-2);
   }
   h2 {
     margin: 10px 0 0;
@@ -213,157 +111,126 @@ const t = { ...dict, services: dict.items.map((s, i) => ({ ...s, ...visual[i] })
   .lead {
     margin: 18px 0 0;
     font-size: clamp(17px, 1.4vw, 20px);
-    color: var(--mut-l);
+    color: var(--mut);
   }
-  .grid {
+
+  /* Contenedores sin caja: solo una línea arriba de cada uno y una vertical entre columnas. */
+  .list {
     list-style: none;
     margin: 0;
     padding: 0;
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 20px;
   }
-  .card {
+  .item,
+  .how {
+    --draw: 1;
+    position: relative;
+  }
+  .item::before,
+  .how::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 1px;
+    background: var(--line-2);
+    transform: scaleX(var(--draw));
+    transform-origin: left;
+  }
+  .item {
     display: flex;
     flex-direction: column;
-    padding: 28px 26px 24px;
-    border-radius: 24px;
-    background: #fff;
-    box-shadow:
-      0 1px 0 rgb(15 23 42 / 0.04),
-      0 24px 50px -30px rgb(30 58 138 / 0.35);
-    transition:
-      translate 0.5s var(--ease-out),
-      box-shadow 0.5s var(--ease-out);
+    padding: 28px clamp(20px, 2.4vw, 36px) 40px;
   }
-  .card:hover {
-    translate: 0 -4px;
-    box-shadow:
-      0 1px 0 rgb(15 23 42 / 0.04),
-      0 34px 60px -30px rgb(30 58 138 / 0.45);
+  .item:nth-child(3n + 1) {
+    padding-left: 0;
+  }
+  .item:nth-child(3n) {
+    padding-right: 0;
+  }
+  .item:not(:nth-child(3n + 1)) {
+    border-left: 1px solid var(--line);
+  }
+  .n {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    color: var(--ice);
   }
   h3 {
-    margin: 22px 0 8px;
+    margin: 14px 0 10px;
     font-size: 20px;
-    font-weight: 600;
-    line-height: 1.2;
+    font-weight: 500;
+    line-height: 1.25;
     letter-spacing: -0.01em;
   }
   .value {
     margin: 0;
-    color: var(--mut-l);
+    color: var(--mut);
     font-size: 15.5px;
-    line-height: 1.5;
+    line-height: 1.55;
   }
-  .with {
-    margin: 18px 0 8px;
-    font-family: var(--mono);
-    font-size: 11px;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--ice-2);
-  }
-  .items {
+  .tags {
     list-style: none;
-    margin: 0;
-    padding: 0;
+    margin: auto 0 0;
+    padding: 20px 0 0;
     display: grid;
     gap: 6px;
   }
-  .items li {
-    position: relative;
-    padding-left: 16px;
-    font-size: 14.5px;
+  .tags li {
+    font-family: var(--mono);
+    font-size: 12.5px;
+    color: var(--ink);
+    opacity: 0.8;
   }
-  .items li::before {
-    content: '';
-    position: absolute;
-    left: 0;
-    top: 0.62em;
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: var(--ice-2);
-  }
-  .logos {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-top: auto;
-    padding-top: 20px;
-  }
-  .lg {
-    display: grid;
-    place-items: center;
-    width: 34px;
-    height: 34px;
-    border-radius: 10px;
-    background: #f1f4f9;
-    color: #1f2937;
-    transition:
-      background 0.3s,
-      color 0.3s;
-  }
-  .card:hover .lg {
-    background: #e6eeff;
-    color: var(--ice-2);
+  .tags li::before {
+    content: '— ';
+    color: var(--mut);
   }
 
   .how {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
-    gap: 22px 28px;
-    margin-top: 28px;
-    padding: 26px 30px 28px;
-    border-radius: 24px;
-    background: #0b0c0e;
-    color: var(--ink);
+    gap: 28px 28px;
+    margin-top: clamp(24px, 4vw, 48px);
+    padding-top: 36px;
   }
   .how-title {
     margin: 0;
     font-family: var(--serif);
-    font-size: 24px;
-    white-space: nowrap;
+    font-weight: 300;
+    font-size: clamp(24px, 2.4vw, 32px);
   }
   .steps {
     grid-column: 1 / -1;
     grid-row: 2;
     list-style: none;
     margin: 0;
-    padding: 20px 0 0;
-    border-top: 1px solid var(--line);
+    padding: 0;
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 20px;
   }
   .steps li {
     display: flex;
-    gap: 10px;
-    align-items: flex-start;
+    flex-direction: column;
+    gap: 6px;
+    padding: 4px clamp(16px, 2vw, 28px);
   }
-  .num {
-    flex: none;
-    display: grid;
-    place-items: center;
-    width: 26px;
-    height: 26px;
-    border-radius: 50%;
-    background: var(--ice-2);
-    color: #fff;
-    font-size: 12px;
-    font-weight: 600;
+  .steps li:first-child {
+    padding-left: 0;
+  }
+  .steps li + li {
+    border-left: 1px solid var(--line);
   }
   .steps b {
-    display: block;
-    font-size: 14px;
-    font-weight: 600;
+    font-size: 15px;
+    font-weight: 500;
   }
-  .steps span:not(.num) {
-    display: block;
-    font-size: 13px;
+  .steps .txt {
+    font-size: 13.5px;
     color: var(--mut);
-    line-height: 1.4;
+    line-height: 1.45;
   }
   .cta {
     white-space: nowrap;
@@ -372,16 +239,36 @@ const t = { ...dict, services: dict.items.map((s, i) => ({ ...s, ...visual[i] })
   @media (max-width: 1100px) {
     .steps {
       grid-template-columns: repeat(2, minmax(0, 1fr));
+      row-gap: 24px;
+    }
+    .steps li:nth-child(3) {
+      padding-left: 0;
+      border-left: 0;
     }
   }
   @media (max-width: 960px) {
-    .grid {
+    .list {
       grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .item:nth-child(n) {
+      padding: 28px 24px 36px;
+      border-left: 0;
+    }
+    .item:nth-child(odd) {
+      padding-left: 0;
+    }
+    .item:nth-child(even) {
+      padding-right: 0;
+      border-left: 1px solid var(--line);
     }
   }
   @media (max-width: 620px) {
-    .grid {
+    .list {
       grid-template-columns: 1fr;
+    }
+    .item:nth-child(n) {
+      padding: 24px 0 28px;
+      border-left: 0;
     }
     .how {
       grid-template-columns: 1fr;
@@ -390,12 +277,13 @@ const t = { ...dict, services: dict.items.map((s, i) => ({ ...s, ...visual[i] })
       grid-template-columns: 1fr;
       grid-row: auto;
     }
+    .steps li:nth-child(n) {
+      padding: 0 0 0 16px;
+      border-left: 1px solid var(--line);
+    }
     .cta {
       grid-row: 3;
       justify-self: start;
-    }
-    .card {
-      padding: 24px 22px 22px;
     }
   }
 </style>
