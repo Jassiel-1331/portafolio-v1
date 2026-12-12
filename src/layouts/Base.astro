@@ -1,0 +1,95 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import '@fontsource/newsreader/300.css';
+import '@fontsource/newsreader/300-italic.css';
+import '@fontsource-variable/geist';
+import '@fontsource-variable/geist-mono';
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import { alternates, getLocale, useT } from '../i18n';
+
+interface Props {
+  title: string;
+  description: string;
+  /** 'article' en los casos; 'website' en el resto. */
+  type?: 'website' | 'article';
+  /** Datos estructurados (JSON-LD) de la página. */
+  jsonLd?: Record<string, unknown>;
+  /** Para páginas como el 404: sin canonical ni alternativas, y fuera del índice. */
+  noindex?: boolean;
+}
+
+const { title, description, type = 'website', jsonLd, noindex = false } = Astro.props;
+const locale = getLocale(Astro.currentLocale);
+const t = useT(locale);
+const site = Astro.site!;
+const alt = noindex ? { es: '/', en: '/en/' } : alternates(Astro.url.pathname);
+const canonical = new URL(alt[locale], site).href;
+const ogImage = new URL(t.meta.ogImage, site).href;
+const ogAltLocale = locale === 'es' ? useT('en').meta.ogLocale : useT('es').meta.ogLocale;
+---
+
+<!doctype html>
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
+    {!noindex && <link rel="canonical" href={canonical} />}
+    {!noindex && <link rel="alternate" hreflang="es" href={new URL(alt.es, site).href} />}
+    {!noindex && <link rel="alternate" hreflang="en" href={new URL(alt.en, site).href} />}
+    {!noindex && <link rel="alternate" hreflang="x-default" href={new URL(alt.es, site).href} />}
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta name="author" content="Einer Mosquera" />
+
+    <meta property="og:type" content={type} />
+    <meta property="og:site_name" content="Einer Mosquera" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content={t.meta.ogLocale} />
+    <meta property="og:locale:alternate" content={ogAltLocale} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={t.meta.ogAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image:alt" content={t.meta.ogAlt} />
+
+    <meta name="theme-color" content="#0B0C0E" />
+    {jsonLd && <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')} />}
+    <ClientRouter fallback="swap" />
+  </head>
+  <body>
+    <a class="skip" href="#contenido">{t.base.skip}</a>
+    <Header locale={locale} alt={alt} />
+    <main id="contenido" transition:animate="fade">
+      <slot />
+    </main>
+    <script>
+      import '../lib/motion';
+    </script>
+  </body>
+</html>
+
+<style>
+  .skip {
+    position: absolute;
+    left: 16px;
+    top: -60px;
+    z-index: 100;
+    padding: 10px 14px;
+    border-radius: 8px;
+    background: var(--ink);
+    color: var(--bg);
+  }
+  .skip:focus {
+    top: 12px;
+  }
+</style>

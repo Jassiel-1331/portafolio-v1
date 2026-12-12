@@ -1,0 +1,158 @@
+---
+import { localizePath, useT, type Locale } from '../i18n';
+
+interface Props {
+  locale: Locale;
+  /** Ruta equivalente de la página actual en cada idioma. */
+  alt: Record<Locale, string>;
+}
+const { locale, alt } = Astro.props;
+const t = useT(locale).header;
+const cv = import.meta.env.PUBLIC_CV_URL;
+const links = [
+  { href: localizePath('/#trayectoria', locale), label: t.about },
+  { href: localizePath('/#servicios', locale), label: t.services },
+  { href: localizePath('/#proyectos', locale), label: t.projects },
+];
+const langs: Array<{ code: Locale; label: string; name: string }> = [
+  { code: 'es', label: 'ES', name: 'Español' },
+  { code: 'en', label: 'EN', name: 'English' },
+];
+---
+
+<!-- Se conserva entre páginas del mismo idioma; al cambiar de idioma se reemplaza entera. -->
+<header class="top" transition:persist={`top-${locale}`}>
+  <div class="bar">
+    <a href={localizePath('/', locale)} class="name">Einer Mosquera</a>
+    <nav aria-label={t.nav}>
+      {links.map((l) => <a class="lnk" href={l.href}>{l.label}</a>)}
+      {cv && <a class="lnk" href={cv} target="_blank" rel="noopener">CV</a>}
+      <div class="lang" role="group" aria-label={t.lang}>
+        {
+          langs.map((l, i) => (
+            <>
+              {i > 0 && <span aria-hidden="true">·</span>}
+              <a
+                href={alt[l.code]}
+                hreflang={l.code}
+                lang={l.code}
+                data-lang={l.code}
+                aria-current={l.code === locale ? 'true' : undefined}
+                aria-label={l.name}
+              >
+                {l.label}
+              </a>
+            </>
+          ))
+        }
+      </div>
+      <a class="cta" href={localizePath('/#contacto', locale)}>{t.contact}</a>
+    </nav>
+  </div>
+</header>
+
+<script>
+  // La cabecera gana fondo al bajar, para que el texto no se mezcle con el contenido.
+  const top = document.querySelector<HTMLElement>('header.top');
+  const onScroll = () => top?.classList.toggle('solid', scrollY > 24);
+  addEventListener('scroll', onScroll, { passive: true });
+  document.addEventListener('astro:page-load', onScroll);
+
+  // La cabecera persiste entre páginas: el selector de idioma toma la ruta equivalente de <link rel="alternate">.
+  document.addEventListener('astro:page-load', () => {
+    document.querySelectorAll<HTMLAnchorElement>('header.top [data-lang]').forEach((a) => {
+      const link = document.querySelector<HTMLLinkElement>(`link[rel="alternate"][hreflang="${a.dataset.lang}"]`);
+      a.href = link ? new URL(link.href).pathname : a.dataset.lang === 'en' ? '/en/' : '/';
+    });
+  });
+</script>
+
+<style>
+  .top {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 50;
+    transition:
+      background 0.3s,
+      box-shadow 0.3s;
+  }
+  .top:global(.solid) {
+    background: rgb(11 12 14 / 0.82);
+    backdrop-filter: blur(12px);
+    box-shadow: 0 1px 0 var(--line);
+  }
+  .bar {
+    max-width: var(--max);
+    margin: 0 auto;
+    padding: 14px var(--gutter);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .name {
+    font-weight: 600;
+    font-size: 15px;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  nav {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+  }
+  .lnk {
+    padding: 8px 10px;
+    border-radius: 8px;
+    color: var(--ink-2);
+    text-decoration: none;
+    transition:
+      color 0.2s,
+      background 0.2s;
+  }
+  .lnk:hover {
+    color: var(--ink);
+    background: rgb(236 235 230 / 0.06);
+  }
+  .cta {
+    margin-left: 8px;
+    padding: 9px 16px;
+    border-radius: 999px;
+    background: var(--ink);
+    color: var(--bg);
+    font-weight: 500;
+    text-decoration: none;
+    transition: background 0.2s;
+  }
+  .cta:hover {
+    background: #fff;
+  }
+  .lang {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    margin-left: 4px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--mut);
+  }
+  .lang a {
+    padding: 8px 6px;
+    border-radius: 6px;
+    color: var(--mut);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+  .lang a:hover {
+    color: var(--ink);
+  }
+  .lang a[aria-current='true'] {
+    color: var(--ink);
+  }
+  @media (max-width: 640px) {
+    .lnk {
+      display: none;
+    }
+  }
+</style>

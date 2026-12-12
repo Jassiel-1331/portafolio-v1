@@ -1,0 +1,14 @@
+---
+import CasePage from '../../../components/CasePage.astro';
+import { getCasos, slugOf } from '../../../i18n/casos';
+
+export async function getStaticPaths() {
+  const casos = await getCasos('en');
+  return casos.map((caso, i) => ({
+    params: { slug: slugOf(caso) },
+    props: { caso, next: casos[(i + 1) % casos.length] },
+  }));
+}
+---
+
+<CasePage {...Astro.props} locale="en" />

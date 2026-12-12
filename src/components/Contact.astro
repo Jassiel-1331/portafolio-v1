@@ -1,0 +1,148 @@
+---
+import ContactForm from './ContactForm.svelte';
+import { useT, type Locale } from '../i18n';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const dict = useT(locale);
+const t = dict.contact;
+
+const endpoint = import.meta.env.PUBLIC_FORM_ENDPOINT;
+const email = import.meta.env.PUBLIC_CONTACT_EMAIL;
+const linkedin = import.meta.env.PUBLIC_LINKEDIN_URL;
+const year = new Date().getFullYear();
+---
+
+<section id="contacto" aria-labelledby="contacto-titulo">
+  <div class="glow" aria-hidden="true"></div>
+  <div class="wrap">
+    <div class="cols">
+      <div class="left">
+        <p class="eyebrow">{t.eyebrow}</p>
+        <h2 id="contacto-titulo" class="serif" data-reveal>{t.title}</h2>
+        <p class="lead" data-reveal>
+          {t.lead}
+        </p>
+        <dl data-reveal data-delay="0.1">
+          {
+            email && (
+              <div>
+                <dt class="hud">{t.email}</dt>
+                <dd><a href={`mailto:${email}`}>{email}</a></dd>
+              </div>
+            )
+          }
+          <div>
+            <dt class="hud">{t.code}</dt>
+            <dd><a href="https://github.com/Jassiel-1331" rel="me noopener" target="_blank">github.com/Jassiel-1331</a></dd>
+          </div>
+          {
+            linkedin && (
+              <div>
+                <dt class="hud">{t.linkedin}</dt>
+                <dd><a href={linkedin} rel="me noopener" target="_blank">{t.linkedinCta}</a></dd>
+              </div>
+            )
+          }
+          <div>
+            <dt class="hud">{t.from}</dt>
+            <dd>{t.fromValue}</dd>
+          </div>
+        </dl>
+      </div>
+      <div data-reveal data-delay="0.15">
+        <ContactForm client:visible endpoint={endpoint} t={dict.form} />
+      </div>
+    </div>
+
+    <footer class="hud">
+      <span>© {year} Einer Mosquera</span>
+      <a href="#inicio">{t.top}</a>
+    </footer>
+  </div>
+</section>
+
+
+<style>
+  #contacto {
+    position: relative;
+    padding: clamp(80px, 10vw, 140px) 0 40px;
+    background: var(--bg-2);
+    overflow: hidden;
+  }
+  .glow {
+    position: absolute;
+    left: 50%;
+    bottom: -40vw;
+    width: 110vw;
+    height: 70vw;
+    translate: -50% 0;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgb(62 123 255 / 0.14), rgb(62 123 255 / 0.04) 60%, transparent);
+    pointer-events: none;
+  }
+  .wrap {
+    position: relative;
+  }
+  .cols {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: clamp(40px, 6vw, 96px);
+  }
+  h2 {
+    margin: 18px 0 24px;
+    font-size: clamp(48px, 5.4vw, 84px);
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+  }
+  .line {
+    display: block;
+    overflow: hidden;
+    padding-bottom: 0.08em;
+  }
+  .line > span {
+    display: inline-block;
+  }
+  .lead {
+    max-width: 24em;
+    margin: 0 0 40px;
+    font-size: 18px;
+    color: var(--ink-2);
+  }
+  dl {
+    display: grid;
+    gap: 18px;
+    margin: 0;
+  }
+  dd {
+    margin: 4px 0 0;
+  }
+  dd a {
+    text-decoration-color: rgb(143 211 255 / 0.4);
+    text-underline-offset: 4px;
+    transition: color 0.3s;
+  }
+  dd a:hover {
+    color: var(--ice);
+  }
+  footer {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-top: clamp(96px, 12vw, 160px);
+  }
+  footer a {
+    text-decoration: none;
+  }
+  footer a:hover {
+    color: var(--ink);
+  }
+  @media (max-width: 860px) {
+    .cols {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

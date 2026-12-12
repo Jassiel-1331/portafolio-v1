@@ -1,0 +1,338 @@
+---
+/**
+ * Trayectoria como un historial de git: la rama principal es la formación y el trabajo;
+ * los proyectos salen en una rama lateral y vuelven a unirse. La línea se enciende con el scroll.
+ */
+import { caseHref, useT, type Locale } from '../i18n';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const t = useT(locale).about;
+const hitos = t.hitos.map((h) => ({ ...h, href: h.slug ? caseHref(h.slug, locale) : undefined }));
+
+---
+
+<section id="trayectoria" class="section alt">
+  <div class="wrap about">
+    <div class="intro">
+      <p class="eyebrow" data-reveal>{t.eyebrow}</p>
+      <h2 data-reveal>{t.title}</h2>
+      <p class="bio" data-reveal>{t.bio}</p>
+      <ul class="traits" data-reveal>
+        {t.traits.map((tr) => <li><b>{tr.b}</b>{tr.rest}</li>)}
+      </ul>
+    </div>
+    <div>
+      <div class="git" data-git>
+        <svg class="rails" aria-hidden="true"></svg>
+        <ol>
+        {
+          hitos.map((h) => (
+            <li class:list={[`lane-${h.lane}`, { now: h.now }]} data-lane={h.lane}>
+              <span class="dot" aria-hidden="true" />
+              <div class="body">
+                <span class="when">{h.when}</span>
+                <h3>
+                  {h.href ? <a href={h.href}>{h.t}</a> : h.t}
+                  {h.org && <span> · {h.org}</span>}
+                </h3>
+                <p>{h.d}</p>
+              </div>
+            </li>
+          ))
+        }
+        </ol>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<script>
+  import { gsap, ScrollTrigger, onPage, reducedMotion } from '../lib/motion';
+
+  const NS = 'http://www.w3.org/2000/svg';
+  const LINE = '62%'; // altura de la pantalla donde "se enciende" la línea
+
+  onPage(() => {
+    const list = document.querySelector<HTMLElement>('[data-git]');
+    if (!list) return;
+    const svg = list.querySelector<SVGSVGElement>('.rails')!;
+    const items = Array.from(list.querySelectorAll<HTMLLIElement>('li'));
+    let triggers: ScrollTrigger[] = [];
+
+    const center = (li: HTMLLIElement) => {
+      const d = li.querySelector<HTMLElement>('.dot')!;
+      return { x: d.offsetLeft + d.offsetWidth / 2, y: li.offsetTop + d.offsetTop + d.offsetHeight / 2 };
+    };
+
+    // Construye los trazos: rama principal recta y ramas laterales que salen y vuelven.
+    const paths = () => {
+      const out: Array<{ d: string; y0: number; y1: number; side: boolean }> = [];
+      const pts = items.map(center);
+      const main = pts.filter((_, i) => items[i].dataset.lane === '0');
+      out.push({ d: `M${main[0].x},${main[0].y} L${main[0].x},${main.at(-1)!.y}`, y0: main[0].y, y1: main.at(-1)!.y, side: false });
+
+      let i = 0;
+      while (i < items.length) {
+        if (items[i].dataset.lane !== '1') { i++; continue; }
+        const from = pts[i - 1];
+        let j = i;
+        while (j < items.length && items[j].dataset.lane === '1') j++;
+        const to = pts[j] ?? pts[j - 1];
+        const run = pts.slice(i, j);
+        const a = run[0];
+        const z = run.at(-1)!;
+        const k = 26;
+        let d = `M${from.x},${from.y} C${from.x},${from.y + k} ${a.x},${a.y - k} ${a.x},${a.y}`;
+        d += ` L${z.x},${z.y}`;
+        if (pts[j]) d += ` C${z.x},${z.y + k} ${to.x},${to.y - k} ${to.x},${to.y}`;
+        out.push({ d, y0: from.y, y1: to.y, side: true });
+        i = j;
+      }
+      return out;
+    };
+
+    const build = () => {
+      triggers.forEach((t) => t.kill());
+      triggers = [];
+      svg.replaceChildren();
+      const calm = reducedMotion();
+
+      paths().forEach((p) => {
+        const base = document.createElementNS(NS, 'path');
+        base.setAttribute('d', p.d);
+        base.setAttribute('class', 'track');
+        const lit = document.createElementNS(NS, 'path');
+        lit.setAttribute('d', p.d);
+        lit.setAttribute('pathLength', '1');
+        lit.setAttribute('class', p.side ? 'lit side' : 'lit');
+        svg.append(base, lit);
+        if (calm) return;
+        gsap.set(lit, { strokeDasharray: 1, strokeDashoffset: 1 });
+        triggers.push(
+          ScrollTrigger.create({
+            trigger: list,
+            start: `top+=${p.y0} ${LINE}`,
+            end: `top+=${p.y1} ${LINE}`,
+            scrub: 0.3,
+            animation: gsap.to(lit, { strokeDashoffset: 0, ease: 'none' }),
+          }),
+        );
+      });
+
+      items.forEach((li) => {
+        if (calm) return li.classList.add('on');
+        const y = center(li).y;
+        triggers.push(
+          ScrollTrigger.create({
+            trigger: list,
+            start: `top+=${y} ${LINE}`,
+            onEnter: () => li.classList.add('on'),
+            onLeaveBack: () => li.classList.remove('on'),
+          }),
+        );
+      });
+    };
+
+    build();
+    let raf = 0;
+    const ro = new ResizeObserver(() => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => { build(); ScrollTrigger.refresh(); });
+    });
+    ro.observe(list);
+    return () => {
+      ro.disconnect();
+      cancelAnimationFrame(raf);
+      triggers.forEach((t) => t.kill());
+    };
+  });
+</script>
+
+<style>
+  .alt {
+    background: var(--bg-2);
+  }
+  .git {
+    position: relative;
+  }
+  .git ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .rails {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+  }
+  .rails :global(.track) {
+    fill: none;
+    stroke: var(--line-2);
+    stroke-width: 2;
+  }
+  .rails :global(.lit) {
+    fill: none;
+    stroke: var(--ice);
+    stroke-width: 2;
+    stroke-linecap: round;
+    filter: drop-shadow(0 0 6px rgb(143 211 255 / 0.7));
+  }
+  .rails :global(.lit.side) {
+    stroke: var(--ice-2);
+    filter: drop-shadow(0 0 6px rgb(62 123 255 / 0.7));
+  }
+  .git li {
+    position: relative;
+    display: grid;
+    grid-template-columns: 76px 1fr;
+    padding: 0 0 22px;
+  }
+  .git li:last-child {
+    padding-bottom: 0;
+  }
+  .dot {
+    position: absolute;
+    top: 4px;
+    left: 6px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--bg-2);
+    box-shadow: inset 0 0 0 2px var(--line-2);
+    transition:
+      background 0.4s,
+      box-shadow 0.4s;
+    z-index: 1;
+  }
+  .lane-1 .dot {
+    left: 38px;
+  }
+  .lane-1 .body {
+    padding-left: 0;
+  }
+  li.on .dot {
+    background: var(--ice);
+    box-shadow:
+      0 0 0 4px rgb(143 211 255 / 0.15),
+      0 0 18px rgb(143 211 255 / 0.8);
+  }
+  li.lane-1.on .dot {
+    background: var(--ice-2);
+    box-shadow:
+      0 0 0 4px rgb(62 123 255 / 0.18),
+      0 0 18px rgb(62 123 255 / 0.8);
+  }
+  li.now.on .dot {
+    animation: pulse 2.4s ease-out infinite;
+  }
+  @keyframes pulse {
+    0% {
+      box-shadow:
+        0 0 0 0 rgb(143 211 255 / 0.5),
+        0 0 18px rgb(143 211 255 / 0.8);
+    }
+    100% {
+      box-shadow:
+        0 0 0 14px rgb(143 211 255 / 0),
+        0 0 18px rgb(143 211 255 / 0.8);
+    }
+  }
+  .body {
+    grid-column: 2;
+    opacity: 0.35;
+    transform: translateY(8px);
+    transition:
+      opacity 0.5s,
+      transform 0.5s;
+  }
+  li.on .body {
+    opacity: 1;
+    transform: none;
+  }
+  .when {
+    display: block;
+    font-size: 13px;
+    color: var(--mut);
+    font-variant-numeric: tabular-nums;
+  }
+  .lane-1 .when {
+    color: var(--ice);
+  }
+  .git h3 {
+    margin: 4px 0 4px;
+    font-size: 19px;
+    font-weight: 600;
+  }
+  h3 a {
+    color: inherit;
+    text-decoration: none;
+    background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+    transition: background-size 0.3s;
+  }
+  h3 a:hover {
+    background-size: 100% 1px;
+  }
+  h3 span {
+    font-weight: 400;
+    color: var(--mut);
+  }
+  .git li p {
+    margin: 0;
+    color: var(--ink-2);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .body {
+      transition: none;
+    }
+  }
+  .about {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: clamp(40px, 6vw, 110px);
+    align-items: center;
+  }
+  .intro h2 {
+    margin: 8px 0 18px;
+  }
+  .bio {
+    margin: 0;
+    font-size: 18px;
+    color: var(--ink-2);
+    max-width: 46ch;
+  }
+  .traits {
+    list-style: none;
+    margin: 24px 0 0;
+    padding: 0;
+    display: grid;
+    gap: 10px;
+  }
+  .traits li {
+    font-size: 15px;
+    color: var(--mut);
+  }
+  .traits b {
+    color: var(--ink);
+    font-weight: 600;
+  }
+  @media (max-width: 860px) {
+    .about {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 560px) {
+    .git li {
+      grid-template-columns: 64px 1fr;
+    }
+    .lane-1 .dot {
+      left: 32px;
+    }
+  }
+</style>

@@ -1,0 +1,54 @@
+---
+/**
+ * Un solo 404 para todo el sitio (el hosting estático sirve este archivo en cualquier ruta).
+ * Se muestra en español y, si la ruta pedida empieza por /en/, el script lo cambia a inglés.
+ */
+import Base from '../layouts/Base.astro';
+import { useT } from '../i18n';
+
+const es = useT('es').notFound;
+const en = useT('en').notFound;
+---
+
+<Base title={es.title} description={es.heading} noindex>
+  <section class="nf" data-nf data-en={JSON.stringify(en)}>
+    <div class="grid-lines" aria-hidden="true"></div>
+    <div class="wrap">
+      <p class="hud" data-decode="[ ERROR 404 ]">[ ERROR 404 ]</p>
+      <h1 class="serif" data-nf-h>{es.heading}</h1>
+      <a class="btn" href="/" data-nf-home>{es.home}</a>
+    </div>
+  </section>
+</Base>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const root = document.querySelector<HTMLElement>('[data-nf]');
+    if (!root || !/^\/en(\/|$)/.test(location.pathname)) return;
+    const en = JSON.parse(root.dataset.en!) as { title: string; heading: string; home: string };
+    document.documentElement.lang = 'en';
+    document.title = en.title;
+    root.querySelector('[data-nf-h]')!.textContent = en.heading;
+    const home = root.querySelector<HTMLAnchorElement>('[data-nf-home]')!;
+    home.textContent = en.home;
+    home.href = '/en/';
+  });
+</script>
+
+<style>
+  .nf {
+    position: relative;
+    min-height: 100svh;
+    display: flex;
+    align-items: center;
+  }
+  .wrap {
+    position: relative;
+    width: 100%;
+  }
+  h1 {
+    margin: 16px 0 36px;
+    font-size: clamp(48px, 7vw, 110px);
+    line-height: 1;
+  }
+</style>

@@ -1,0 +1,414 @@
+---
+import DeployCard from './hero/DeployCard.svelte';
+import { useT, type Locale } from '../i18n';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const t = useT(locale).hero;
+
+const headline = t.headline;
+const words = headline.split(' ');
+// Palabras que se destacan en azul dentro del titular.
+const accent = new Set(t.accent);
+
+/**
+ * Grafo de cualidades: cómo trabajo, unido hasta la tarjeta de despliegue.
+ * x/y en % del campo; z es la profundidad (0 cerca, 2 lejos).
+ */
+const layout = [
+  { id: 'proceso', x: 1, y: 12, z: 1 },
+  { id: 'producto', x: 11, y: 64, z: 0 },
+  { id: 'decisiones', x: 24, y: 28, z: 2 },
+  { id: 'aprendo', x: 29, y: 88, z: 1 },
+  { id: 'mantenible', x: 41, y: 56, z: 0 },
+  { id: 'pruebas', x: 51, y: 10, z: 1 },
+  { id: 'produccion', x: 59, y: 80, z: 2 },
+] as const;
+const nodes = layout.map((n) => ({ ...n, ...t.nodes[n.id] }));
+const edges: Array<[string, string]> = [
+  ['proceso', 'producto'],
+  ['proceso', 'decisiones'],
+  ['producto', 'mantenible'],
+  ['decisiones', 'mantenible'],
+  ['aprendo', 'mantenible'],
+  ['mantenible', 'pruebas'],
+  ['mantenible', 'produccion'],
+  ['pruebas', 'deploy'],
+  ['produccion', 'deploy'],
+];
+---
+
+<section id="inicio" class="hero">
+  <div class="grid-lines" aria-hidden="true"></div>
+  <div class="glow" aria-hidden="true"></div>
+
+  <div class="field" id="cualidades" data-edges={JSON.stringify(edges)}>
+    <svg class="wires" aria-hidden="true"></svg>
+    <ul class="nodes" aria-label={t.nodesLabel}>
+      {
+        nodes.map((n, i) => (
+          <li class="node" data-id={n.id} data-z={n.z} tabindex="0" style={`--x:${n.x}%;--y:${n.y}%`}>
+            <span class="i" aria-hidden="true">
+              {String(i + 1).padStart(2, '0')}
+            </span>
+            <span class="t">{n.t}</span>
+            <span class="d">{n.d}</span>
+          </li>
+        ))
+      }
+    </ul>
+    <div class="node deploy" data-id="deploy" data-z="0">
+      <DeployCard client:load t={t.deploy} />
+    </div>
+  </div>
+
+  <div class="body">
+    <p class="who">
+      <span class="dot" aria-hidden="true"></span>
+      {t.who}
+    </p>
+    <h1 class="title serif" aria-label={headline}>
+      {
+        words.map((w) => (
+          <span class:list={['wm', { acc: accent.has(w) }]} aria-hidden="true">
+            <span>{w}</span>
+          </span>
+        ))
+      }
+    </h1>
+    <div class="foot">
+      <div class="ctas">
+        <a class="btn" href="#proyectos">{t.ctaProjects}</a>
+        <a class="btn ghost" href="#contacto">{t.ctaContact}</a>
+      </div>
+      <div class="meta hud">
+        <span>{t.city} · <time id="clock" data-locale={t.clockLocale}>--:--</time></span>
+        <span>{t.now}</span>
+        <span>{t.scroll}</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { gsap, onPage, reducedMotion } from '../lib/motion';
+  import { wire, hoverLinks } from '../lib/graph';
+
+  onPage(() => {
+    const hero = document.getElementById('inicio');
+    const field = document.getElementById('cualidades');
+    if (!hero || !field) return;
+
+    const clock = document.getElementById('clock');
+    const tick = () => {
+      if (clock)
+        clock.textContent = new Intl.DateTimeFormat(clock.dataset.locale || 'es-PA', {
+          hour: '2-digit',
+          minute: '2-digit',
+          timeZone: 'America/Panama',
+        }).format(new Date());
+    };
+    tick();
+    const timer = window.setInterval(tick, 30_000);
+
+    wire(field);
+    const ro = new ResizeObserver(() => wire(field));
+    ro.observe(field);
+    const unhover = hoverLinks(field);
+
+    const done = () => {
+      window.clearInterval(timer);
+      ro.disconnect();
+      unhover();
+    };
+    if (reducedMotion()) return done;
+
+    const nodes = gsap.utils.toArray<HTMLElement>('#cualidades .node');
+    const depth = (n: HTMLElement) => 1 - Number(n.dataset.z ?? 1) * 0.35; // 1 cerca, 0.3 lejos
+
+    // Entrada: titular palabra por palabra; los nodos llegan desde el fondo y las conexiones se trazan.
+    gsap
+      .timeline({ delay: 0.15 })
+      .from('.hero .title .wm > span', { yPercent: 115, duration: 1.1, stagger: 0.04, ease: 'expo.out' })
+      .from('.hero .who, .hero .foot', { y: 16, opacity: 0, duration: 0.7, stagger: 0.1, ease: 'power3.out' }, 0.2)
+      .from(nodes, { z: -400, autoAlpha: 0, duration: 1.2, stagger: 0.08, ease: 'expo.out' }, 0.05)
+      .fromTo('#cualidades .wires path', { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1.2, stagger: 0.07, ease: 'power2.inOut' }, 0.6);
+
+    // Paralaje 3D con el puntero: lo cercano se mueve más que lo lejano.
+    const movers = nodes.map((n) => ({
+      k: depth(n),
+      x: gsap.quickTo(n, 'x', { duration: 1.1, ease: 'power3.out' }),
+      y: gsap.quickTo(n, 'y', { duration: 1.1, ease: 'power3.out' }),
+    }));
+    const rx = gsap.quickTo(field, 'rotationX', { duration: 1.4, ease: 'power3.out' });
+    const ry = gsap.quickTo(field, 'rotationY', { duration: 1.4, ease: 'power3.out' });
+    const onMove = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse') return;
+      const nx = e.clientX / innerWidth - 0.5;
+      const ny = e.clientY / innerHeight - 0.5;
+      movers.forEach((m) => {
+        m.x(nx * 36 * m.k);
+        m.y(ny * 22 * m.k);
+      });
+      rx(ny * -5);
+      ry(nx * 6);
+    };
+    window.addEventListener('pointermove', onMove);
+
+    // Al bajar, el campo se inclina hacia atrás y cada nodo sube a su ritmo según la profundidad.
+    const st = { trigger: hero, start: 'top top', end: 'bottom top', scrub: 1 };
+    gsap.to(field, { rotationX: 32, yPercent: -18, opacity: 0, ease: 'power1.in', scrollTrigger: st });
+    nodes.forEach((n) => gsap.to(n, { yPercent: -120 * depth(n), ease: 'none', scrollTrigger: st }));
+    gsap.to('.hero .body', { yPercent: 18, opacity: 0.2, ease: 'none', scrollTrigger: st });
+
+    return () => {
+      done();
+      window.removeEventListener('pointermove', onMove);
+    };
+  });
+</script>
+
+<style>
+  .hero {
+    position: relative;
+    min-height: 100svh;
+    display: grid;
+    grid-template-rows: minmax(300px, 1fr) auto;
+    gap: 28px;
+    padding: 104px var(--gutter) 44px;
+    overflow: hidden;
+    perspective: 1400px;
+  }
+  .glow {
+    position: absolute;
+    right: -10vw;
+    top: -20vh;
+    width: 70vw;
+    height: 80vh;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgb(62 123 255 / 0.16), transparent);
+    pointer-events: none;
+  }
+  .field {
+    position: relative;
+    transform-style: preserve-3d;
+    transform-origin: 50% 100%;
+  }
+  .wires {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+  }
+  .wires :global(path) {
+    fill: none;
+    stroke: rgb(143 211 255 / 0.26);
+    stroke-width: 1.2;
+    stroke-dasharray: 1;
+    transition:
+      stroke 0.3s,
+      stroke-width 0.3s;
+  }
+  .wires :global(path.hot) {
+    stroke: var(--ice);
+    stroke-width: 1.8;
+  }
+  .wires :global(circle) {
+    fill: var(--ice);
+    filter: drop-shadow(0 0 4px var(--ice));
+  }
+  .nodes {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .node {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    z-index: 1;
+  }
+  .nodes .node {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: -19px;
+    padding: 9px 16px 9px 12px;
+    border-radius: 999px;
+    background: rgb(22 25 29 / 0.92);
+    box-shadow:
+      0 0 0 1px rgb(236 235 230 / 0.1),
+      0 18px 40px -14px rgb(0 0 0 / 0.9);
+    font-size: 15px;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: default;
+    outline: none;
+    transition: box-shadow 0.3s;
+  }
+  .nodes .node[data-z='0'] {
+    scale: 1.06;
+  }
+  .nodes .node[data-z='2'] {
+    scale: 0.88;
+    opacity: 0.72;
+  }
+  .i {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--ice);
+  }
+  .d {
+    position: absolute;
+    left: 12px;
+    top: calc(100% + 10px);
+    width: max-content;
+    max-width: 260px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: var(--bg-3);
+    box-shadow: 0 18px 40px -14px rgb(0 0 0 / 0.9);
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1.45;
+    white-space: normal;
+    color: var(--ink-2);
+    opacity: 0;
+    translate: 0 -6px;
+    pointer-events: none;
+    transition:
+      opacity 0.25s,
+      translate 0.25s;
+  }
+  .nodes .node:hover,
+  .nodes .node:focus-visible {
+    z-index: 3;
+    opacity: 1;
+  }
+  .node:hover .d,
+  .node:focus-visible .d {
+    opacity: 1;
+    translate: 0 0;
+  }
+  .field:global(.focus) .nodes .node:not(:global(.hot)) {
+    filter: brightness(0.45);
+  }
+  .nodes .node:global(.hot) {
+    box-shadow:
+      0 0 0 1px rgb(143 211 255 / 0.55),
+      0 0 28px -4px rgb(143 211 255 / 0.5);
+  }
+  .deploy {
+    left: auto;
+    right: 0;
+    top: max(0px, calc(50% - 170px));
+    width: min(340px, 26vw);
+    rotate: 2deg;
+  }
+  .body {
+    position: relative;
+    z-index: 2;
+  }
+  .who {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 22px;
+    font-size: 14px;
+    color: var(--ink-2);
+  }
+  .dot {
+    flex: none;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--ice);
+    box-shadow: 0 0 12px var(--ice);
+  }
+  .title {
+    margin: 0;
+    max-width: 22ch;
+    font-size: clamp(40px, min(5.6vw, 9vh), 100px);
+    line-height: 1.02;
+    letter-spacing: -0.025em;
+    text-wrap: pretty;
+  }
+  .wm {
+    display: inline-block;
+    overflow: hidden;
+    vertical-align: top;
+    padding-bottom: 0.12em;
+    margin-bottom: -0.12em;
+  }
+  .wm > span {
+    display: inline-block;
+  }
+  .wm::after {
+    content: '\00a0';
+  }
+  .wm.acc {
+    font-style: italic;
+    color: var(--ice);
+  }
+  .foot {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    flex-wrap: wrap;
+    margin-top: 40px;
+  }
+  .ctas {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .meta {
+    display: flex;
+    gap: 28px;
+    flex-wrap: wrap;
+  }
+  @media (max-width: 860px) {
+    .hero {
+      grid-template-rows: auto auto;
+      padding-top: 96px;
+    }
+    .field {
+      order: 2;
+    }
+    .wires {
+      display: none;
+    }
+    .nodes {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .node,
+    .nodes .node {
+      position: relative;
+      left: auto;
+      top: auto;
+      margin: 0;
+      scale: 1;
+      opacity: 1;
+    }
+    .nodes .node {
+      padding: 7px 12px 7px 10px;
+      font-size: 13px;
+    }
+    .d {
+      display: none;
+    }
+    .deploy {
+      rotate: 0deg;
+      width: 100%;
+      max-width: 420px;
+      margin-top: 28px;
+    }
+  }
+</style>
