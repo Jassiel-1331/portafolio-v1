@@ -238,35 +238,55 @@ export function plexus(
   const bar = document.querySelector<HTMLElement>('#cabecera .bar');
   if (containers.length && bar) containers.push(bar);
   const range = document.createRange();
+  // Máscara del texto a baja resolución: al ampliarla con suavizado, sus bordes quedan como un
+  // degradado largo y la red se desvanece poco a poco cerca de las letras, sin cortes rectos.
+  const S1 = 14; // reducción de la máscara base
+  const S2 = 4; // paso intermedio (dos ampliaciones suavizadas = borde más suave)
+  const small = document.createElement('canvas');
+  const mid = document.createElement('canvas');
+  const sg = small.getContext('2d')!;
+  const mg = mid.getContext('2d')!;
+
   function clearText() {
-    if (!containers.length) return;
+    if (!containers.length || !w) return;
     const c = canvas.getBoundingClientRect();
-    const g = ctx!;
-    g.save();
-    g.globalCompositeOperation = 'destination-out';
-    // Borde difuso sin sombras ni filtros (que dependen del navegador y de la densidad de
-    // pantalla): capas concéntricas semitransparentes y un núcleo opaco sobre la línea de texto.
-    const steps = 5;
+    const sw = Math.ceil(w / S1) + 2;
+    const sh = Math.ceil(h / S1) + 2;
+    if (small.width !== sw || small.height !== sh) [small.width, small.height] = [sw, sh];
+    const mw = Math.ceil(w / S2);
+    const mh = Math.ceil(h / S2);
+    if (mid.width !== mw || mid.height !== mh) [mid.width, mid.height] = [mw, mh];
+
+    sg.clearRect(0, 0, sw, sh);
+    sg.fillStyle = '#000';
+    let any = false;
     for (const el of containers) {
       range.selectNodeContents(el);
       for (const r of range.getClientRects()) {
         if (r.width < 2 || r.height < 2) continue;
         if (r.bottom < c.top || r.top > c.bottom) continue;
-        const pad = Math.min(Math.max(r.height * 0.45, 8), 26);
-        const x = r.left - c.left;
-        const y = r.top - c.top;
-        for (let i = steps; i >= 0; i--) {
-          const k = i / steps; // 1 = capa exterior, 0 = núcleo
-          const px = pad * (0.15 + k);
-          const py = pad * (0.1 + k * 0.7);
-          g.fillStyle = i === 0 ? '#000' : 'rgb(0 0 0 / 0.28)';
-          g.beginPath();
-          if (g.roundRect) g.roundRect(x - px, y - py, r.width + px * 2, r.height + py * 2, px);
-          else g.rect(x - px, y - py, r.width + px * 2, r.height + py * 2);
-          g.fill();
-        }
+        any = true;
+        const pad = Math.min(Math.max(r.height * 0.3, 6), 16);
+        sg.fillRect(
+          (r.left - c.left - pad) / S1,
+          (r.top - c.top - pad * 0.5) / S1,
+          (r.width + pad * 2) / S1,
+          (r.height + pad) / S1,
+        );
       }
     }
+    if (!any) return;
+    mg.clearRect(0, 0, mw, mh);
+    mg.imageSmoothingEnabled = true;
+    mg.imageSmoothingQuality = 'high';
+    mg.drawImage(small, 0, 0, sw * (S1 / S2), sh * (S1 / S2));
+
+    const g = ctx!;
+    g.save();
+    g.globalCompositeOperation = 'destination-out';
+    g.imageSmoothingEnabled = true;
+    g.imageSmoothingQuality = 'high';
+    g.drawImage(mid, 0, 0, mw * S2, mh * S2);
     g.restore();
   }
 
