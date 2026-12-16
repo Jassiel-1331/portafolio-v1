@@ -34,7 +34,7 @@ export function localizePath(path: string, locale: Locale): string {
 
 /** URL de un caso en el idioma pedido. */
 export function caseHref(slug: string, locale: Locale): string {
-  return localizePath(`/trabajo/${slug}`, locale);
+  return localizePath(`/trabajo/${slug}/`, locale);
 }
 
 /** Para una ruta cualquiera del sitio, su equivalente en cada idioma (con barra final). */
