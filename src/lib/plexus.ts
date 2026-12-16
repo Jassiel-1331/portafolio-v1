@@ -148,6 +148,7 @@ export function plexus(
 
   let w = 0;
   let h = 0;
+  let dpr = 1;
   let net = build(opts.seed ?? 7, 1.6);
   let born = still ? -Infinity : 0;
   let raf = 0;
@@ -156,7 +157,7 @@ export function plexus(
   const resize = () => {
     const box = canvas.getBoundingClientRect();
     if (!box.width || !box.height) return;
-    const dpr = Math.min(devicePixelRatio || 1, 2);
+    dpr = Math.min(devicePixelRatio || 1, 2);
     w = box.width;
     h = box.height;
     canvas.width = Math.round(w * dpr);
@@ -237,22 +238,33 @@ export function plexus(
   function clearText() {
     if (!containers.length) return;
     const c = canvas.getBoundingClientRect();
-    const far = 10000;
-    ctx!.save();
-    ctx!.globalCompositeOperation = 'destination-out';
-    ctx!.shadowColor = 'rgb(0 0 0 / 1)';
-    ctx!.shadowOffsetX = far;
-    ctx!.fillStyle = '#000';
+    const g = ctx!;
+    g.save();
+    g.globalCompositeOperation = 'destination-out';
+    // Borde difuso sin sombras ni filtros (que dependen del navegador y de la densidad de
+    // pantalla): capas concéntricas semitransparentes y un núcleo opaco sobre la línea de texto.
+    const steps = 5;
     for (const el of containers) {
       range.selectNodeContents(el);
       for (const r of range.getClientRects()) {
         if (r.width < 2 || r.height < 2) continue;
-        const pad = Math.min(Math.max(r.height * 0.35, 6), 22);
-        ctx!.shadowBlur = pad * 1.6;
-        ctx!.fillRect(r.left - c.left - pad - far, r.top - c.top - pad * 0.6, r.width + pad * 2, r.height + pad * 1.2);
+        if (r.bottom < c.top || r.top > c.bottom) continue;
+        const pad = Math.min(Math.max(r.height * 0.45, 8), 26);
+        const x = r.left - c.left;
+        const y = r.top - c.top;
+        for (let i = steps; i >= 0; i--) {
+          const k = i / steps; // 1 = capa exterior, 0 = núcleo
+          const px = pad * (0.15 + k);
+          const py = pad * (0.1 + k * 0.7);
+          g.fillStyle = i === 0 ? '#000' : 'rgb(0 0 0 / 0.28)';
+          g.beginPath();
+          if (g.roundRect) g.roundRect(x - px, y - py, r.width + px * 2, r.height + py * 2, px);
+          else g.rect(x - px, y - py, r.width + px * 2, r.height + py * 2);
+          g.fill();
+        }
       }
     }
-    ctx!.restore();
+    g.restore();
   }
 
   function queue() {
