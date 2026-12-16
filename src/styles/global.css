@@ -1,6 +1,6 @@
 /*
   Tokens del portafolio.
-  Grafito, hueso y una luz azul hielo. Una sola familia tipográfica, IBM Plex Sans,
+  Grafito, hueso y una luz azul hielo. Una sola familia tipográfica, Archivo (un poco ensanchada en titulares),
   con IBM Plex Mono para etiquetas. Los mockups de las apps conservan su propia letra (Geist).
 */
 :root {
@@ -16,7 +16,9 @@
   --ice-2: #3e7bff;
   --warm: #ff7a45;
 
-  --sans: 'IBM Plex Sans Variable', 'IBM Plex Sans', system-ui, sans-serif;
+  --sans: 'Archivo Variable', system-ui, sans-serif;
+  /* Borde de las bandas a todo el ancho (cabecera e inicio). */
+  --edge: clamp(20px, 4vw, 72px);
   --mono: 'IBM Plex Mono', ui-monospace, monospace;
   /* Títulos: misma familia, peso medio. Se mantiene el nombre por compatibilidad. */
   --serif: var(--sans);
@@ -280,4 +282,13 @@ html.lenis body {
 .feature .txt .btn,
 .nf .btn {
   text-shadow: none;
+}
+
+/* Titulares con Archivo algo más ancha: letras más cuadradas y firmes. */
+h1,
+h2,
+h3,
+.h2,
+.hero .title {
+  font-stretch: 110%;
 }

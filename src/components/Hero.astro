@@ -16,7 +16,7 @@ const t = useT(locale).hero;
 ---
 
 <section id="inicio" class="hero">
-  <Plexus seed={7} />
+  <Plexus seed={7} clear=".body, .facts" />
   <div class="glow" aria-hidden="true"></div>
 
   <div class="top">
@@ -123,7 +123,7 @@ const t = useT(locale).hero;
     flex-direction: column;
     justify-content: center;
     gap: clamp(40px, 6vh, 72px);
-    padding: 120px max(var(--gutter), calc((100% - var(--max)) / 2 + var(--gutter))) 48px;
+    padding: 120px var(--edge) 48px;
     overflow: hidden;
   }
   .glow {
@@ -171,8 +171,8 @@ const t = useT(locale).hero;
   }
   .title {
     margin: 0;
-    max-width: 20ch;
-    font-size: clamp(38px, min(4.6vw, 8vh), 76px);
+    max-width: 21ch;
+    font-size: clamp(38px, min(4.6vw, 8.4vh), 88px);
     font-weight: 500;
     line-height: 1.06;
     letter-spacing: -0.03em;

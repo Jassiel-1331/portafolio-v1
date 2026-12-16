@@ -135,7 +135,10 @@ const ease = (t: number) => 1 - Math.pow(1 - Math.min(Math.max(t, 0), 1), 3);
  * Monta la red en un canvas. `scroller` es el bloque cuyo paso por la pantalla mueve la red
  * (por defecto, el padre del canvas). Devuelve la función de limpieza.
  */
-export function plexus(canvas: HTMLCanvasElement, opts: { seed?: number; scroller?: HTMLElement } = {}) {
+export function plexus(
+  canvas: HTMLCanvasElement,
+  opts: { seed?: number; scroller?: HTMLElement; clear?: string } = {},
+) {
   const ctx = canvas.getContext('2d');
   if (!ctx) return () => {};
   const host = opts.scroller ?? canvas.parentElement!;
@@ -219,9 +222,38 @@ export function plexus(canvas: HTMLCanvasElement, opts: { seed?: number; scrolle
       ctx.arc(P.x, P.y, r, 0, Math.PI * 2);
       ctx.fill();
     }
+    clearText();
     // Mientras se dibuja la entrada, sigue pidiendo cuadros; después solo con el scroll.
     if (t < 1.6 && visible) queue();
   };
+
+  /**
+   * Apaga la red detrás de cada línea de texto: borra con un borde difuso la caja de cada
+   * línea (no la del bloque entero), así las letras nunca quedan cruzadas por las líneas.
+   */
+  const scope = canvas.closest('section') ?? host;
+  const containers = opts.clear ? [...scope.querySelectorAll<HTMLElement>(opts.clear)] : [];
+  const range = document.createRange();
+  function clearText() {
+    if (!containers.length) return;
+    const c = canvas.getBoundingClientRect();
+    const far = 10000;
+    ctx!.save();
+    ctx!.globalCompositeOperation = 'destination-out';
+    ctx!.shadowColor = 'rgb(0 0 0 / 1)';
+    ctx!.shadowOffsetX = far;
+    ctx!.fillStyle = '#000';
+    for (const el of containers) {
+      range.selectNodeContents(el);
+      for (const r of range.getClientRects()) {
+        if (r.width < 2 || r.height < 2) continue;
+        const pad = Math.min(Math.max(r.height * 0.35, 6), 22);
+        ctx!.shadowBlur = pad * 1.6;
+        ctx!.fillRect(r.left - c.left - pad - far, r.top - c.top - pad * 0.6, r.width + pad * 2, r.height + pad * 1.2);
+      }
+    }
+    ctx!.restore();
+  }
 
   function queue() {
     if (!raf && visible) raf = requestAnimationFrame(draw);

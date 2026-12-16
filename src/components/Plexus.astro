@@ -6,11 +6,13 @@
 interface Props {
   seed?: number;
   class?: string;
+  /** Selector de los bloques de texto de la sección bajo los que la red se apaga. */
+  clear?: string;
 }
-const { seed = 7, class: cls } = Astro.props;
+const { seed = 7, class: cls, clear } = Astro.props;
 ---
 
-<canvas class:list={['plexus', cls]} data-plexus data-seed={seed} aria-hidden="true"></canvas>
+<canvas class:list={['plexus', cls]} data-plexus data-seed={seed} data-clear={clear} aria-hidden="true"></canvas>
 
 <script>
   import { onPage } from '../lib/motion';
@@ -18,7 +20,7 @@ const { seed = 7, class: cls } = Astro.props;
 
   onPage(() => {
     const offs = [...document.querySelectorAll<HTMLCanvasElement>('canvas[data-plexus]')].map((c) =>
-      plexus(c, { seed: Number(c.dataset.seed) || 7 }),
+      plexus(c, { seed: Number(c.dataset.seed) || 7, clear: c.dataset.clear }),
     );
     return () => offs.forEach((off) => off());
   });
