@@ -36,8 +36,8 @@ export const es = {
     ],
     factsLabel: 'Perfil profesional',
     facts: [
-      { k: 'Perfil', v: 'Full-stack con enfoque en backend' },
-      { k: 'Backend', v: 'Java con Spring Boot, NestJS y APIs REST' },
+      { k: 'Perfil', v: 'Full-stack, foco en backend' },
+      { k: 'Backend', v: 'Java, Spring Boot, NestJS y REST' },
       { k: 'Datos', v: 'Oracle, PostgreSQL y MySQL' },
       { k: 'Nube', v: 'AWS y Azure' },
       { k: 'Modalidad', v: 'Remoto o presencial' },

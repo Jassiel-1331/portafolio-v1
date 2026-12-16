@@ -38,8 +38,8 @@ export const en: Dict = {
     ],
     factsLabel: 'Professional profile',
     facts: [
-      { k: 'Profile', v: 'Full-stack with a backend focus' },
-      { k: 'Backend', v: 'Java with Spring Boot, NestJS and REST APIs' },
+      { k: 'Profile', v: 'Full-stack, backend focus' },
+      { k: 'Backend', v: 'Java, Spring Boot, NestJS, REST' },
       { k: 'Data', v: 'Oracle, PostgreSQL and MySQL' },
       { k: 'Cloud', v: 'AWS and Azure' },
       { k: 'Work mode', v: 'Remote or on-site' },
