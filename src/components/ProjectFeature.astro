@@ -22,9 +22,18 @@ const d = caso.data;
 const dict = useT(locale);
 const t = dict.projects;
 const erp = d.mockup === 'erp';
+/** Color propio de cada proyecto para el fondo de su página (tomado de su interfaz). */
+const accent: Record<string, string> = {
+  runescope: '34 211 238',
+  fincore: '59 130 246',
+  mission: '139 92 246',
+  erp: '20 184 166',
+  datos: '245 158 11',
+};
 ---
 
-<section class:list={['feature', { wide: erp }]} id="caso-destacado">
+<section class:list={['feature', { wide: erp }]} id="caso-destacado" style={`--accent: ${accent[d.mockup]}`}>
+  <div class="bg" aria-hidden="true"></div>
   <div class="in">
     <div class="txt">
       <a class="back" href={localizePath('/#proyectos', locale)}>{dict.caso.back}</a>
@@ -101,7 +110,29 @@ const erp = d.mockup === 'erp';
 </script>
 
 <style>
+  /* Fondo de la página del proyecto: luz con el color del sistema, puntos finos y un paso suave al negro. */
+  .bg {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(ellipse 60% 70% at 72% 55%, rgb(var(--accent) / 0.3), transparent 70%),
+      radial-gradient(ellipse 45% 50% at 8% 0%, rgb(var(--accent) / 0.14), transparent 70%),
+      linear-gradient(180deg, rgb(var(--accent) / 0.06) 0%, #0e1013 75%, var(--bg) 100%);
+  }
+  .bg::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(rgb(236 235 230 / 0.12) 1px, transparent 1.3px);
+    background-size: 26px 26px;
+    -webkit-mask-image: radial-gradient(ellipse 75% 70% at 60% 40%, #000 10%, transparent 75%);
+    mask-image: radial-gradient(ellipse 75% 70% at 60% 40%, #000 10%, transparent 75%);
+  }
   .feature {
+    isolation: isolate;
+    border-bottom: 1px solid var(--line);
     position: relative;
     min-height: 100svh;
     display: flex;

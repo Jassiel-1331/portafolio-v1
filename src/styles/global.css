@@ -90,11 +90,15 @@ button {
 }
 
 .grid-lines {
+  /* Fondo de puntos finos que se desvanece hacia los bordes (antes, líneas verticales). */
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background-image: linear-gradient(90deg, var(--line) 1px, transparent 1px);
-  background-size: calc(100% / 12) 100%;
+  background-image: radial-gradient(rgb(236 235 230 / 0.14) 1px, transparent 1.3px);
+  background-size: 26px 26px;
+  background-position: center top;
+  -webkit-mask-image: radial-gradient(ellipse 70% 60% at 62% 38%, #000 15%, transparent 72%);
+  mask-image: radial-gradient(ellipse 70% 60% at 62% 38%, #000 15%, transparent 72%);
 }
 
 .btn {
