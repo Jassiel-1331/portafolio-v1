@@ -41,6 +41,7 @@ export const en: Dict = {
       { k: 'Profile', v: 'Full-stack with a backend focus' },
       { k: 'Backend', v: 'Java with Spring Boot, NestJS and REST APIs' },
       { k: 'Data', v: 'Oracle, PostgreSQL and MySQL' },
+      { k: 'Cloud', v: 'AWS and Azure' },
       { k: 'Work mode', v: 'Remote or on-site' },
     ],
     deploy: {
@@ -53,7 +54,7 @@ export const en: Dict = {
         { k: 'Data', v: 'Returns table and POST /returns endpoint', t: '10:40' },
         { k: 'Interface', v: 'Form in the mobile app and a view in the web panel', t: '14:05' },
         { k: 'Tests', v: '48 of 48 passing', t: '15:22' },
-        { k: 'Deployment', v: 'Docker image released to production', t: '16:03' },
+        { k: 'Deployment', v: 'Docker image released on AWS', t: '16:03' },
       ],
     },
   },
@@ -111,7 +112,7 @@ export const en: Dict = {
       {
         title: 'From requirements to production',
         value: 'I understand how your business works before writing code, and I stay until the change works on the server.',
-        items: ['Requirements gathering with business teams', 'Kanban and visible progress', 'Functional testing and deployment'],
+        items: ['Requirements gathering with business teams', 'Kanban and visible progress', 'Testing and deployment on AWS or Azure'],
       },
     ],
     howTitle: 'How we work',

@@ -39,6 +39,7 @@ export const es = {
       { k: 'Perfil', v: 'Full-stack con enfoque en backend' },
       { k: 'Backend', v: 'Java con Spring Boot, NestJS y APIs REST' },
       { k: 'Datos', v: 'Oracle, PostgreSQL y MySQL' },
+      { k: 'Nube', v: 'AWS y Azure' },
       { k: 'Modalidad', v: 'Remoto o presencial' },
     ],
     deploy: {
@@ -51,7 +52,7 @@ export const es = {
         { k: 'Datos', v: 'Tabla devoluciones y endpoint POST /devoluciones', t: '10:40' },
         { k: 'Interfaz', v: 'Formulario en la app móvil y vista en el panel web', t: '14:05' },
         { k: 'Pruebas', v: '48 de 48 pasan', t: '15:22' },
-        { k: 'Despliegue', v: 'Imagen Docker publicada en producción', t: '16:03' },
+        { k: 'Despliegue', v: 'Imagen Docker publicada en AWS', t: '16:03' },
       ],
     },
   },
@@ -109,7 +110,7 @@ export const es = {
       {
         title: 'Del requerimiento a producción',
         value: 'Entiendo cómo trabaja tu negocio antes de programar y me quedo hasta que el cambio funciona en el servidor.',
-        items: ['Levantamiento con las áreas de negocio', 'Kanban y avances visibles', 'Pruebas funcionales y despliegue'],
+        items: ['Levantamiento con las áreas de negocio', 'Kanban y avances visibles', 'Pruebas y despliegue en AWS o Azure'],
       },
     ],
     howTitle: 'Cómo trabajamos',
