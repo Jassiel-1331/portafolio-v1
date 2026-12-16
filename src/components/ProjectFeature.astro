@@ -11,7 +11,7 @@ import MobileTomas from './mockups/MobileTomas.svelte';
 import DataStory from './mockups/DataStory.svelte';
 import FinCore from './mockups/FinCore.svelte';
 import { localizePath, useT, type Locale } from '../i18n';
-import type { Caso } from '../i18n/casos';
+import { slugOf, type Caso } from '../i18n/casos';
 
 interface Props {
   caso: Caso;
@@ -29,7 +29,7 @@ const erp = d.mockup === 'erp';
     <div class="txt">
       <a class="back" href={localizePath('/#proyectos', locale)}>{dict.caso.back}</a>
       <p class="kicker">{d.kicker}</p>
-      <h1>{d.title}</h1>
+      <h1><span class="ttl" style={`view-transition-name: titulo-${slugOf(caso)}`}>{d.title}</span></h1>
       <p class="sum">{d.lead}</p>
       <div class="list">
         <svg class="spark" aria-hidden="true"></svg>
@@ -87,7 +87,7 @@ const erp = d.mockup === 'erp';
 </section>
 
 <script>
-  import { gsap, onPage, reducedMotion } from '../lib/motion';
+  import { onPage } from '../lib/motion';
   import { bullets } from '../lib/bullets';
 
   onPage(() => {
@@ -96,18 +96,7 @@ const erp = d.mockup === 'erp';
     const list = sec.querySelector<HTMLElement>('.list')!;
     // Las viñetas se encienden en la primera mitad de pantalla que se baja.
     const off = bullets(list, { trigger: sec, start: 'top top+=60', end: () => `+=${innerHeight * 0.45}` });
-    if (reducedMotion()) return off;
-
-    const tl = gsap
-      .timeline({ delay: 0.05, defaults: { ease: 'power3.out' } })
-      .from('#caso-destacado .txt > *', { y: 18, opacity: 0, duration: 0.8, stagger: 0.06 });
-    const screen = sec.querySelector('.shot > .screen, .showcase');
-    if (screen) tl.from(screen, { y: 40, opacity: 0, duration: 1.1 }, 0.2);
-
-    return () => {
-      off();
-      tl.kill();
-    };
+    return off;
   });
 </script>
 
@@ -146,6 +135,9 @@ const erp = d.mockup === 'erp';
     font-family: var(--mono);
     font-size: 12.5px;
     color: var(--ice);
+  }
+  .ttl {
+    display: inline-block;
   }
   h1 {
     margin: 10px 0 14px;

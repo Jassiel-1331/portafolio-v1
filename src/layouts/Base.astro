@@ -70,7 +70,7 @@ const ogAltLocale = locale === 'es' ? useT('en').meta.ogLocale : useT('es').meta
   <body>
     <a class="skip" href="#contenido">{t.base.skip}</a>
     <Header locale={locale} alt={alt} />
-    <main id="contenido" transition:animate="fade">
+    <main id="contenido">
       <slot />
     </main>
     <script>

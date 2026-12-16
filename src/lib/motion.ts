@@ -14,12 +14,24 @@ import Lenis from 'lenis';
 gsap.registerPlugin(ScrollTrigger);
 
 let lenis: Lenis | null = null;
+const raf = (t: number) => lenis?.raf(t * 1000);
+
+/**
+ * Lenis vive lo que dura una página: se crea al cargarla y se destruye antes del cambio de página.
+ * Así nunca arrastra la posición de la página anterior ni pelea con el salto al nuevo destino.
+ */
 function smooth() {
   if (lenis || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   lenis = new Lenis({ lerp: 0.085, wheelMultiplier: 0.9, anchors: { offset: -72 } });
   lenis.on('scroll', ScrollTrigger.update);
-  gsap.ticker.add((t) => lenis?.raf(t * 1000));
+  gsap.ticker.add(raf);
   gsap.ticker.lagSmoothing(0);
+}
+function stopSmooth() {
+  if (!lenis) return;
+  gsap.ticker.remove(raf);
+  lenis.destroy();
+  lenis = null;
 }
 
 export { gsap, ScrollTrigger };
@@ -39,7 +51,7 @@ export function onPage(setup: () => Cleanup) {
 /** Aparición leve: fundido y 16 px de desplazamiento, una sola vez. */
 function reveals() {
   if (reducedMotion()) return;
-  gsap.utils.toArray<HTMLElement>('[data-reveal]').forEach((el) => {
+  gsap.utils.toArray<HTMLElement>('[data-reveal]:not([data-shown])').forEach((el) => {
     gsap.fromTo(
       el,
       { y: 16, opacity: 0 },
@@ -107,19 +119,57 @@ function mockups() {
   return () => off.forEach((fn) => fn());
 }
 
+/**
+ * Lo que ya está en pantalla al llegar a una página se muestra tal cual, sin esperar al fundido:
+ * así la transición entre páginas enseña el contenido final y no un hueco que luego se rellena.
+ */
+function showVisible() {
+  const h = innerHeight;
+  document.querySelectorAll<HTMLElement>('[data-reveal]').forEach((el) => {
+    const r = el.getBoundingClientRect();
+    if (r.top < h * 0.92 && r.bottom > 0) el.setAttribute('data-shown', '');
+  });
+}
+
+/**
+ * El nombre del proyecto viaja entre la lista y su página. Solo se nombra el proyecto implicado:
+ * el que se abre, o al volver, aquel de cuya página se viene.
+ */
+const caseSlug = (url: URL) => url.pathname.match(/\/(?:trabajo|work)\/([^/]+)/)?.[1];
+let fromCase: string | undefined;
+const nameTitle = (slug?: string) => {
+  if (!slug) return;
+  const a = document.querySelector<HTMLElement>(`#proyectos a.open[data-slug="${slug}"]`);
+  if (a) a.style.viewTransitionName = `titulo-${slug}`;
+};
+
+// Al hacer clic en un enlace: se congela el scroll suave para que la página no se mueva durante la salida.
+document.addEventListener('astro:before-preparation', (e) => {
+  lenis?.stop();
+  const ev = e as Event & { from: URL; to: URL };
+  fromCase = caseSlug(ev.from);
+  nameTitle(caseSlug(ev.to));
+});
+
 document.addEventListener('astro:before-swap', () => {
   cleanups.forEach((fn) => fn());
   cleanups = [];
   ctx?.revert();
   ctx = null;
   ScrollTrigger.getAll().forEach((t) => t.kill());
-  lenis?.scrollTo(0, { immediate: true });
+  stopSmooth();
+});
+
+// Astro ya colocó la página nueva (arriba, en el ancla o donde estaba al volver atrás).
+document.addEventListener('astro:after-swap', () => {
+  showVisible();
+  nameTitle(fromCase);
 });
 
 document.addEventListener('astro:page-load', () => {
   document.documentElement.classList.toggle('motion', !reducedMotion());
+  showVisible();
   smooth();
-  lenis?.resize();
   ctx = gsap.context(() => {
     reveals();
     setups.forEach((fn) => {

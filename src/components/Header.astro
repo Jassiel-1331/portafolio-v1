@@ -21,7 +21,7 @@ const langs: Array<{ code: Locale; label: string; name: string }> = [
 ---
 
 <!-- Se conserva entre páginas del mismo idioma; al cambiar de idioma se reemplaza entera. -->
-<header class="top" transition:persist={`top-${locale}`}>
+<header id="cabecera" class="top" transition:persist={`top-${locale}`}>
   <div class="bar">
     <a href={localizePath('/', locale)} class="name">Einer Mosquera</a>
     <nav aria-label={t.nav}>
