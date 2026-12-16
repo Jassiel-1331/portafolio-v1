@@ -1,0 +1,232 @@
+---
+/**
+ * Proyectos en el inicio: una línea por proyecto. Al hacer clic se abre su página con la demo,
+ * cómo se construyó y por qué se hizo. Si está desplegado, la línea también lleva al sitio en vivo.
+ */
+import { caseHref, useT, type Locale } from '../i18n';
+import { getCasos, slugOf } from '../i18n/casos';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const t = useT(locale).projects;
+const casos = await getCasos(locale);
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+
+<section id="proyectos" class="section" aria-labelledby="proyectos-titulo">
+  <div class="wrap">
+    <header class="head">
+      <p class="eyebrow" data-reveal>{t.eyebrow}</p>
+      <h2 id="proyectos-titulo" class="h2" data-reveal>{t.title}</h2>
+      <p class="lead" data-reveal>{t.lead}</p>
+    </header>
+
+    <ol class="list">
+      {
+        casos.map((c, i) => (
+          <li class="item" data-reveal data-delay={i * 0.05}>
+            <span class="n">{pad(i + 1)}</span>
+            <div class="main">
+              <h3>
+                <a class="open" href={caseHref(slugOf(c), locale)} data-slug={slugOf(c)}>
+                  {c.data.title}
+                </a>
+              </h3>
+              <p class="sum">{c.data.resumen}</p>
+            </div>
+            <p class="kind">{c.data.kicker}</p>
+            <ul class="stack" aria-label={t.tech}>
+              {c.data.tags.slice(0, 3).map((tg) => (
+                <li>{tg}</li>
+              ))}
+            </ul>
+            <div class="act">
+              {c.data.demo && (
+                <a class="live" href={c.data.demo} target="_blank" rel="noopener">
+                  <span class="pulse" aria-hidden="true" />
+                  {t.live} <span aria-hidden="true">↗</span>
+                </a>
+              )}
+              <span class="go" aria-hidden="true">→</span>
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+
+<style>
+  .head {
+    max-width: 44em;
+    margin-bottom: clamp(36px, 5vw, 56px);
+  }
+  .eyebrow {
+    margin: 0;
+  }
+  .lead {
+    margin: 16px 0 0;
+    font-size: clamp(16px, 1.3vw, 18px);
+    color: var(--mut);
+  }
+  .list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-bottom: 1px solid var(--line-2);
+  }
+  /* Una línea por proyecto: número, nombre y resumen, tipo, stack y acceso. Toda la fila es un enlace. */
+  .item {
+    position: relative;
+    display: grid;
+    grid-template-columns: 48px minmax(0, 5fr) minmax(0, 3fr) minmax(0, 3fr) 172px;
+    align-items: center;
+    gap: clamp(16px, 2vw, 32px);
+    padding: 26px 0;
+    border-top: 1px solid var(--line-2);
+    transition: background 0.3s;
+  }
+  .item::before {
+    content: '';
+    position: absolute;
+    inset: 0 calc(-1 * clamp(12px, 1.5vw, 24px));
+    border-radius: 14px;
+    background: rgb(236 235 230 / 0.035);
+    opacity: 0;
+    transition: opacity 0.3s;
+    pointer-events: none;
+  }
+  .item:hover::before,
+  .item:focus-within::before {
+    opacity: 1;
+  }
+  .n {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--mut);
+  }
+  h3 {
+    margin: 0;
+    font-size: clamp(20px, 1.7vw, 26px);
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+  }
+  .open {
+    color: var(--ink);
+    text-decoration: none;
+    transition: color 0.25s;
+  }
+  /* El enlace del nombre cubre toda la fila. */
+  .open::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+  }
+  .item:hover .open {
+    color: var(--ice);
+  }
+  .sum {
+    margin: 6px 0 0;
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--mut);
+  }
+  .kind {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.45;
+    color: var(--ink-2);
+  }
+  .stack {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 14px;
+    font-family: var(--mono);
+    font-size: 12.5px;
+    color: var(--mut);
+  }
+  .act {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 18px;
+  }
+  .live {
+    position: relative;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--line-2);
+    font-size: 13.5px;
+    color: var(--ink);
+    text-decoration: none;
+    white-space: nowrap;
+    transition:
+      border-color 0.25s,
+      color 0.25s;
+  }
+  .live:hover {
+    border-color: var(--ice);
+    color: var(--ice);
+  }
+  .pulse {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #22c55e;
+  }
+  .go {
+    font-size: 20px;
+    color: var(--mut);
+    transition:
+      transform 0.3s var(--ease-out),
+      color 0.3s;
+  }
+  .item:hover .go {
+    transform: translateX(4px);
+    color: var(--ice);
+  }
+
+  @media (max-width: 1100px) {
+    .item {
+      grid-template-columns: 40px minmax(0, 1fr) minmax(0, 0.8fr) 164px;
+    }
+    .stack {
+      display: none;
+    }
+  }
+  @media (max-width: 720px) {
+    .item {
+      grid-template-columns: 32px minmax(0, 1fr);
+      align-items: start;
+      row-gap: 10px;
+    }
+    .kind {
+      grid-column: 2;
+      grid-row: 2;
+      font-size: 13px;
+      color: var(--mut);
+    }
+    .act {
+      grid-column: 2 / -1;
+      grid-row: 3;
+      justify-content: space-between;
+    }
+    .go {
+      display: none;
+    }
+    .act:not(:has(.live)) {
+      display: none;
+    }
+  }
+</style>

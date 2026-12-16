@@ -1,0 +1,298 @@
+---
+/** Página de un caso. La usan /trabajo/[slug] (español) y /en/work/[slug] (inglés). */
+import Base from '../layouts/Base.astro';
+import ProjectFeature from './ProjectFeature.astro';
+import { caseHref, localizePath, useT, type Locale } from '../i18n';
+import { slugOf, type Caso } from '../i18n/casos';
+
+interface Props {
+  caso: Caso;
+  next: Caso;
+  locale: Locale;
+}
+
+const { caso, next, locale } = Astro.props;
+const d = caso.data;
+const t = useT(locale).caso;
+const url = new URL(caseHref(slugOf(caso), locale), Astro.site).href;
+const author = { '@type': 'Person', name: 'Einer Mosquera', url: new URL(localizePath('/', locale), Astro.site).href };
+
+// Un proyecto desplegado se describe como aplicación; el resto, como obra creativa (proyecto de software).
+const jsonLd: Record<string, unknown> = d.demo
+  ? {
+      '@context': 'https://schema.org',
+      '@type': 'SoftwareApplication',
+      name: d.title,
+      description: d.lead,
+      url: d.demo,
+      applicationCategory: 'BusinessApplication',
+      operatingSystem: 'Web',
+      inLanguage: locale,
+      author,
+      mainEntityOfPage: url,
+      keywords: d.tags.join(', '),
+    }
+  : {
+      '@context': 'https://schema.org',
+      '@type': 'CreativeWork',
+      name: d.title,
+      headline: d.headline,
+      description: d.lead,
+      url,
+      inLanguage: locale,
+      author,
+      keywords: d.tags.join(', '),
+      ...(d.repo ? { codeRepository: d.repo } : {}),
+    };
+
+const blocks = [
+  { k: t.why, v: d.porque },
+  { k: t.how, steps: d.steps },
+  { k: t.built, v: d.como },
+  { k: t.result, v: d.resultado },
+];
+---
+
+<Base title={`${d.title} · Einer Mosquera`} description={d.lead} type="article" jsonLd={jsonLd}>
+  <article class="caso">
+    <ProjectFeature caso={caso} locale={locale} />
+
+    <dl class="wrap ficha" aria-label={t.sheet}>
+      {
+        d.ficha.map((f) => (
+          <div>
+            <dt>{f.label}</dt>
+            <dd>{f.value}</dd>
+          </div>
+        ))
+      }
+    </dl>
+
+    <section class="wrap blocks" aria-label={t.detail}>
+      {
+        blocks.map((b) => (
+          <div class="block" data-reveal>
+            <h2>{b.k}</h2>
+            {b.steps ? (
+              <div class="how-steps">
+                <svg class="spark" aria-hidden="true" />
+                <ol>
+                  {b.steps.map((st, i) => (
+                    <li data-node>
+                      <span class="sn">{String(i + 1).padStart(2, '0')}</span>
+                      {st}
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            ) : (
+              <p>{b.v}</p>
+            )}
+          </div>
+        ))
+      }
+    </section>
+
+    {
+      d.decisiones.length > 0 && (
+        <section class="wrap blocks adrs" aria-labelledby="adr-titulo">
+          <h2 id="adr-titulo" class="eyebrow">{t.adrs}</h2>
+          {d.decisiones.map((a) => (
+            <div class="block adr" data-reveal>
+              <div>
+                <span class="hud">
+                  {t.decision} {a.n}
+                </span>
+                <h3>{a.title}</h3>
+              </div>
+              <dl>
+                <div>
+                  <dt>{t.context}</dt>
+                  <dd>{a.contexto}</dd>
+                </div>
+                <div>
+                  <dt>{t.decision}</dt>
+                  <dd>{a.decision}</dd>
+                </div>
+                <div>
+                  <dt>{t.cost}</dt>
+                  <dd>{a.costo}</dd>
+                </div>
+              </dl>
+            </div>
+          ))}
+        </section>
+      )
+    }
+
+    {d.nota && <p class="wrap nota hud">{d.nota}</p>}
+
+    <a class="next" href={caseHref(slugOf(next), locale)}>
+      <span class="wrap">
+        <span class="hud">{t.next}</span>
+        <span class="t">
+          {next.data.title} <span aria-hidden="true">→</span>
+        </span>
+      </span>
+    </a>
+  </article>
+</Base>
+
+<script>
+  import { onPage } from '../lib/motion';
+  import { bullets } from '../lib/bullets';
+
+  // Los pasos de "Cómo funciona" se encienden sobre una línea recta al bajar.
+  onPage(() => {
+    const box = document.querySelector<HTMLElement>('.caso .how-steps');
+    if (!box) return;
+    return bullets(box, { start: 'top 80%', end: 'bottom 55%' });
+  });
+</script>
+
+<style>
+  .caso {
+    position: relative;
+  }
+  /* Ficha: datos en una fila, separados por líneas, igual que la ficha del inicio. */
+  .ficha {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    margin-top: clamp(24px, 4vw, 48px);
+    border-top: 1px solid var(--line-2);
+  }
+  .ficha > div {
+    padding: 18px clamp(14px, 1.6vw, 24px) 4px;
+  }
+  .ficha > div:first-child {
+    padding-left: 0;
+  }
+  .ficha > div + div {
+    border-left: 1px solid var(--line);
+  }
+  .ficha dt,
+  .adr dt {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--mut);
+  }
+  .ficha dd {
+    margin: 6px 0 0;
+    font-size: 15.5px;
+    line-height: 1.45;
+  }
+
+  /* Bloques del detalle: título a la izquierda, contenido a la derecha, una línea entre bloques. */
+  .blocks {
+    margin-top: clamp(72px, 10vw, 128px);
+  }
+  .block {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    gap: clamp(20px, 4vw, 64px);
+    padding: clamp(28px, 3.4vw, 44px) 0;
+    border-top: 1px solid var(--line-2);
+  }
+  .block:last-child {
+    border-bottom: 1px solid var(--line-2);
+  }
+  .block h2 {
+    margin: 0;
+    font-size: clamp(22px, 2vw, 28px);
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+  }
+  .block p {
+    margin: 0;
+    max-width: 40em;
+    font-size: 17.5px;
+    line-height: 1.65;
+    color: var(--ink-2);
+  }
+  .how-steps {
+    position: relative;
+    padding-left: 28px;
+  }
+  .how-steps ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 14px;
+  }
+  .how-steps li {
+    font-size: 17px;
+    line-height: 1.55;
+    color: var(--ink-2);
+  }
+  .sn {
+    margin-right: 10px;
+    font-family: var(--mono);
+    font-size: 12.5px;
+    color: var(--mut);
+  }
+  .adrs > h2 {
+    margin: 0 0 20px;
+    font-weight: 400;
+  }
+  .adr h3 {
+    margin: 8px 0 0;
+    font-size: clamp(20px, 1.8vw, 26px);
+    font-weight: 500;
+    line-height: 1.25;
+    letter-spacing: -0.015em;
+  }
+  .adr dl {
+    display: grid;
+    gap: 16px;
+    margin: 0;
+  }
+  .adr dd {
+    margin: 4px 0 0;
+    font-size: 16.5px;
+    line-height: 1.6;
+    color: var(--ink-2);
+  }
+  .nota {
+    margin-top: 40px;
+    margin-bottom: 0;
+  }
+  .next {
+    position: relative;
+    display: block;
+    margin-top: clamp(80px, 10vw, 140px);
+    padding: 64px 0 88px;
+    border-top: 1px solid var(--line-2);
+    text-decoration: none;
+  }
+  .next .wrap {
+    display: grid;
+    gap: 10px;
+  }
+  .next .t {
+    font-size: clamp(28px, 3.4vw, 48px);
+    font-weight: 500;
+    line-height: 1.1;
+    letter-spacing: -0.025em;
+    transition:
+      color 0.4s,
+      transform 0.6s var(--ease-out);
+  }
+  .next:hover .t {
+    color: var(--ice);
+    transform: translateX(10px);
+  }
+  @media (max-width: 760px) {
+    .block {
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+    .ficha > div:nth-child(n) {
+      padding-left: 0;
+      border-left: 0;
+    }
+  }
+</style>

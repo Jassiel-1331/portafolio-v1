@@ -1,0 +1,24 @@
+---
+import { logo } from '../lib/logos';
+
+interface Props {
+  slug: string;
+  size?: number;
+  mono?: boolean;
+}
+const { slug, size = 20, mono = false } = Astro.props;
+const l = logo(slug);
+const fill = mono ? 'currentColor' : l.color;
+---
+
+{
+  l.path ? (
+    <svg class="logo" viewBox="0 0 24 24" width={size} height={size} aria-hidden="true">
+      <path d={l.path} fill={fill} />
+    </svg>
+  ) : (
+    <svg class="logo" viewBox="0 0 24 24" width={size} height={size} aria-hidden="true">
+      <rect x="1.5" y="5" width="21" height="14" rx="7" fill="none" stroke={fill} stroke-width="2.4" />
+    </svg>
+  )
+}
