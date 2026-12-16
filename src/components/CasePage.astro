@@ -1,13 +1,7 @@
 ---
 /** Página de un caso. La usan /trabajo/[slug] (español) y /en/work/[slug] (inglés). */
-import { render } from 'astro:content';
 import Base from '../layouts/Base.astro';
-import RuntimeMap from './mockups/RuntimeMap.svelte';
-import MissionLanes from './mockups/MissionLanes.svelte';
-import ErpSuite from './mockups/ErpSuite.svelte';
-import MobileTomas from './mockups/MobileTomas.svelte';
-import DataStory from './mockups/DataStory.svelte';
-import FinCore from './mockups/FinCore.svelte';
+import ProjectFeature from './ProjectFeature.astro';
 import { caseHref, localizePath, useT, type Locale } from '../i18n';
 import { slugOf, type Caso } from '../i18n/casos';
 
@@ -18,13 +12,12 @@ interface Props {
 }
 
 const { caso, next, locale } = Astro.props;
-const { Content } = await render(caso);
 const d = caso.data;
 const t = useT(locale).caso;
 const url = new URL(caseHref(slugOf(caso), locale), Astro.site).href;
 const author = { '@type': 'Person', name: 'Einer Mosquera', url: new URL(localizePath('/', locale), Astro.site).href };
 
-// FinCore es una aplicación desplegada; el resto se describe como obra creativa (proyecto de software).
+// Un proyecto desplegado se describe como aplicación; el resto, como obra creativa (proyecto de software).
 const jsonLd: Record<string, unknown> = d.demo
   ? {
       '@context': 'https://schema.org',
@@ -51,58 +44,66 @@ const jsonLd: Record<string, unknown> = d.demo
       keywords: d.tags.join(', '),
       ...(d.repo ? { codeRepository: d.repo } : {}),
     };
+
+const blocks = [
+  { k: t.why, v: d.porque },
+  { k: t.how, steps: d.steps },
+  { k: t.built, v: d.como },
+  { k: t.result, v: d.resultado },
+];
 ---
 
-
 <Base title={`${d.title} · Einer Mosquera`} description={d.lead} type="article" jsonLd={jsonLd}>
-  <article class="caso" data-mockup={d.mockup}>
-    <div class="grid-lines" aria-hidden="true"></div>
-    <header class="wrap head">
-      <a class="back" href={localizePath('/#proyectos', locale)}>{t.back}</a>
-      <p class="eyebrow">{d.kicker}</p>
-      <h1 data-reveal>{d.title}</h1>
-      <p class="lead" data-reveal data-delay="0.1">{d.lead}</p>
-    </header>
+  <article class="caso">
+    <ProjectFeature caso={caso} locale={locale} />
 
-    <div class="wrap shot" data-reveal data-delay="0.15" data-mockup={d.mockup} data-duration="16">
-      {d.mockup === 'runescope' && <RuntimeMap client:load />}
-      {d.mockup === 'mission' && <MissionLanes client:load />}
-      {d.mockup === 'erp' && <ErpSuite client:load />}
-      {d.mockup === 'datos' && <DataStory client:load />}
-      {d.mockup === 'fincore' && <FinCore client:load />}
-    </div>
-    {
-      d.mockup === 'erp' && (
-        <div class="wrap phone-row" data-reveal data-mockup="movil" data-duration="16">
-          <MobileTomas client:visible />
-        </div>
-      )
-    }
-
-    <section class="wrap ficha" aria-label={t.sheet}>
+    <dl class="wrap ficha" aria-label={t.sheet}>
       {
-        d.ficha.map((f, i) => (
-          <div data-reveal data-delay={i * 0.06}>
-            <span class="hud">{f.label}</span>
-            <p>{f.value}</p>
+        d.ficha.map((f) => (
+          <div>
+            <dt>{f.label}</dt>
+            <dd>{f.value}</dd>
+          </div>
+        ))
+      }
+    </dl>
+
+    <section class="wrap blocks" aria-label={t.detail}>
+      {
+        blocks.map((b) => (
+          <div class="block" data-reveal>
+            <h2>{b.k}</h2>
+            {b.steps ? (
+              <div class="how-steps">
+                <svg class="spark" aria-hidden="true" />
+                <ol>
+                  {b.steps.map((st, i) => (
+                    <li data-node>
+                      <span class="sn">{String(i + 1).padStart(2, '0')}</span>
+                      {st}
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            ) : (
+              <p>{b.v}</p>
+            )}
           </div>
         ))
       }
     </section>
 
-    <section class="wrap prose">
-      <Content />
-    </section>
-
     {
       d.decisiones.length > 0 && (
-        <section class="wrap adrs" aria-labelledby="adr-titulo">
+        <section class="wrap blocks adrs" aria-labelledby="adr-titulo">
           <h2 id="adr-titulo" class="eyebrow">{t.adrs}</h2>
           {d.decisiones.map((a) => (
-            <div class="adr" data-reveal>
+            <div class="block adr" data-reveal>
               <div>
-                <span class="hud">{t.decision} {a.n}</span>
-                <h3 class="serif">{a.title}</h3>
+                <span class="hud">
+                  {t.decision} {a.n}
+                </span>
+                <h3>{a.title}</h3>
               </div>
               <dl>
                 <div>
@@ -124,196 +125,174 @@ const jsonLd: Record<string, unknown> = d.demo
       )
     }
 
-    {
-      (d.repo || d.nota || d.demo) && (
-        <section class="wrap extra" data-reveal>
-          {d.demo && (
-            <a class="btn" href={d.demo} target="_blank" rel="noopener">
-              {t.live} <span aria-hidden="true">↗</span>
-            </a>
-          )}
-          {d.repo && (
-            <a class="btn" href={d.repo} target="_blank" rel="noopener">
-              {t.repo} <span aria-hidden="true">↗</span>
-            </a>
-          )}
-          {d.nota && <p class="hud">{d.nota}</p>}
-        </section>
-      )
-    }
+    {d.nota && <p class="wrap nota hud">{d.nota}</p>}
 
     <a class="next" href={caseHref(slugOf(next), locale)}>
       <span class="wrap">
         <span class="hud">{t.next}</span>
-        <span class="serif t">{next.data.title} <span aria-hidden="true">→</span></span>
+        <span class="t">
+          {next.data.title} <span aria-hidden="true">→</span>
+        </span>
       </span>
     </a>
   </article>
 </Base>
 
+<script>
+  import { onPage } from '../lib/motion';
+  import { bullets } from '../lib/bullets';
+
+  // Los pasos de "Cómo funciona" se encienden sobre una línea recta al bajar.
+  onPage(() => {
+    const box = document.querySelector<HTMLElement>('.caso .how-steps');
+    if (!box) return;
+    return bullets(box, { start: 'top 80%', end: 'bottom 55%' });
+  });
+</script>
 
 <style>
-  .phone-row {
-    display: flex;
-    justify-content: center;
-    margin-top: 56px;
-  }
   .caso {
     position: relative;
-    padding-top: 120px;
   }
-  .head {
-    position: relative;
-  }
-  .back {
-    display: inline-block;
-    margin-bottom: 40px;
-    font-size: 14px;
-    color: var(--mut);
-    text-decoration: none;
-    transition: color 0.3s;
-  }
-  .back:hover {
-    color: var(--ink);
-  }
-  .lbl {
-    margin: 0;
-    color: var(--ice);
-  }
-  h1 {
-    margin: 10px 0 18px;
-    font-size: clamp(40px, 5.6vw, 76px);
-    font-weight: 600;
-    line-height: 1;
-    letter-spacing: -0.035em;
-  }
-  .line {
-    display: block;
-    overflow: hidden;
-    padding-bottom: 0.1em;
-  }
-  .line > span {
-    display: inline-block;
-  }
-  .lead {
-    max-width: 34em;
-    margin: 0;
-    font-size: clamp(18px, 1.6vw, 21px);
-    line-height: 1.5;
-    color: var(--ink-2);
-  }
-  .shot {
-    position: relative;
-    margin-top: clamp(56px, 8vw, 110px);
-    margin-bottom: 40px;
-    perspective: 1600px;
-  }
+  /* Ficha: datos en una fila, separados por líneas, igual que la ficha del inicio. */
   .ficha {
-    position: relative;
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 32px;
-    margin-top: 80px;
-    margin-bottom: 96px;
-  }
-  .ficha p {
-    margin: 8px 0 0;
-    font-size: 17px;
-  }
-  .prose {
-    position: relative;
-    max-width: calc(760px + 2 * var(--gutter));
-    margin-left: auto;
-    margin-right: auto;
-    font-size: 18px;
-    color: var(--ink-2);
-  }
-  .prose :global(h2) {
-    margin: 64px 0 14px;
-    font-family: var(--serif);
-    font-weight: 300;
-    font-size: clamp(30px, 3vw, 42px);
-    line-height: 1.1;
-    color: var(--ink);
-  }
-  .prose :global(h2:first-child) {
-    margin-top: 0;
-  }
-  .prose :global(p) {
-    margin: 0 0 1.1em;
-  }
-  .adrs {
-    position: relative;
-    margin-top: 120px;
-  }
-  .adrs > h2 {
-    margin: 0 0 24px;
-    font-weight: 400;
-    color: var(--ice);
-  }
-  .adr {
-    display: grid;
-    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
-    gap: 40px;
-    padding: 44px 0;
+    margin-top: clamp(24px, 4vw, 48px);
     border-top: 1px solid var(--line-2);
   }
+  .ficha > div {
+    padding: 18px clamp(14px, 1.6vw, 24px) 4px;
+  }
+  .ficha > div:first-child {
+    padding-left: 0;
+  }
+  .ficha > div + div {
+    border-left: 1px solid var(--line);
+  }
+  .ficha dt,
+  .adr dt {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--mut);
+  }
+  .ficha dd {
+    margin: 6px 0 0;
+    font-size: 15.5px;
+    line-height: 1.45;
+  }
+
+  /* Bloques del detalle: título a la izquierda, contenido a la derecha, una línea entre bloques. */
+  .blocks {
+    margin-top: clamp(72px, 10vw, 128px);
+  }
+  .block {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    gap: clamp(20px, 4vw, 64px);
+    padding: clamp(28px, 3.4vw, 44px) 0;
+    border-top: 1px solid var(--line-2);
+  }
+  .block:last-child {
+    border-bottom: 1px solid var(--line-2);
+  }
+  .block h2 {
+    margin: 0;
+    font-size: clamp(22px, 2vw, 28px);
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+  }
+  .block p {
+    margin: 0;
+    max-width: 40em;
+    font-size: 17.5px;
+    line-height: 1.65;
+    color: var(--ink-2);
+  }
+  .how-steps {
+    position: relative;
+    padding-left: 28px;
+  }
+  .how-steps ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 14px;
+  }
+  .how-steps li {
+    font-size: 17px;
+    line-height: 1.55;
+    color: var(--ink-2);
+  }
+  .sn {
+    margin-right: 10px;
+    font-family: var(--mono);
+    font-size: 12.5px;
+    color: var(--mut);
+  }
+  .adrs > h2 {
+    margin: 0 0 20px;
+    font-weight: 400;
+  }
   .adr h3 {
-    margin: 10px 0 0;
-    font-size: clamp(24px, 2.2vw, 32px);
-    line-height: 1.15;
+    margin: 8px 0 0;
+    font-size: clamp(20px, 1.8vw, 26px);
+    font-weight: 500;
+    line-height: 1.25;
+    letter-spacing: -0.015em;
   }
   .adr dl {
     display: grid;
-    gap: 18px;
+    gap: 16px;
     margin: 0;
-  }
-  .adr dt {
-    font-family: var(--mono);
-    font-size: 12px;
-    color: var(--mut);
   }
   .adr dd {
     margin: 4px 0 0;
-    font-size: 17px;
+    font-size: 16.5px;
+    line-height: 1.6;
+    color: var(--ink-2);
   }
-  .extra {
-    position: relative;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 24px;
-    margin-top: 72px;
-  }
-  .extra p {
-    margin: 0;
+  .nota {
+    margin-top: 40px;
+    margin-bottom: 0;
   }
   .next {
     position: relative;
     display: block;
-    margin-top: 140px;
-    padding: 72px 0 96px;
+    margin-top: clamp(80px, 10vw, 140px);
+    padding: 64px 0 88px;
+    border-top: 1px solid var(--line-2);
     text-decoration: none;
-    background: linear-gradient(180deg, transparent, rgb(62 123 255 / 0.1));
   }
   .next .wrap {
     display: grid;
     gap: 10px;
   }
   .next .t {
-    font-size: clamp(32px, 4vw, 56px);
-    line-height: 1;
-    letter-spacing: -0.02em;
-    transition: color 0.4s, transform 0.6s var(--ease-out);
+    font-size: clamp(28px, 3.4vw, 48px);
+    font-weight: 500;
+    line-height: 1.1;
+    letter-spacing: -0.025em;
+    transition:
+      color 0.4s,
+      transform 0.6s var(--ease-out);
   }
   .next:hover .t {
     color: var(--ice);
-    transform: translateX(12px);
+    transform: translateX(10px);
   }
   @media (max-width: 760px) {
-    .adr {
+    .block {
       grid-template-columns: 1fr;
-      gap: 18px;
+      gap: 14px;
+    }
+    .ficha > div:nth-child(n) {
+      padding-left: 0;
+      border-left: 0;
     }
   }
 </style>

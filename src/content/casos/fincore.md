@@ -24,12 +24,7 @@ ficha:
     value: Usuarios con cuenta, cada acceso queda registrado
   - label: Módulos
     value: Captura de datos, estados financieros, flujo de efectivo y razones
+porque: "Llevar un caso de análisis financiero de hojas de cálculo a un sistema donde los números cuadran siempre y cada estado sale de los mismos asientos."
+como: "La interfaz está hecha en Angular y el sistema está desplegado en Azure. Todo parte de los asientos por partida doble: el sistema valida que el debe sea igual al haber antes de guardar y, a partir de esos mismos asientos, calcula los estados financieros, el flujo de efectivo y las razones."
+resultado: "Un sistema desplegado que valida la partida doble, arma los estados financieros y compara la empresa con su industria."
 ---
-
-## El reto
-
-Llevar un caso de análisis financiero de hojas de cálculo a un sistema donde los números cuadran siempre y cada estado sale de los mismos asientos.
-
-## Resultado
-
-Un sistema desplegado que valida la partida doble, arma los estados financieros y compara la empresa con su industria.

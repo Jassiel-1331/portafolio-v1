@@ -1,7 +1,7 @@
 /*
   Tokens del portafolio.
-  Grafito, hueso y una luz azul hielo. Newsreader fina para hablar, Geist para la interfaz,
-  Geist Mono solo para etiquetas tipo HUD.
+  Grafito, hueso y una luz azul hielo. Una sola familia tipográfica, IBM Plex Sans,
+  con IBM Plex Mono para etiquetas. Los mockups de las apps conservan su propia letra (Geist).
 */
 :root {
   --bg: #0b0c0e;
@@ -16,12 +16,13 @@
   --ice-2: #3e7bff;
   --warm: #ff7a45;
 
-  --serif: 'Newsreader', Georgia, serif;
-  --sans: 'Geist Variable', system-ui, sans-serif;
-  --mono: 'Geist Mono Variable', ui-monospace, monospace;
+  --sans: 'IBM Plex Sans Variable', 'IBM Plex Sans', system-ui, sans-serif;
+  --mono: 'IBM Plex Mono', ui-monospace, monospace;
+  /* Títulos: misma familia, peso medio. Se mantiene el nombre por compatibilidad. */
+  --serif: var(--sans);
 
   --gutter: max(5vw, 16px);
-  --max: 1240px;
+  --max: 1360px;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -68,8 +69,17 @@ button {
 }
 
 .serif {
-  font-family: var(--serif);
-  font-weight: 300;
+  font-family: var(--sans);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+/* Las apps de muestra conservan su propia tipografía, como en el producto real. */
+[data-mockup],
+.mock-font {
+  --sans: 'Geist Variable', system-ui, sans-serif;
+  --mono: 'Geist Mono Variable', ui-monospace, monospace;
+  font-family: var(--sans);
 }
 
 .hud {
@@ -148,13 +158,14 @@ html.motion [data-reveal] {
   flex-wrap: wrap;
   margin-bottom: clamp(36px, 5vw, 64px);
 }
-.section-head h2 {
+.section-head h2,
+.h2 {
   margin: 8px 0 0;
-  font-family: var(--serif);
-  font-weight: 300;
-  font-size: clamp(34px, 4vw, 56px);
-  line-height: 1.05;
-  letter-spacing: -0.01em;
+  font-family: var(--sans);
+  font-weight: 500;
+  font-size: clamp(32px, 3.6vw, 52px);
+  line-height: 1.08;
+  letter-spacing: -0.025em;
 }
 .section-head p {
   margin: 0;
@@ -177,4 +188,42 @@ html.lenis body {
 }
 .lenis [data-lenis-prevent] {
   overscroll-behavior: contain;
+}
+
+/* Viñetas que se encienden con el scroll (src/lib/bullets.ts): línea recta y puntos. */
+.spark {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.spark .seg {
+  fill: none;
+  stroke: var(--ice);
+  stroke-width: 1.5;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0.6;
+}
+.spark .halo {
+  fill: rgb(143 211 255 / 0);
+  transition: fill 0.4s;
+}
+.spark .core {
+  fill: var(--bg);
+  stroke: var(--mut);
+  stroke-width: 1.5;
+  transition:
+    fill 0.4s,
+    stroke 0.4s;
+}
+.spark .dot.on .halo {
+  fill: rgb(143 211 255 / 0.14);
+}
+.spark .dot.on .core {
+  fill: var(--ice);
+  stroke: var(--ice);
 }

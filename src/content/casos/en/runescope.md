@@ -42,16 +42,7 @@ decisiones:
     decision: Use the Dockerfile when there is one, and otherwise Railpack with a pinned version.
     costo: The build step needs internet access to resolve versions.
 nota: Private repository. I can walk you through it in an interview.
+porque: "Understanding someone else's system takes days: reading the code, guessing which service calls which, and setting up the environment by hand. Runescope cuts that down to pasting the repository URL."
+como: "The web app is built with Next.js. The API follows a hexagonal architecture in NestJS, so the domain doesn't depend on Docker, the database or GitHub. Long-running jobs (cloning, building, starting) are handled by a BullMQ worker on Redis, and state lives in PostgreSQL with Drizzle. Every important decision is documented in an ADR."
+resultado: "From a repository URL, the platform delivers the running environment and a map of how its parts talk to each other. Each Lab can be put through a ramp of virtual users with k6, and the results are overlaid on the map to show which call degrades first."
 ---
-
-## The problem
-
-Understanding someone else's system takes days: reading the code, guessing which service calls which, and setting up the environment by hand. Runescope cuts that down to pasting the repository URL.
-
-## How it's built
-
-The web app is built with Next.js. The API follows a hexagonal architecture in NestJS, so the domain doesn't depend on Docker, the database or GitHub. Long-running jobs (cloning, building, starting) are handled by a BullMQ worker on Redis, and state lives in PostgreSQL with Drizzle.
-
-## Load testing
-
-Each Lab can be put through a ramp of virtual users with k6. The results are overlaid on the map, so you can see which call degrades first.

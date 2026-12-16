@@ -42,16 +42,7 @@ decisiones:
     decision: Usar el Dockerfile si existe y, si no, Railpack con versión fijada.
     costo: La preparación necesita salir a internet para resolver versiones.
 nota: Repositorio privado. Puedo mostrarlo en una entrevista.
+porque: "Entender un sistema ajeno toma días: leer el código, adivinar qué servicio llama a cuál y montar el entorno a mano. Runescope reduce eso a pegar la URL del repositorio."
+como: "La web está hecha en Next.js. La API sigue arquitectura hexagonal en NestJS, de modo que el dominio no depende de Docker, de la base de datos ni de GitHub. Las tareas largas (clonar, construir, levantar) las procesa un worker con BullMQ sobre Redis, y el estado vive en PostgreSQL con Drizzle. Cada decisión importante quedó documentada en un ADR."
+resultado: "A partir de la URL de un repositorio, la plataforma entrega el entorno levantado y el mapa de cómo se comunican sus partes. Cada Lab puede someterse a una rampa de usuarios virtuales con k6, y el resultado se cruza con el mapa para ver qué llamada se degrada primero."
 ---
-
-## El problema
-
-Entender un sistema ajeno toma días: leer el código, adivinar qué servicio llama a cuál y montar el entorno a mano. Runescope reduce eso a pegar la URL del repositorio.
-
-## Cómo está construido
-
-La web está hecha en Next.js. La API sigue arquitectura hexagonal en NestJS, de modo que el dominio no depende de Docker, de la base de datos ni de GitHub. Las tareas largas (clonar, construir, levantar) las procesa un worker con BullMQ sobre Redis, y el estado vive en PostgreSQL con Drizzle.
-
-## Pruebas de carga
-
-Cada Lab puede someterse a una rampa de usuarios virtuales con k6. El resultado se cruza con el mapa: se ve qué llamada se degrada primero.

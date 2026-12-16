@@ -15,6 +15,9 @@ const casos = defineCollection({
     puntos: z.array(z.string()).default([]),
     tags: z.array(z.string()).default([]),
     resumen: z.string(),
+    porque: z.string(),
+    como: z.string(),
+    resultado: z.string(),
     ficha: z.array(z.object({ label: z.string(), value: z.string() })),
     decisiones: z
       .array(

@@ -26,12 +26,7 @@ ficha:
   - label: Assistant
     value: RAG with Ollama, running locally
 repo: https://github.com/Jassiel-1331/semestral-topicos-especiales
+porque: "Panama's economic data exists, but it's spread across spreadsheets and portals in different formats. The project brings it together into a single model and makes it queryable."
+como: "The data is pulled from INEC and the World Bank with Python scrapers, organized into a star schema and fed into machine learning models. The analysis is published in a 36-visual Power BI dashboard, and a RAG assistant runs locally on Ollama."
+resultado: "A dashboard to explore the data and an assistant that answers in plain language, always pointing to the table each figure comes from."
 ---
-
-## The challenge
-
-Panama's economic data exists, but it's spread across spreadsheets and portals in different formats. The project brings it together into a single model and makes it queryable.
-
-## Outcome
-
-A dashboard to explore the data and an assistant that answers in plain language, always pointing to the table each figure comes from.

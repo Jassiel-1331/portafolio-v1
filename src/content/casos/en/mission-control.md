@@ -26,12 +26,7 @@ ficha:
   - label: Isolation
     value: One git worktree per task
 repo: https://github.com/Jassiel-1331/orquestador-proyectos
+porque: "Coding assistants write fast, but left unchecked they end up mixing changes and breaking things. Mission Control gives them a process: each agent has a role, and no task reaches the main branch without going through tests, review and a person."
+como: "It's built in Go with Wails v3 and a Svelte 5 interface. Each task lives in its own git worktree, so several can move forward in parallel without stepping on each other. The state and the repositories stay on the user's machine, in SQLite, and an MCP server lets you plug in tools and agents."
+resultado: "A desktop app where every task goes through planning, coding, testing and review, and only reaches the main branch once a person approves it."
 ---
-
-## Why it exists
-
-Coding assistants write fast, but left unchecked they end up mixing changes and breaking things. Mission Control gives them a process: each agent has a role, and no task reaches the main branch without going through tests, review and a person.
-
-## Key decisions
-
-Each task lives in its own git worktree, so several can move forward in parallel without stepping on each other. The app is native, built with Wails, so the state and the repositories stay on the user's machine, in SQLite.

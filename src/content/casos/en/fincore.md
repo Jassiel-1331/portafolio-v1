@@ -24,12 +24,7 @@ ficha:
     value: Account-based sign-in, every access is logged
   - label: Modules
     value: Data entry, financial statements, cash flow and ratios
+porque: "Move a financial analysis case out of spreadsheets and into a system where the numbers always balance and every statement comes from the same journal entries."
+como: "The interface is built with Angular and the system is deployed on Azure. Everything starts from double-entry journal entries: the system checks that debits equal credits before saving, and computes the financial statements, cash flow and ratios from those same entries."
+resultado: "A deployed system that enforces double-entry bookkeeping, builds the financial statements and benchmarks the company against its industry."
 ---
-
-## The challenge
-
-Move a financial analysis case out of spreadsheets and into a system where the numbers always balance and every statement comes from the same journal entries.
-
-## Outcome
-
-A deployed system that enforces double-entry bookkeeping, builds the financial statements and benchmarks the company against its industry.

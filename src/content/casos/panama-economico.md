@@ -26,12 +26,7 @@ ficha:
   - label: Asistente
     value: RAG con Ollama, en local
 repo: https://github.com/Jassiel-1331/semestral-topicos-especiales
+porque: "Los datos económicos de Panamá existen, pero repartidos en hojas y portales con formatos distintos. El proyecto los junta en un solo modelo y los vuelve consultables."
+como: "Los datos se extraen del INEC y del Banco Mundial con scrapers en Python, se ordenan en un modelo estrella y alimentan modelos de machine learning. El análisis se publica en un tablero de Power BI con 36 visuales, y un asistente RAG corre en local con Ollama."
+resultado: "Un tablero para explorar y un asistente que responde en lenguaje natural, siempre indicando de qué tabla sale cada dato."
 ---
-
-## El reto
-
-Los datos económicos de Panamá existen, pero repartidos en hojas y portales con formatos distintos. El proyecto los junta en un solo modelo y los vuelve consultables.
-
-## Resultado
-
-Un tablero para explorar y un asistente que responde en lenguaje natural, siempre indicando de qué tabla sale cada dato.

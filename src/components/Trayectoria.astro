@@ -1,7 +1,7 @@
 ---
 /**
- * Trayectoria como un historial de git: la rama principal es la formación y el trabajo;
- * los proyectos salen en una rama lateral y vuelven a unirse. La línea se enciende con el scroll.
+ * Trayectoria como una línea de tiempo recta: cada hito es una viñeta sobre la misma línea,
+ * que se enciende con el scroll.
  */
 import { caseHref, useT, type Locale } from '../i18n';
 
@@ -18,7 +18,7 @@ const hitos = t.hitos.map((h) => ({ ...h, href: h.slug ? caseHref(h.slug, locale
   <div class="wrap about">
     <div class="intro">
       <p class="eyebrow" data-reveal>{t.eyebrow}</p>
-      <h2 data-reveal>{t.title}</h2>
+      <h2 class="h2" data-reveal>{t.title}</h2>
       <p class="bio" data-reveal>{t.bio}</p>
       <ul class="traits" data-reveal>
         {t.traits.map((tr) => <li><b>{tr.b}</b>{tr.rest}</li>)}
@@ -30,7 +30,7 @@ const hitos = t.hitos.map((h) => ({ ...h, href: h.slug ? caseHref(h.slug, locale
         <ol>
         {
           hitos.map((h) => (
-            <li class:list={[`lane-${h.lane}`, { now: h.now }]} data-lane={h.lane}>
+            <li class:list={['lane-0', { now: h.now }]} data-lane="0">
               <span class="dot" aria-hidden="true" />
               <div class="body">
                 <span class="when">{h.when}</span>

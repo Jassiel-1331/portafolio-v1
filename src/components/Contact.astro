@@ -21,7 +21,7 @@ const year = new Date().getFullYear();
     <div class="cols">
       <div class="left">
         <p class="eyebrow">{t.eyebrow}</p>
-        <h2 id="contacto-titulo" class="serif" data-reveal>{t.title}</h2>
+        <h2 id="contacto-titulo" class="h2" data-reveal>{t.title}</h2>
         <p class="lead" data-reveal>
           {t.lead}
         </p>
@@ -34,10 +34,18 @@ const year = new Date().getFullYear();
               </div>
             )
           }
-          <div>
-            <dt class="hud">{t.code}</dt>
-            <dd><a href="https://github.com/Jassiel-1331" rel="me noopener" target="_blank">github.com/Jassiel-1331</a></dd>
-          </div>
+          {
+            dict.hero.github.map((g) => (
+              <div>
+                <dt class="hud">{g.label}</dt>
+                <dd>
+                  <a href={`https://github.com/${g.user}`} rel="me noopener" target="_blank">
+                    github.com/{g.user}
+                  </a>
+                </dd>
+              </div>
+            ))
+          }
           {
             linkedin && (
               <div>
@@ -92,10 +100,7 @@ const year = new Date().getFullYear();
     gap: clamp(40px, 6vw, 96px);
   }
   h2 {
-    margin: 18px 0 24px;
-    font-size: clamp(48px, 5.4vw, 84px);
-    line-height: 0.95;
-    letter-spacing: -0.03em;
+    margin: 8px 0 20px;
   }
   .line {
     display: block;

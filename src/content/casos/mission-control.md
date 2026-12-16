@@ -26,12 +26,7 @@ ficha:
   - label: Aislamiento
     value: Un git worktree por tarea
 repo: https://github.com/Jassiel-1331/orquestador-proyectos
+porque: "Los asistentes de código escriben rápido, pero sin control terminan mezclando cambios y rompiendo cosas. Mission Control les pone un proceso: cada agente tiene un papel y ninguna tarea llega a la rama principal sin pasar por pruebas, revisión y una persona."
+como: "Está construida en Go con Wails v3 y una interfaz en Svelte 5. Cada tarea vive en su propio git worktree, así varias pueden avanzar en paralelo sin pisarse. El estado y los repositorios se quedan en la máquina de quien la usa, en SQLite, y un servidor MCP permite conectar herramientas y agentes."
+resultado: "Una app de escritorio donde cada tarea pasa por planificación, programación, pruebas y revisión, y solo llega a la rama principal cuando una persona la aprueba."
 ---
-
-## Por qué existe
-
-Los asistentes de código escriben rápido, pero sin control terminan mezclando cambios y rompiendo cosas. Mission Control les pone un proceso: cada agente tiene un papel y ninguna tarea llega a la rama principal sin pasar por pruebas, revisión y una persona.
-
-## Decisiones clave
-
-Cada tarea vive en su propio git worktree, así varias pueden avanzar en paralelo sin pisarse. La app es nativa con Wails, para que el estado y los repositorios se queden en la máquina de quien la usa, en SQLite.

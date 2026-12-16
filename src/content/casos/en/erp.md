@@ -27,12 +27,7 @@ ficha:
   - label: Infrastructure
     value: Docker, Oracle Linux and Tomcat
 nota: The screens on this page are a recreation with fictional data. The code and data belong to the company.
+porque: "The company runs its daily operations on this ERP: operations, CRM and finance. Every new module answers a concrete need from the people who enter orders or close the month."
+como: "A big part of the job isn't writing code: it's sitting down with the people who use the system and understanding what they actually need. Then I model the data and design the API in Spring Boot or NestJS on Oracle and MySQL, build the interface in Next.js, Angular or React Native, and take the change to production."
+resultado: "Modules in production on web and mobile, an inventory-count app with a barcode scanner, and an integrated chatbot that runs on local AI models, so the company's information never leaves its servers."
 ---
-
-## What I do
-
-I work on the operations, CRM and finance modules of an ERP the company uses every day. A big part of the job isn't writing code: it's sitting down with the people who enter orders or close the month and understanding what they actually need.
-
-## Also
-
-I integrated a chatbot that runs on local AI models, so the company's information never leaves its servers.

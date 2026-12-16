@@ -27,12 +27,7 @@ ficha:
   - label: Infraestructura
     value: Docker, Oracle Linux y Tomcat
 nota: Las pantallas de esta página son una recreación con datos ficticios. El código y los datos pertenecen a la empresa.
+porque: "La empresa opera a diario sobre este ERP: operaciones, CRM y finanzas. Cada módulo nuevo responde a una necesidad concreta de quien registra pedidos o cierra el mes."
+como: "Una parte importante del trabajo no es escribir código: es sentarme con quien usa el sistema y entender qué necesita de verdad. Después modelo los datos y diseño la API en Spring Boot o NestJS sobre Oracle y MySQL, construyo la interfaz en Next.js, Angular o React Native, y llevo el cambio a producción."
+resultado: "Módulos en producción en web y móvil, una app de tomas de inventario con escáner y un chatbot integrado que corre sobre modelos de IA locales, para que la información de la empresa no salga de sus servidores."
 ---
-
-## Qué hago
-
-Trabajo en módulos de operaciones, CRM y finanzas de un ERP que la empresa usa a diario. Una parte importante del trabajo no es escribir código: es sentarme con quien registra pedidos o cierra el mes y entender qué necesita de verdad.
-
-## Además
-
-Integré un chatbot que corre sobre modelos de IA locales, para que la información de la empresa no salga de sus servidores.

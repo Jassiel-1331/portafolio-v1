@@ -25,7 +25,7 @@ const person = {
   image: new URL(t.meta.ogImage, Astro.site).href,
   address: { '@type': 'PostalAddress', addressLocality: locale === 'es' ? 'Ciudad de Panamá' : 'Panama City', addressCountry: 'PA' },
   worksFor: { '@type': 'Organization', name: 'CPT-SOFT' },
-  sameAs: ['https://github.com/Jassiel-1331', ...(linkedin ? [linkedin] : [])],
+  sameAs: ['https://github.com/Jassiel-1331', 'https://github.com/emosquera-cmm', ...(linkedin ? [linkedin] : [])],
   knowsAbout: [
     'Full-stack development',
     'ERP',
