@@ -264,20 +264,6 @@ html.lenis body {
   }
 }
 
-/* Texto sobre el fondo de red: un halo oscuro suave para que las líneas no le quiten lectura. */
-.hero .body,
-.hero .facts,
-.feature .txt,
-.nf .wrap {
-  /* La red ya se desvanece bajo el texto; esto solo suma un poco de profundidad. */
-  text-shadow: 0 0 18px rgb(11 12 14 / 0.6);
-}
-.hero .btn,
-.feature .txt .btn,
-.nf .btn {
-  text-shadow: none;
-}
-
 /* Titulares con Archivo algo más ancha: letras más cuadradas y firmes. */
 h1,
 h2,

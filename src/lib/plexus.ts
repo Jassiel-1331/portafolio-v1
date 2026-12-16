@@ -163,27 +163,19 @@ export function plexus(
     canvas.width = Math.round(w * dpr);
     canvas.height = Math.round(h * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    net = build(opts.seed ?? 7, w / h);
+    rebuild();
     queue();
   };
 
-  const draw = (now: number) => {
-    raf = 0;
-    if (!w) return;
-    if (born === 0) born = now;
-    const t = still ? 1 : (now - born) / 1700;
-
-    // Avance del bloque por la pantalla: 0 al entrar arriba, 1 cuando sale por arriba.
-    const box = host.getBoundingClientRect();
-    const p = still ? 0 : Math.min(Math.max(-box.top / Math.max(box.height, 1), -0.6), 1);
-    const ay = -0.16 + p * 0.42; // giro horizontal
-    const ax = 0.05 + p * 0.22; // inclinación
-    const lift = p * h * 0.12; // la red sube más despacio que el contenido
+  /** Posición en pantalla de cada nodo para un avance de scroll p (giro leve en 3D). */
+  function project(p: number) {
+    const ay = -0.16 + p * 0.16; // giro horizontal
+    const ax = 0.05 + p * 0.08; // inclinación
+    const lift = p * h * 0.04; // la red sube un poco más despacio que el contenido
     const cy = Math.cos(ay), sy = Math.sin(ay), cx = Math.cos(ax), sx = Math.sin(ax);
     const depth = w * 0.45;
     const f = w * 1.3;
-
-    const pts = net.nodes.map((n) => {
+    return net.nodes.map((n) => {
       const X = (n.x - 0.5) * w;
       const Y = (n.y - 0.5) * h;
       const Z = n.z * depth;
@@ -196,6 +188,21 @@ export function plexus(
       const near = Math.min(Math.max(0.5 - z2 / (depth * 2), 0), 1);
       return { x: w / 2 + x1 * s, y: h / 2 + y1 * s - lift, s, near, n };
     });
+  }
+
+  const draw = (now: number) => {
+    raf = 0;
+    if (!w) return;
+    if (born === 0) born = now;
+    const t = still ? 1 : (now - born) / 1700;
+
+    // Avance del bloque por la pantalla: 0 al entrar arriba, 1 cuando sale por arriba.
+    const box = host.getBoundingClientRect();
+    const p = still ? 0 : Math.min(Math.max(-box.top / Math.max(box.height, 1), -0.6), 1);
+    const pts = project(p);
+    // Cajas de texto de este cuadro: las de la sección y la cabecera fija.
+    const zs = containers.length && bar ? zones.concat(boxesOf([bar])) : zones;
+    const fade = (d: number) => Math.min(Math.max((d - 6) / 18, 0), 1);
 
     ctx.clearRect(0, 0, w, h);
     ctx.lineCap = 'round';
@@ -205,7 +212,9 @@ export function plexus(
       const A = pts[e.a];
       const B = pts[e.b];
       const near = (A.near + B.near) / 2;
-      const alpha = e.o * (0.35 + near * 0.65) * 0.7;
+      const away = zs.length ? fade(segDist(A.x, A.y, B.x, B.y, zs)) : 1;
+      if (away <= 0) continue;
+      const alpha = e.o * (0.35 + near * 0.65) * 0.7 * away;
       ctx.strokeStyle = `rgb(${ink} / ${alpha.toFixed(3)})`;
       ctx.lineWidth = e.w * (0.65 + near * 0.55);
       ctx.beginPath();
@@ -217,77 +226,77 @@ export function plexus(
       if (!P.n.dot) continue;
       const k = ease((t - P.n.x * 0.7) / 0.6);
       if (k <= 0) continue;
+      const away = zs.length ? fade(pointDist(P.x, P.y, zs)) : 1;
+      if (away <= 0) continue;
       const r = (1.1 + P.near * 1.2) * k;
-      ctx.fillStyle = `rgb(${P.near > 0.62 ? tint : ink} / ${(0.45 + P.near * 0.5).toFixed(3)})`;
+      ctx.fillStyle = `rgb(${P.near > 0.62 ? tint : ink} / ${((0.45 + P.near * 0.5) * away).toFixed(3)})`;
       ctx.beginPath();
       ctx.arc(P.x, P.y, r, 0, Math.PI * 2);
       ctx.fill();
     }
-    clearText();
     // Mientras se dibuja la entrada, sigue pidiendo cuadros; después solo con el scroll.
     if (t < 1.6 && visible) queue();
   };
 
   /**
-   * Apaga la red detrás de cada línea de texto: borra con un borde difuso la caja de cada
-   * línea (no la del bloque entero), así las letras nunca quedan cruzadas por las líneas.
+   * La red no pasa nunca por detrás del texto: al crearla se quitan los nodos y las líneas que
+   * caen sobre una línea de texto (con margen), y mientras se mueve con el scroll se ocultan las
+   * pocas que se acercan.
    */
+  type Box = { l: number; t: number; r: number; b: number };
   const scope = canvas.closest('section') ?? host;
   const containers = opts.clear ? [...scope.querySelectorAll<HTMLElement>(opts.clear)] : [];
-  // La cabecera fija también queda encima de la red al inicio de la página.
   const bar = document.querySelector<HTMLElement>('#cabecera .bar');
-  if (containers.length && bar) containers.push(bar);
   const range = document.createRange();
-  // Máscara del texto a baja resolución: al ampliarla con suavizado, sus bordes quedan como un
-  // degradado largo y la red se desvanece poco a poco cerca de las letras, sin cortes rectos.
-  const S1 = 14; // reducción de la máscara base
-  const S2 = 4; // paso intermedio (dos ampliaciones suavizadas = borde más suave)
-  const small = document.createElement('canvas');
-  const mid = document.createElement('canvas');
-  const sg = small.getContext('2d')!;
-  const mg = mid.getContext('2d')!;
+  const MARGIN = 30;
+  let zones: Box[] = [];
 
-  function clearText() {
-    if (!containers.length || !w) return;
+  function boxesOf(els: HTMLElement[]): Box[] {
     const c = canvas.getBoundingClientRect();
-    const sw = Math.ceil(w / S1) + 2;
-    const sh = Math.ceil(h / S1) + 2;
-    if (small.width !== sw || small.height !== sh) [small.width, small.height] = [sw, sh];
-    const mw = Math.ceil(w / S2);
-    const mh = Math.ceil(h / S2);
-    if (mid.width !== mw || mid.height !== mh) [mid.width, mid.height] = [mw, mh];
-
-    sg.clearRect(0, 0, sw, sh);
-    sg.fillStyle = '#000';
-    let any = false;
-    for (const el of containers) {
+    const out: Box[] = [];
+    for (const el of els) {
       range.selectNodeContents(el);
       for (const r of range.getClientRects()) {
         if (r.width < 2 || r.height < 2) continue;
-        if (r.bottom < c.top || r.top > c.bottom) continue;
-        any = true;
-        const pad = Math.min(Math.max(r.height * 0.3, 6), 16);
-        sg.fillRect(
-          (r.left - c.left - pad) / S1,
-          (r.top - c.top - pad * 0.5) / S1,
-          (r.width + pad * 2) / S1,
-          (r.height + pad) / S1,
-        );
+        out.push({ l: r.left - c.left, t: r.top - c.top, r: r.right - c.left, b: r.bottom - c.top });
       }
     }
-    if (!any) return;
-    mg.clearRect(0, 0, mw, mh);
-    mg.imageSmoothingEnabled = true;
-    mg.imageSmoothingQuality = 'high';
-    mg.drawImage(small, 0, 0, sw * (S1 / S2), sh * (S1 / S2));
+    return out;
+  }
+  function pointDist(x: number, y: number, zs: Box[]) {
+    let m = Infinity;
+    for (const z of zs) {
+      const dx = Math.max(z.l - x, 0, x - z.r);
+      const dy = Math.max(z.t - y, 0, y - z.b);
+      m = Math.min(m, Math.hypot(dx, dy));
+      if (m === 0) break;
+    }
+    return m;
+  }
+  function segDist(ax: number, ay: number, bx: number, by: number, zs: Box[]) {
+    const n = Math.max(2, Math.ceil(Math.hypot(bx - ax, by - ay) / 12));
+    let m = Infinity;
+    for (let i = 0; i <= n && m > 0; i++) m = Math.min(m, pointDist(ax + ((bx - ax) * i) / n, ay + ((by - ay) * i) / n, zs));
+    return m;
+  }
 
-    const g = ctx!;
-    g.save();
-    g.globalCompositeOperation = 'destination-out';
-    g.imageSmoothingEnabled = true;
-    g.imageSmoothingQuality = 'high';
-    g.drawImage(mid, 0, 0, mw * S2, mh * S2);
-    g.restore();
+  /** Red nueva, sin lo que cae sobre el texto en la posición de reposo. */
+  function rebuild() {
+    net = build(opts.seed ?? 7, w / h);
+    if (!containers.length) return;
+    zones = boxesOf(containers);
+    const pts = project(0);
+    const dead = pts.map((P) => pointDist(P.x, P.y, zones) < MARGIN);
+    net.edges = net.edges.filter((e) => {
+      if (dead[e.a] || dead[e.b]) return false;
+      const A = pts[e.a];
+      const B = pts[e.b];
+      return segDist(A.x, A.y, B.x, B.y, zones) >= MARGIN;
+    });
+    const used = new Set(net.edges.flatMap((e) => [e.a, e.b]));
+    net.nodes.forEach((n, i) => {
+      if (dead[i] || !used.has(i)) n.dot = false;
+    });
   }
 
   function queue() {
@@ -303,8 +312,13 @@ export function plexus(
   ro.observe(canvas);
   window.addEventListener('scroll', queue, { passive: true });
   resize();
+  // El texto se mueve un poco en su entrada y puede cambiar al cargar la fuente: se vuelve a
+  // calcular la red con las cajas definitivas.
+  const settle = window.setTimeout(() => (rebuild(), queue()), 1300);
+  document.fonts?.ready.then(() => (rebuild(), queue()));
 
   return () => {
+    clearTimeout(settle);
     cancelAnimationFrame(raf);
     io.disconnect();
     ro.disconnect();
