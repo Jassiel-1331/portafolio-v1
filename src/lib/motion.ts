@@ -22,7 +22,7 @@ const raf = (t: number) => lenis?.raf(t * 1000);
  */
 function smooth() {
   if (lenis || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  lenis = new Lenis({ lerp: 0.085, wheelMultiplier: 0.9, anchors: { offset: -72 } });
+  lenis = new Lenis({ lerp: 0.085, wheelMultiplier: 0.9 });
   lenis.on('scroll', ScrollTrigger.update);
   gsap.ticker.add(raf);
   gsap.ticker.lagSmoothing(0);
@@ -118,6 +118,32 @@ function mockups() {
   });
   return () => off.forEach((fn) => fn());
 }
+
+/**
+ * Enlaces a una sección de la misma página (#inicio, /#servicios estando en el inicio, etc.):
+ * se resuelven aquí, con un desplazamiento suave hasta la sección, en lugar de pasar por el
+ * cambio de página de Astro, que con el scroll suave dejaba el desplazamiento a medias.
+ */
+const HEADER = 72;
+window.addEventListener(
+  'click',
+  (e) => {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const a = (e.target as Element | null)?.closest?.('a[href]') as HTMLAnchorElement | null;
+    if (!a || a.target === '_blank') return;
+    const url = new URL(a.href, location.href);
+    if (url.origin !== location.origin || url.pathname !== location.pathname || !url.hash) return;
+    const target = document.getElementById(decodeURIComponent(url.hash.slice(1)));
+    if (!target) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const top = target.id === 'inicio' ? 0 : target.getBoundingClientRect().top + scrollY - HEADER;
+    if (lenis) lenis.scrollTo(top, { duration: 1.1 });
+    else window.scrollTo({ top, behavior: reducedMotion() ? 'auto' : 'smooth' });
+    history.replaceState(history.state, '', url.hash === '#inicio' ? url.pathname : url.hash);
+  },
+  { capture: true },
+);
 
 /**
  * Lo que ya está en pantalla al llegar a una página se muestra tal cual, sin esperar al fundido:

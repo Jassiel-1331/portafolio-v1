@@ -1,6 +1,6 @@
 <script lang="ts">
   // Tarjeta del inicio: un cambio que recorre el camino completo, del requerimiento a producción.
-  // Avanza un paso cada poco tiempo y vuelve a empezar. Con movimiento reducido se muestra completa.
+  // Avanza un paso cada poco tiempo hasta completarse y queda así. Con movimiento reducido se muestra completa.
   interface Props {
     /** Textos de la tarjeta en el idioma de la página. */
     t: {
@@ -22,11 +22,16 @@
       shown = steps.length;
       return;
     }
+    // Recorre los pasos una sola vez y se queda completa: no vuelve a vaciarse.
     shown = 1;
     const id = window.setInterval(() => {
       if (paused) return;
-      shown = shown >= steps.length + 2 ? 1 : shown + 1;
-    }, 1400);
+      if (shown >= steps.length) {
+        window.clearInterval(id);
+        return;
+      }
+      shown += 1;
+    }, 900);
     return () => window.clearInterval(id);
   });
 

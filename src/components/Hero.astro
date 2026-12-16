@@ -106,21 +106,8 @@ const t = useT(locale).hero;
     };
     window.addEventListener('pointermove', onMove);
 
-    // En pantallas anchas, al bajar, la tarjeta se inclina hacia atrás y se desvanece sin invadir la sección siguiente.
-    const mm = gsap.matchMedia();
-    mm.add('(min-width: 861px)', () => {
-      gsap.to(card, {
-        rotationX: 18,
-        yPercent: -8,
-        opacity: 0,
-        ease: 'power1.in',
-        scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: 1 },
-      });
-    });
-
     return () => {
       done();
-      mm.revert();
       window.removeEventListener('pointermove', onMove);
     };
   });
