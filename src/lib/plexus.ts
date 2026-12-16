@@ -234,6 +234,9 @@ export function plexus(
    */
   const scope = canvas.closest('section') ?? host;
   const containers = opts.clear ? [...scope.querySelectorAll<HTMLElement>(opts.clear)] : [];
+  // La cabecera fija también queda encima de la red al inicio de la página.
+  const bar = document.querySelector<HTMLElement>('#cabecera .bar');
+  if (containers.length && bar) containers.push(bar);
   const range = document.createRange();
   function clearText() {
     if (!containers.length) return;
