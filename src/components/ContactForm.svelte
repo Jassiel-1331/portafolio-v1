@@ -51,6 +51,9 @@
           email: correo.trim(),
           mensaje: mensaje.trim(),
           _subject: t.subject.replace('{tipo}', tipo).replace('{nombre}', nombre.trim()),
+          // FormSubmit: correo en forma de tabla y respuesta directa al remitente.
+          _template: 'table',
+          _replyto: correo.trim(),
         }),
       });
       estado = r.ok ? 'ok' : 'error';
