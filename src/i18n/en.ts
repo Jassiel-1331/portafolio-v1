@@ -25,7 +25,7 @@ export const en: Dict = {
   hero: {
     headline: 'I build business systems, from the data model to production.',
     lead: 'Full-stack developer with a backend focus. I design APIs, model databases and build the interfaces that use them.',
-    who: 'Einer Mosquera · Full-stack developer · Available',
+    who: 'Full-stack developer · Available',
     ctaProjects: 'See projects',
     ctaContact: 'Get in touch',
     city: 'Panama City',

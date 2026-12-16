@@ -21,11 +21,12 @@ const t = useT(locale).hero;
 
   <div class="top">
     <div class="body">
+      <h1 class="name" data-in>Einer Mosquera</h1>
       <p class="who" data-in>
         <span class="dot" aria-hidden="true"></span>
         {t.who}
       </p>
-      <h1 class="title" data-in>{t.headline}</h1>
+      <p class="title" data-in>{t.headline}</p>
       <p class="lead" data-in>{t.lead}</p>
       <div class="ctas" data-in>
         <a class="btn" href="#proyectos">{t.ctaProjects}</a>
@@ -158,6 +159,15 @@ const t = useT(locale).hero;
     border-radius: 50%;
     background: #4ade80;
     box-shadow: 0 0 10px rgb(74 222 128 / 0.7);
+  }
+  /* El nombre, como firma: claramente visible, por debajo del titular en tamaño. */
+  .name {
+    margin: 0 0 14px;
+    font-size: clamp(28px, min(2.6vw, 5vh), 44px);
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    color: var(--ink);
   }
   .title {
     margin: 0;

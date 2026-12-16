@@ -23,7 +23,7 @@ export const es = {
   hero: {
     headline: 'Desarrollo sistemas empresariales, del modelo de datos a producción.',
     lead: 'Desarrollador full-stack con enfoque en backend. Diseño APIs, modelo bases de datos y construyo las interfaces que las usan.',
-    who: 'Einer Mosquera · Desarrollador full-stack · Disponible',
+    who: 'Desarrollador full-stack · Disponible',
     ctaProjects: 'Ver proyectos',
     ctaContact: 'Contactar',
     city: 'Ciudad de Panamá',
