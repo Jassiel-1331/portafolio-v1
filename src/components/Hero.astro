@@ -122,8 +122,8 @@ const t = useT(locale).hero;
     display: flex;
     flex-direction: column;
     justify-content: center;
-    gap: clamp(28px, 4.5vh, 56px);
-    padding: 104px var(--edge) 40px;
+    gap: clamp(24px, 3.6vh, 52px);
+    padding: 92px var(--edge) 32px;
     overflow: hidden;
   }
   .glow {
@@ -163,7 +163,7 @@ const t = useT(locale).hero;
   /* El nombre, como firma: claramente visible, por debajo del titular en tamaño. */
   .name {
     margin: 0 0 14px;
-    font-size: clamp(26px, min(2.3vw, 4.4vh), 38px);
+    font-size: clamp(24px, min(2.3vw, 4.1vh), 38px);
     font-weight: 600;
     line-height: 1.1;
     letter-spacing: -0.02em;
@@ -173,7 +173,7 @@ const t = useT(locale).hero;
   .title {
     margin: 0;
     max-width: 21ch;
-    font-size: clamp(34px, min(3.9vw, 6.6vh), 72px);
+    font-size: clamp(32px, min(3.9vw, 6.2vh), 72px);
     font-weight: 500;
     line-height: 1.06;
     letter-spacing: -0.03em;
@@ -182,7 +182,7 @@ const t = useT(locale).hero;
   }
   .lead {
     max-width: 38em;
-    margin: 24px 0 0;
+    margin: clamp(14px, 2.4vh, 24px) 0 0;
     font-size: clamp(16px, 1.1vw, 17px);
     line-height: 1.6;
     color: var(--mut);
@@ -191,14 +191,14 @@ const t = useT(locale).hero;
     display: flex;
     gap: 12px;
     flex-wrap: wrap;
-    margin-top: 36px;
+    margin-top: clamp(22px, 4vh, 36px);
   }
   .gh {
     list-style: none;
     display: flex;
     flex-wrap: wrap;
     gap: 8px 28px;
-    margin: 28px 0 0;
+    margin: clamp(18px, 3vh, 28px) 0 0;
     padding: 0;
   }
   .gh a {
