@@ -10,6 +10,7 @@ import ErpSuite from './mockups/ErpSuite.svelte';
 import MobileTomas from './mockups/MobileTomas.svelte';
 import DataStory from './mockups/DataStory.svelte';
 import FinCore from './mockups/FinCore.svelte';
+import Plexus from './Plexus.astro';
 import { localizePath, useT, type Locale } from '../i18n';
 import { slugOf, type Caso } from '../i18n/casos';
 
@@ -22,6 +23,8 @@ const d = caso.data;
 const dict = useT(locale);
 const t = dict.projects;
 const erp = d.mockup === 'erp';
+// Semilla distinta por sistema: cada caso tiene su propia red de fondo.
+const seed = [...d.mockup].reduce((n, ch) => n * 31 + ch.charCodeAt(0), 11) % 997;
 /** Color propio de cada proyecto para el fondo de su página (tomado de su interfaz). */
 const accent: Record<string, string> = {
   runescope: '34 211 238',
@@ -33,7 +36,7 @@ const accent: Record<string, string> = {
 ---
 
 <section class:list={['feature', { wide: erp }]} id="caso-destacado" style={`--accent: ${accent[d.mockup]}`}>
-  <div class="bg" aria-hidden="true"></div>
+  <div class="bg" aria-hidden="true"><Plexus seed={seed} /></div>
   <div class="in">
     <div class="txt">
       <a class="back" href={localizePath('/#proyectos', locale)}>{dict.caso.back}</a>
@@ -121,14 +124,8 @@ const accent: Record<string, string> = {
       radial-gradient(ellipse 45% 50% at 8% 0%, rgb(var(--accent) / 0.14), transparent 70%),
       linear-gradient(180deg, rgb(var(--accent) / 0.06) 0%, #0e1013 75%, var(--bg) 100%);
   }
-  .bg::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background-image: radial-gradient(rgb(236 235 230 / 0.12) 1px, transparent 1.3px);
-    background-size: 26px 26px;
-    -webkit-mask-image: radial-gradient(ellipse 75% 70% at 60% 40%, #000 10%, transparent 75%);
-    mask-image: radial-gradient(ellipse 75% 70% at 60% 40%, #000 10%, transparent 75%);
+  .bg {
+    --plexus-tint: var(--accent);
   }
   .feature {
     isolation: isolate;

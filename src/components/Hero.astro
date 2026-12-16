@@ -5,6 +5,7 @@
  */
 import DeployCard from './hero/DeployCard.svelte';
 import Logo from './Logo.astro';
+import Plexus from './Plexus.astro';
 import { useT, type Locale } from '../i18n';
 
 interface Props {
@@ -15,7 +16,7 @@ const t = useT(locale).hero;
 ---
 
 <section id="inicio" class="hero">
-  <div class="grid-lines" aria-hidden="true"></div>
+  <Plexus seed={7} />
   <div class="glow" aria-hidden="true"></div>
 
   <div class="top">
