@@ -24,7 +24,7 @@ const cols = [0, 1, 2].map((c) => t.items.map((s, i) => ({ s, i })).filter(({ i 
         cols.map((col) => (
           <ul class="col">
             {col.map(({ s, i }) => (
-              <li class="item">
+              <li class="item" style={`--i:${i}`}>
                 <span class="n">{pad(i + 1)}</span>
                 <h3>{s.title}</h3>
                 <p class="value">{s.value}</p>
@@ -266,7 +266,9 @@ const cols = [0, 1, 2].map((c) => t.items.map((s, i) => ({ s, i })).filter(({ i 
     .col {
       display: contents;
     }
+    /* Sin columnas, los servicios vuelven a su orden 01…06 (en el DOM van por columnas). */
     .item {
+      order: var(--i);
       padding: 28px 24px 36px 0;
     }
   }

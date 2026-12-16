@@ -71,7 +71,7 @@ export const es = {
       { lane: 1, when: 'En la carrera', t: 'Panamá Económico', d: 'Datos públicos, ML y un asistente RAG.', slug: 'panama-economico' },
       { lane: 0, when: 'Feb 2026', t: 'Desarrollador full-stack', org: 'CPT-SOFT', d: 'ERP en producción: operaciones, CRM y finanzas, en web y móvil.' },
       { lane: 1, when: 'Ago 2026', t: 'Runescope', d: 'Proyecto propio de observabilidad.', slug: 'runescope' },
-      { lane: 1, when: '2026', t: 'FinCore', d: 'Sistema contable desplegado en Azure.', slug: 'fincore' },
+      { lane: 1, when: 'Nov 2026', t: 'FinCore', d: 'Sistema contable desplegado en Azure.', slug: 'fincore' },
       { lane: 1, when: 'Dic 2026', t: 'Mission Control', d: 'Agentes de IA que programan; una persona decide.', slug: 'mission-control' },
       { lane: 0, when: 'Hoy', t: 'En titulación', d: 'Disponible para nuevas oportunidades.', now: true },
     ] as Hito[],
@@ -126,7 +126,7 @@ export const es = {
   projects: {
     eyebrow: 'Proyectos',
     title: 'Sistemas reales, en funcionamiento.',
-    lead: 'Abre un proyecto para ver la demo, cómo se construyó y por qué se hizo.',
+    lead: 'Abre un proyecto para ver cómo funciona, cómo se construyó y por qué se hizo.',
     tech: 'Tecnologías',
     viewCase: 'Ver proyecto',
     live: 'Ver en vivo',

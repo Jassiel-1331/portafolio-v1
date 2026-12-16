@@ -73,7 +73,7 @@ export const en: Dict = {
       { lane: 1, when: 'During my degree', t: 'Panamá Económico', d: 'Public data, ML and a RAG assistant.', slug: 'panama-economico' },
       { lane: 0, when: 'Feb 2026', t: 'Full-stack developer', org: 'CPT-SOFT', d: 'ERP in production: operations, CRM and finance, on web and mobile.' },
       { lane: 1, when: 'Aug 2026', t: 'Runescope', d: 'Personal observability project.', slug: 'runescope' },
-      { lane: 1, when: '2026', t: 'FinCore', d: 'Accounting system deployed on Azure.', slug: 'fincore' },
+      { lane: 1, when: 'Nov 2026', t: 'FinCore', d: 'Accounting system deployed on Azure.', slug: 'fincore' },
       { lane: 1, when: 'Dec 2026', t: 'Mission Control', d: 'AI agents that write code; a person decides.', slug: 'mission-control' },
       { lane: 0, when: 'Today', t: 'Finishing my degree', d: 'Open to new opportunities.', now: true },
     ],
@@ -128,7 +128,7 @@ export const en: Dict = {
   projects: {
     eyebrow: 'Projects',
     title: 'Real systems, up and running.',
-    lead: 'Open a project to see the demo, how it was built and why.',
+    lead: 'Open a project to see how it works, how it was built and why.',
     tech: 'Technologies',
     viewCase: 'View project',
     live: 'See it live',
