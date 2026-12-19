@@ -36,7 +36,7 @@ const accent: Record<string, string> = {
 ---
 
 <section class:list={['feature', { wide: erp }]} id="caso-destacado" style={`--accent: ${accent[d.mockup]}`}>
-  <div class="bg" aria-hidden="true"><Plexus seed={seed} clear=".txt" /></div>
+  <div class="bg" aria-hidden="true"><Plexus seed={seed} clear=".txt" avoid=".shot, .showcase" /></div>
   <div class="in">
     <div class="txt">
       <a class="back" href={localizePath('/#proyectos', locale)}>{dict.caso.back}</a>
