@@ -8,11 +8,13 @@ interface Props {
   class?: string;
   /** Selector de los bloques de texto de la sección bajo los que la red se apaga. */
   clear?: string;
+  /** Selector de bloques (tarjetas, capturas) que la red evita enteros al ubicar sus grupos. */
+  avoid?: string;
 }
-const { seed = 7, class: cls, clear } = Astro.props;
+const { seed = 7, class: cls, clear, avoid } = Astro.props;
 ---
 
-<canvas class:list={['plexus', cls]} data-plexus data-seed={seed} data-clear={clear} aria-hidden="true"></canvas>
+<canvas class:list={['plexus', cls]} data-plexus data-seed={seed} data-clear={clear} data-avoid={avoid} aria-hidden="true"></canvas>
 
 <script>
   import { onPage } from '../lib/motion';
@@ -20,7 +22,7 @@ const { seed = 7, class: cls, clear } = Astro.props;
 
   onPage(() => {
     const offs = [...document.querySelectorAll<HTMLCanvasElement>('canvas[data-plexus]')].map((c) =>
-      plexus(c, { seed: Number(c.dataset.seed) || 7, clear: c.dataset.clear }),
+      plexus(c, { seed: Number(c.dataset.seed) || 7, clear: c.dataset.clear, avoid: c.dataset.avoid }),
     );
     return () => offs.forEach((off) => off());
   });

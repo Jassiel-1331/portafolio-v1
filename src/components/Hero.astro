@@ -16,7 +16,7 @@ const t = useT(locale).hero;
 ---
 
 <section id="inicio" class="hero">
-  <Plexus seed={7} clear=".body, .facts" />
+  <Plexus seed={7} clear=".body, .facts" avoid="[data-card]" />
   <div class="glow" aria-hidden="true"></div>
 
   <div class="top">
@@ -95,7 +95,7 @@ const t = useT(locale).hero;
     // Entrada sobria: los bloques suben un poco, en orden; la tarjeta gira hasta su sitio.
     gsap
       .timeline({ delay: 0.1, defaults: { ease: 'power3.out' } })
-      .from('#inicio [data-in]', { y: 18, opacity: 0, duration: 0.8, stagger: 0.07 })
+      .from('#inicio [data-in]', { y: 18, opacity: 0, duration: 0.8, stagger: 0.07, clearProps: 'transform,opacity' })
       .from(card, { rotationY: -24, rotationX: 8, y: 30, opacity: 0, duration: 1.2, ease: 'expo.out' }, 0.15);
 
     // El giro de la tarjeta sigue al puntero, con poca amplitud.

@@ -53,10 +53,13 @@ const langs: Array<{ code: Locale; label: string; name: string }> = [
 
 <script>
   // La cabecera gana fondo al bajar, para que el texto no se mezcle con el contenido.
-  const top = document.querySelector<HTMLElement>('header.top');
-  const onScroll = () => top?.classList.toggle('solid', scrollY > 24);
+  // Se busca en cada llamada: al cambiar de idioma la cabecera se reemplaza por otra y una
+  // referencia guardada apuntaría a la vieja (la nueva se quedaba sin fondo al bajar).
+  const onScroll = () => document.getElementById('cabecera')?.classList.toggle('solid', scrollY > 24);
   addEventListener('scroll', onScroll, { passive: true });
+  document.addEventListener('astro:after-swap', onScroll);
   document.addEventListener('astro:page-load', onScroll);
+  onScroll();
 
   // La cabecera persiste entre páginas: el selector de idioma toma la ruta equivalente de <link rel="alternate">.
   document.addEventListener('astro:page-load', () => {

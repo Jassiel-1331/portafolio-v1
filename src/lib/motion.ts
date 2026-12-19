@@ -61,6 +61,9 @@ function reveals() {
         duration: 0.7,
         ease: 'power2.out',
         delay: Number(el.dataset.delay ?? 0),
+        // Al terminar no deja estilos sueltos en el DOM; data-shown mantiene el elemento visible.
+        onStart: () => el.setAttribute('data-shown', ''),
+        clearProps: 'transform,opacity',
         scrollTrigger: { trigger: el, start: 'top 90%', once: true },
       },
     );
@@ -164,6 +167,8 @@ function showVisible() {
 const caseSlug = (url: URL) => url.pathname.match(/\/(?:trabajo|work)\/([^/]+)/)?.[1];
 let fromCase: string | undefined;
 const nameTitle = (slug?: string) => {
+  // Solo un enlace lleva el nombre a la vez: los de visitas anteriores se limpian.
+  document.querySelectorAll<HTMLElement>('#proyectos a.open').forEach((a) => (a.style.viewTransitionName = ''));
   if (!slug) return;
   const a = document.querySelector<HTMLElement>(`#proyectos a.open[data-slug="${slug}"]`);
   if (a) a.style.viewTransitionName = `titulo-${slug}`;
@@ -192,7 +197,16 @@ document.addEventListener('astro:after-swap', () => {
   nameTitle(fromCase);
 });
 
-document.addEventListener('astro:page-load', () => {
+/**
+ * Arranque de cada página. En la primera carga se hace en cuanto el HTML y los scripts están listos
+ * (DOMContentLoaded), sin esperar a que bajen todas las imágenes: el evento astro:page-load de esa
+ * primera carga llega con `load`, a veces segundos después, y mientras tanto la red del fondo no se
+ * dibujaba y el inicio se mostraba, se ocultaba y volvía a entrar. En las navegaciones siguientes
+ * se arranca con astro:page-load, como siempre.
+ */
+let booted = false;
+function boot() {
+  booted = true;
   document.documentElement.classList.toggle('motion', !reducedMotion());
   showVisible();
   smooth();
@@ -207,4 +221,17 @@ document.addEventListener('astro:page-load', () => {
   const t = window.setTimeout(() => cleanups.push(mockups()), 300);
   cleanups.push(() => window.clearTimeout(t));
   document.fonts?.ready.then(() => ScrollTrigger.refresh());
+}
+
+document.addEventListener('astro:after-swap', () => {
+  booted = false;
 });
+document.addEventListener('astro:page-load', () => {
+  if (!booted) boot();
+});
+// Mientras se ejecutan los scripts de la página el estado ya es "interactive", pero aún faltan los
+// de otros componentes por registrar su código: DOMContentLoaded llega justo después de todos.
+// Si ya pasó, astro:page-load (con `load`) hace el arranque.
+document.addEventListener('DOMContentLoaded', () => booted || boot(), { once: true });
+// Las imágenes que llegan tarde cambian alturas: se recalculan los disparadores del scroll.
+addEventListener('load', () => ScrollTrigger.refresh(), { once: true });
