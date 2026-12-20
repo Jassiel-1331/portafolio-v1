@@ -1,18 +1,22 @@
 ---
 /**
  * Fondo de red (plexus) que reemplaza la cuadrícula de puntos. Ocupa todo su contenedor
- * (que debe ser `position: relative`) y gira levemente con el scroll.
+ * (que debe ser `position: relative`) y sube un poco más despacio que el contenido al hacer scroll.
  */
 interface Props {
   seed?: number;
   class?: string;
   /** Selector de los bloques de texto de la sección bajo los que la red se apaga. */
   clear?: string;
+  /** Selector de bloques (tarjetas, capturas) que la red evita enteros al ubicar sus grupos. */
+  avoid?: string;
+  /** Punto donde la red es más intensa, en fracciones del ancho y del alto ("0.8,0.2"). */
+  anchor?: string;
 }
-const { seed = 7, class: cls, clear } = Astro.props;
+const { seed = 7, class: cls, clear, avoid, anchor } = Astro.props;
 ---
 
-<canvas class:list={['plexus', cls]} data-plexus data-seed={seed} data-clear={clear} aria-hidden="true"></canvas>
+<canvas class:list={['plexus', cls]} data-plexus data-seed={seed} data-clear={clear} data-avoid={avoid} data-anchor={anchor} aria-hidden="true"></canvas>
 
 <script>
   import { onPage } from '../lib/motion';
@@ -20,7 +24,12 @@ const { seed = 7, class: cls, clear } = Astro.props;
 
   onPage(() => {
     const offs = [...document.querySelectorAll<HTMLCanvasElement>('canvas[data-plexus]')].map((c) =>
-      plexus(c, { seed: Number(c.dataset.seed) || 7, clear: c.dataset.clear }),
+      plexus(c, {
+        seed: Number(c.dataset.seed) || 7,
+        clear: c.dataset.clear,
+        avoid: c.dataset.avoid,
+        anchor: c.dataset.anchor,
+      }),
     );
     return () => offs.forEach((off) => off());
   });
@@ -34,18 +43,8 @@ const { seed = 7, class: cls, clear } = Astro.props;
     height: 100%;
     pointer-events: none;
     display: block;
-    /* Se apaga hacia abajo y deja un hueco más tenue detrás del texto de la izquierda. */
-    -webkit-mask-image: linear-gradient(180deg, rgb(0 0 0 / 0.25) 0, #000 110px, #000 55%, transparent 96%),
-      radial-gradient(ellipse 38% 46% at 22% 52%, rgb(0 0 0 / 0.35), #000 100%);
-    -webkit-mask-composite: source-in;
-    mask-image: linear-gradient(180deg, rgb(0 0 0 / 0.25) 0, #000 110px, #000 55%, transparent 96%),
-      radial-gradient(ellipse 38% 46% at 22% 52%, rgb(0 0 0 / 0.35), #000 100%);
-    mask-composite: intersect;
-  }
-  @media (max-width: 720px) {
-    .plexus {
-      -webkit-mask-image: linear-gradient(180deg, rgb(0 0 0 / 0.25) 0, #000 90px, #000 20%, transparent 42%);
-      mask-image: linear-gradient(180deg, rgb(0 0 0 / 0.25) 0, #000 90px, #000 20%, transparent 42%);
-    }
+    /* Solo un paso suave al fondo por abajo: la forma de la malla la decide el propio dibujo. */
+    -webkit-mask-image: linear-gradient(180deg, #000 72%, transparent 100%);
+    mask-image: linear-gradient(180deg, #000 72%, transparent 100%);
   }
 </style>

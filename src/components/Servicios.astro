@@ -75,6 +75,7 @@ const cols = [0, 1, 2].map((c) => t.items.map((s, i) => ({ s, i })).filter(({ i 
         stagger: 0.08,
         duration: 0.8,
         ease: 'power3.out',
+        clearProps: 'transform,opacity',
         scrollTrigger: { trigger: sec, start: 'top 65%', once: true },
       });
       gsap.utils.toArray<HTMLElement>('#servicios .item, #servicios .how').forEach((el, i) => {
@@ -85,6 +86,7 @@ const cols = [0, 1, 2].map((c) => t.items.map((s, i) => ({ s, i })).filter(({ i 
           duration: 0.9,
           delay: el.classList.contains('item') ? (i % 3) * 0.08 : 0,
           ease: 'power3.out',
+          clearProps: 'transform,opacity,--draw',
           scrollTrigger: { trigger: el, start: 'top 90%', once: true },
         });
       });
