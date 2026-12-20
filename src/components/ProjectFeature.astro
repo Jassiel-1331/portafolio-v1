@@ -1,0 +1,293 @@
+---
+/**
+ * Presentación completa de un proyecto, al abrir su página: texto con viñetas que se encienden
+ * con el scroll y, al lado, la demo del sistema que se mueve sola. El ERP se muestra como una
+ * composición fija de producto (escritorio con el teléfono delante).
+ */
+import RuntimeMap from './mockups/RuntimeMap.svelte';
+import MissionLanes from './mockups/MissionLanes.svelte';
+import ErpSuite from './mockups/ErpSuite.svelte';
+import MobileTomas from './mockups/MobileTomas.svelte';
+import DataStory from './mockups/DataStory.svelte';
+import FinCore from './mockups/FinCore.svelte';
+import Plexus from './Plexus.astro';
+import { localizePath, useT, type Locale } from '../i18n';
+import { slugOf, type Caso } from '../i18n/casos';
+
+interface Props {
+  caso: Caso;
+  locale: Locale;
+}
+const { caso, locale } = Astro.props;
+const d = caso.data;
+const dict = useT(locale);
+const t = dict.projects;
+const erp = d.mockup === 'erp';
+// Semilla distinta por sistema: cada caso tiene su propia red de fondo.
+const seed = [...d.mockup].reduce((n, ch) => n * 31 + ch.charCodeAt(0), 11) % 997;
+/** Color propio de cada proyecto para el fondo de su página (tomado de su interfaz). */
+const accent: Record<string, string> = {
+  runescope: '34 211 238',
+  fincore: '59 130 246',
+  mission: '139 92 246',
+  erp: '20 184 166',
+  datos: '245 158 11',
+};
+---
+
+<section class:list={['feature', { wide: erp }]} id="caso-destacado" style={`--accent: ${accent[d.mockup]}`}>
+  <div class="bg" aria-hidden="true"><Plexus seed={seed} clear=".txt" avoid=".shot, .showcase" anchor={erp ? '0.86,0.5' : '0.68,0.5'} /></div>
+  <div class="in">
+    <div class="txt">
+      <a class="back" href={localizePath('/#proyectos', locale)}>{dict.caso.back}</a>
+      <p class="kicker">{d.kicker}</p>
+      <h1><span class="ttl" style={`view-transition-name: titulo-${slugOf(caso)}`}>{d.title}</span></h1>
+      <p class="sum">{d.lead}</p>
+      <div class="list">
+        <svg class="spark" aria-hidden="true"></svg>
+        <ul class="pts">
+          {d.puntos.map((p) => <li data-node>{p}</li>)}
+        </ul>
+      </div>
+      <ul class="tags" aria-label={t.tech}>
+        {d.tags.map((tg) => <li>{tg}</li>)}
+      </ul>
+      {
+        (d.demo || d.repo) && (
+          <div class="links">
+            {d.demo && (
+              <a class="btn" href={d.demo} target="_blank" rel="noopener">
+                <span class="pulse" aria-hidden="true" /> {dict.caso.live} <span aria-hidden="true">↗</span>
+              </a>
+            )}
+            {d.repo && (
+              <a class:list={['btn', { ghost: d.demo }]} href={d.repo} target="_blank" rel="noopener">
+                {dict.caso.repo} <span aria-hidden="true">↗</span>
+              </a>
+            )}
+          </div>
+        )
+      }
+    </div>
+
+    {
+      !erp && (
+        <div class="shot">
+          <div class="screen" data-mockup={d.mockup} data-duration="20">
+            {d.mockup === 'runescope' && <RuntimeMap client:load />}
+            {d.mockup === 'mission' && <MissionLanes client:load />}
+            {d.mockup === 'datos' && <DataStory client:load />}
+            {d.mockup === 'fincore' && <FinCore client:load />}
+          </div>
+        </div>
+      )
+    }
+  </div>
+
+  {
+    erp && (
+      <div class="showcase mock-font">
+        <div class="desk">
+          <ErpSuite client:load at={0.2499} />
+        </div>
+        <div class="handset">
+          <MobileTomas client:load at={0.3999} caption="" width="clamp(200px, 17vw, 260px)" />
+        </div>
+      </div>
+    )
+  }
+</section>
+
+<script>
+  import { onPage } from '../lib/motion';
+  import { bullets } from '../lib/bullets';
+
+  onPage(() => {
+    const sec = document.getElementById('caso-destacado');
+    if (!sec) return;
+    const list = sec.querySelector<HTMLElement>('.list')!;
+    // Las viñetas se encienden en la primera mitad de pantalla que se baja.
+    const off = bullets(list, { trigger: sec, start: 'top top+=60', end: () => `+=${innerHeight * 0.45}` });
+    return off;
+  });
+</script>
+
+<style>
+  /* Fondo de la página del proyecto: luz con el color del sistema, puntos finos y un paso suave al negro. */
+  .bg {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(ellipse 60% 70% at 72% 55%, rgb(var(--accent) / 0.3), transparent 70%),
+      radial-gradient(ellipse 45% 50% at 8% 0%, rgb(var(--accent) / 0.14), transparent 70%),
+      linear-gradient(180deg, rgb(var(--accent) / 0.06) 0%, #0e1013 75%, var(--bg) 100%);
+  }
+  .bg {
+    --plexus-tint: var(--accent);
+  }
+  .feature {
+    isolation: isolate;
+    border-bottom: 1px solid var(--line);
+    position: relative;
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 96px 0 clamp(48px, 8vh, 96px);
+  }
+  .in {
+    width: 100%;
+    max-width: var(--max);
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    gap: clamp(32px, 4vw, 80px);
+    align-items: center;
+    padding: 0 var(--gutter);
+  }
+  .back {
+    display: inline-block;
+    margin-bottom: 32px;
+    font-size: 14px;
+    color: var(--mut);
+    text-decoration: none;
+    transition: color 0.3s;
+  }
+  .back:hover {
+    color: var(--ink);
+  }
+  .kicker {
+    margin: 0;
+    font-family: var(--mono);
+    font-size: 12.5px;
+    color: var(--ice);
+  }
+  .ttl {
+    display: inline-block;
+  }
+  h1 {
+    margin: 10px 0 14px;
+    font-size: clamp(34px, 3.4vw, 54px);
+    font-weight: 500;
+    line-height: 1.06;
+    letter-spacing: -0.03em;
+  }
+  .sum {
+    margin: 0;
+    color: var(--ink-2);
+    font-size: 17px;
+    line-height: 1.6;
+  }
+  .list {
+    position: relative;
+    margin-top: 24px;
+    padding-left: 28px;
+  }
+  .pts {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 12px;
+  }
+  .pts li {
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--mut);
+  }
+  .tags {
+    list-style: none;
+    margin: 22px 0 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .tags li {
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgb(236 235 230 / 0.06);
+    font-size: 12.5px;
+    color: var(--ink-2);
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 28px;
+  }
+  .pulse {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #22c55e;
+  }
+  .screen {
+    width: 100%;
+    max-width: calc((100svh - 200px) * 1.6);
+    margin-inline: auto;
+  }
+
+  /* ERP: texto arriba a dos columnas y debajo la composición de producto. */
+  .wide .in {
+    grid-template-columns: 1fr;
+  }
+  .wide .txt {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    column-gap: clamp(32px, 5vw, 96px);
+    align-items: start;
+  }
+  .wide .txt > :global(*) {
+    grid-column: 1;
+  }
+  .wide .txt > .list {
+    grid-column: 2;
+    grid-row: 2 / span 4;
+    align-self: center;
+    margin-top: 0;
+  }
+  .showcase {
+    position: relative;
+    width: 100%;
+    max-width: var(--max);
+    margin: clamp(40px, 6vh, 64px) auto 0;
+    padding: 0 calc(var(--gutter) + clamp(120px, 12vw, 210px)) clamp(28px, 4vw, 56px) var(--gutter);
+  }
+  .desk {
+    filter: drop-shadow(0 40px 70px rgb(0 0 0 / 0.55));
+  }
+  .handset {
+    position: absolute;
+    right: var(--gutter);
+    z-index: 1;
+    bottom: 0;
+    filter: drop-shadow(0 30px 50px rgb(0 0 0 / 0.7));
+  }
+
+  @media (max-width: 960px) {
+    .feature {
+      min-height: 0;
+    }
+    .in {
+      grid-template-columns: 1fr;
+    }
+    .wide .txt {
+      display: block;
+    }
+    .wide .txt > .list {
+      margin-top: 24px;
+    }
+    .showcase {
+      padding: 0 var(--gutter);
+    }
+    .handset {
+      position: static;
+      display: flex;
+      justify-content: center;
+      margin-top: 28px;
+    }
+  }
+</style>

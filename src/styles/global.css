@@ -1,0 +1,274 @@
+/*
+  Tokens del portafolio.
+  Grafito, hueso y una luz azul hielo. Una sola familia tipográfica, Archivo (un poco ensanchada en titulares),
+  con IBM Plex Mono para etiquetas. Los mockups de las apps conservan su propia letra (Geist).
+*/
+:root {
+  --bg: #0b0c0e;
+  --bg-2: #111317;
+  --bg-3: #16191d;
+  --ink: #ecebe6;
+  --ink-2: #cfcfca;
+  --mut: #9a9c9f;
+  --line: rgb(236 235 230 / 0.08);
+  --line-2: rgb(236 235 230 / 0.14);
+  --ice: #8fd3ff;
+  --ice-2: #3e7bff;
+  --warm: #ff7a45;
+
+  --sans: 'Archivo Variable', system-ui, sans-serif;
+  /* Borde de las bandas a todo el ancho (cabecera e inicio). */
+  --edge: clamp(20px, 4vw, 72px);
+  --mono: 'IBM Plex Mono', ui-monospace, monospace;
+  /* Títulos: misma familia, peso medio. Se mantiene el nombre por compatibilidad. */
+  --serif: var(--sans);
+
+  --gutter: max(5vw, 16px);
+  --max: 1360px;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+html {
+  scroll-padding-top: 88px;
+  background: var(--bg);
+}
+
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.6 var(--sans);
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: inherit;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ice);
+  outline-offset: 3px;
+}
+
+.wrap {
+  max-width: var(--max);
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+
+.serif {
+  font-family: var(--sans);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+/* Las apps de muestra conservan su propia tipografía, como en el producto real. */
+[data-mockup],
+.mock-font {
+  --sans: 'Geist Variable', system-ui, sans-serif;
+  --mono: 'Geist Mono Variable', ui-monospace, monospace;
+  font-family: var(--sans);
+}
+
+.hud {
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  color: var(--mut);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 22px;
+  border-radius: 999px;
+  border: 0;
+  background: var(--ink);
+  color: var(--bg);
+  font-weight: 500;
+  text-decoration: none;
+  transition: transform 0.4s var(--ease-out), background 0.3s;
+}
+.btn:hover {
+  transform: translateY(-2px);
+}
+.btn.ghost {
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid rgb(236 235 230 / 0.25);
+}
+
+/* Elementos que se animan al entrar: visibles sin JS, ocultos solo cuando hay movimiento. */
+html.motion [data-reveal]:not([data-shown]) {
+  opacity: 0;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.motion [data-reveal] {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* Sección estándar: aire arriba y abajo, encabezado corto con etiqueta. */
+.section {
+  padding: clamp(80px, 10vw, 140px) 0;
+}
+.section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+  margin-bottom: clamp(36px, 5vw, 64px);
+}
+.section-head h2,
+.h2 {
+  margin: 8px 0 0;
+  font-family: var(--sans);
+  font-weight: 500;
+  font-size: clamp(32px, 3.6vw, 52px);
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+}
+.section-head p {
+  margin: 0;
+  max-width: 34em;
+  color: var(--mut);
+}
+.eyebrow {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--ice);
+}
+
+/* Lenis (scroll suavizado) */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis:not(.lenis-autoToggle).lenis-stopped {
+  overflow: clip;
+}
+.lenis [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+/* Viñetas que se encienden con el scroll (src/lib/bullets.ts): línea recta y puntos. */
+.spark {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.spark .seg {
+  fill: none;
+  stroke: var(--ice);
+  stroke-width: 1.5;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0.6;
+}
+.spark .halo {
+  fill: rgb(143 211 255 / 0);
+  transition: fill 0.4s;
+}
+.spark .core {
+  fill: var(--bg);
+  stroke: var(--mut);
+  stroke-width: 1.5;
+  transition:
+    fill 0.4s,
+    stroke 0.4s;
+}
+.spark .dot.on .halo {
+  fill: rgb(143 211 255 / 0.14);
+}
+.spark .dot.on .core {
+  fill: var(--ice);
+  stroke: var(--ice);
+}
+
+/*
+  Transición entre páginas (View Transitions). Se anima la vista completa (root), que es justo lo que
+  se ve en pantalla: el contenido sale con un fundido corto hacia arriba y el nuevo entra desde abajo.
+  La cabecera tiene su propio nombre y se queda quieta. El nombre del proyecto viaja de la lista al
+  título de su página (y de vuelta), porque ambos comparten view-transition-name.
+*/
+#cabecera {
+  view-transition-name: cabecera;
+}
+::view-transition-group(cabecera) {
+  animation: none;
+}
+::view-transition-old(root) {
+  animation: vt-out 0.22s cubic-bezier(0.4, 0, 1, 1) both;
+}
+::view-transition-new(root) {
+  animation: vt-in 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.14s both;
+}
+::view-transition-group(*) {
+  animation-duration: 0.55s;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+@keyframes vt-out {
+  to {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+}
+@keyframes vt-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/* Titulares con Archivo algo más ancha: letras más cuadradas y firmes. */
+h1,
+h2,
+h3,
+.h2,
+.hero .title {
+  font-stretch: 110%;
+}

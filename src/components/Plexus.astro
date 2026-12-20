@@ -1,0 +1,50 @@
+---
+/**
+ * Fondo de red (plexus) que reemplaza la cuadrícula de puntos. Ocupa todo su contenedor
+ * (que debe ser `position: relative`) y sube un poco más despacio que el contenido al hacer scroll.
+ */
+interface Props {
+  seed?: number;
+  class?: string;
+  /** Selector de los bloques de texto de la sección bajo los que la red se apaga. */
+  clear?: string;
+  /** Selector de bloques (tarjetas, capturas) que la red evita enteros al ubicar sus grupos. */
+  avoid?: string;
+  /** Punto donde la red es más intensa, en fracciones del ancho y del alto ("0.8,0.2"). */
+  anchor?: string;
+}
+const { seed = 7, class: cls, clear, avoid, anchor } = Astro.props;
+---
+
+<canvas class:list={['plexus', cls]} data-plexus data-seed={seed} data-clear={clear} data-avoid={avoid} data-anchor={anchor} aria-hidden="true"></canvas>
+
+<script>
+  import { onPage } from '../lib/motion';
+  import { plexus } from '../lib/plexus';
+
+  onPage(() => {
+    const offs = [...document.querySelectorAll<HTMLCanvasElement>('canvas[data-plexus]')].map((c) =>
+      plexus(c, {
+        seed: Number(c.dataset.seed) || 7,
+        clear: c.dataset.clear,
+        avoid: c.dataset.avoid,
+        anchor: c.dataset.anchor,
+      }),
+    );
+    return () => offs.forEach((off) => off());
+  });
+</script>
+
+<style>
+  .plexus {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    display: block;
+    /* Solo un paso suave al fondo por abajo: la forma de la malla la decide el propio dibujo. */
+    -webkit-mask-image: linear-gradient(180deg, #000 72%, transparent 100%);
+    mask-image: linear-gradient(180deg, #000 72%, transparent 100%);
+  }
+</style>
