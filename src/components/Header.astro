@@ -20,7 +20,11 @@ const langs: Array<{ code: Locale; label: string; name: string }> = [
 ];
 ---
 
-<!-- Se conserva entre páginas del mismo idioma; al cambiar de idioma se reemplaza entera. -->
+<!--
+  Se conserva entre páginas del mismo idioma. El cambio de idioma es una carga completa
+  (data-astro-reload): la página en el otro idioma arranca igual que en una visita directa, con su
+  cabecera, su scroll suave y su fondo nuevos, sin arrastrar nada de la página anterior.
+-->
 <header id="cabecera" class="top" transition:persist={`top-${locale}`}>
   <div class="bar">
     <a href={localizePath('/', locale)} class="name">Einer Mosquera</a>
@@ -37,6 +41,7 @@ const langs: Array<{ code: Locale; label: string; name: string }> = [
                 hreflang={l.code}
                 lang={l.code}
                 data-lang={l.code}
+                data-astro-reload
                 aria-current={l.code === locale ? 'true' : undefined}
                 aria-label={l.name}
               >
