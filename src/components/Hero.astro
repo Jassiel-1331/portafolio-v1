@@ -1,11 +1,18 @@
 ---
 /**
- * Inicio: presentación formal a la izquierda y, a la derecha, la tarjeta de un cambio que va
- * del requerimiento a producción. Debajo, una ficha corta con el perfil profesional.
+ * Inicio en dos tiempos, dentro de un escenario fijo mientras se hace scroll.
+ *
+ * 1. Presentación: nombre, titular, descripción y ficha del perfil sobre una trama de semitono
+ *    que reacciona al puntero.
+ * 2. Al bajar, la presentación se retira y aparece una frase grande. La tarjeta de un cambio que va
+ *    del requerimiento a producción sube y cruza la frase: unas palabras le quedan detrás y otras
+ *    pasan por delante (la frase está dos veces; la copia de delante solo muestra las palabras `over`).
+ *    Los pasos de la tarjeta se encienden con el mismo scroll.
+ *
+ * En pantallas pequeñas o con movimiento reducido no hay escenario: todo se apila y la tarjeta avanza sola.
  */
 import DeployCard from './hero/DeployCard.svelte';
 import Logo from './Logo.astro';
-import Plexus from './Plexus.astro';
 import { useT, type Locale } from '../i18n';
 
 interface Props {
@@ -13,64 +20,105 @@ interface Props {
 }
 const { locale } = Astro.props;
 const t = useT(locale).hero;
+
+/** Dónde se monta la escena con scroll. Fuera de aquí, todo es estático. */
+const SCENE = '(min-width: 861px) and (min-height: 521px) and (prefers-reduced-motion: no-preference)';
+
+let n = 0;
+const lines = t.stage.map((line) => line.map((w) => ({ ...w, i: n++ })));
 ---
 
-<section id="inicio" class="hero">
-  <Plexus seed={7} clear=".body, .facts" avoid="[data-card]" anchor="0.82,0.4" />
-  <div class="glow" aria-hidden="true"></div>
+<section id="inicio" class="hero" data-scene={SCENE}>
+  <div class="stage">
+    <canvas class="dots" aria-hidden="true"></canvas>
 
-  <div class="top">
-    <div class="body">
-      <h1 class="name" data-in>Einer Mosquera</h1>
-      <p class="who" data-in>
-        <span class="dot" aria-hidden="true"></span>
-        {t.who}
-      </p>
-      <p class="title" data-in>{t.headline}</p>
-      <p class="lead" data-in>{t.lead}</p>
-      <div class="ctas" data-in>
-        <a class="btn" href="#proyectos">{t.ctaProjects}</a>
-        <a class="btn ghost" href="#contacto">{t.ctaContact}</a>
+    <div class="intro" data-intro>
+      <div class="body">
+        <h1 class="name" data-in>Einer Mosquera</h1>
+        <p class="who" data-in>
+          <span class="dot" aria-hidden="true"></span>
+          {t.who}
+        </p>
+        <p class="title" data-in>{t.headline}</p>
+        <div class="row" data-in>
+          <p class="lead">{t.lead}</p>
+          <div class="ctas">
+            <a class="btn" href="#proyectos">{t.ctaProjects}</a>
+            <a class="btn ghost" href="#contacto">{t.ctaContact}</a>
+          </div>
+        </div>
+        <ul class="gh" aria-label={t.githubLabel} data-in>
+          {
+            t.github.map((g) => (
+              <li>
+                <a href={`https://github.com/${g.user}`} target="_blank" rel="me noopener">
+                  <Logo slug="github" size={16} mono />
+                  <span class="k">{g.label}</span>
+                  <span class="u">{g.user}</span>
+                  <span aria-hidden="true">↗</span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
       </div>
-      <ul class="gh" aria-label={t.githubLabel} data-in>
+
+      <dl class="facts" aria-label={t.factsLabel} data-in>
         {
-          t.github.map((g) => (
-            <li>
-              <a href={`https://github.com/${g.user}`} target="_blank" rel="me noopener">
-                <Logo slug="github" size={16} mono />
-                <span class="k">{g.label}</span>
-                <span class="u">{g.user}</span>
-                <span aria-hidden="true">↗</span>
-              </a>
-            </li>
+          t.facts.map((f) => (
+            <div>
+              <dt>{f.k}</dt>
+              <dd>{f.v}</dd>
+            </div>
           ))
         }
-      </ul>
+        <div>
+          <dt>{t.city}</dt>
+          <dd><time id="clock" data-locale={t.clockLocale}>--:--</time> · <span class="nw">{t.now}</span></dd>
+        </div>
+      </dl>
     </div>
 
-    <div class="card" data-card>
-      <DeployCard client:load t={t.deploy} />
+    <div class="scene">
+      <p class="words back" aria-hidden="true">
+        {
+          lines.map((line) => (
+            <span class="line">
+              {line.map((w) => (
+                <span class="w" data-w={w.i}>
+                  {w.t}
+                </span>
+              ))}
+            </span>
+          ))
+        }
+      </p>
+      <div class="card" data-card>
+        <div class="tilt">
+          <DeployCard client:load t={t.deploy} scene={SCENE} />
+          <span class="glare" aria-hidden="true"></span>
+        </div>
+      </div>
+      <p class="words front" aria-hidden="true">
+        {
+          lines.map((line) => (
+            <span class="line">
+              {line.map((w) => (
+                <span class:list={['w', { over: w.over }]} data-w={w.i}>
+                  {w.t}
+                </span>
+              ))}
+            </span>
+          ))
+        }
+      </p>
     </div>
   </div>
-
-  <dl class="facts" aria-label={t.factsLabel} data-in>
-    {
-      t.facts.map((f) => (
-        <div>
-          <dt>{f.k}</dt>
-          <dd>{f.v}</dd>
-        </div>
-      ))
-    }
-    <div>
-      <dt>{t.city}</dt>
-      <dd><time id="clock" data-locale={t.clockLocale}>--:--</time> · <span class="nw">{t.now}</span></dd>
-    </div>
-  </dl>
 </section>
 
 <script>
   import { gsap, onPage, reducedMotion } from '../lib/motion';
+  import { halftone } from '../lib/halftone';
 
   onPage(() => {
     const hero = document.getElementById('inicio');
@@ -87,68 +135,122 @@ const t = useT(locale).hero;
     };
     tick();
     const timer = window.setInterval(tick, 30_000);
-    const done = () => window.clearInterval(timer);
+    const cleanups: Array<() => void> = [() => window.clearInterval(timer)];
+    const done = () => cleanups.forEach((f) => f());
     if (reducedMotion()) return done;
 
+    const canvas = hero.querySelector<HTMLCanvasElement>('.dots')!;
     const card = hero.querySelector<HTMLElement>('[data-card]')!;
+    const tilt = hero.querySelector<HTMLElement>('.tilt')!;
+    const dots = halftone(canvas);
+    if (dots) cleanups.push(() => dots.destroy());
 
-    // Entrada sobria: los bloques suben un poco, en orden; la tarjeta gira hasta su sitio.
+    // Entrada: la trama se enciende y los bloques suben un poco, en orden.
     gsap
       .timeline({ delay: 0.1, defaults: { ease: 'power3.out' } })
-      .from('#inicio [data-in]', { y: 18, opacity: 0, duration: 0.8, stagger: 0.07, clearProps: 'transform,opacity' })
-      .from(card, { rotationY: -24, rotationX: 8, y: 30, opacity: 0, duration: 1.2, ease: 'expo.out' }, 0.15);
+      .from(canvas, { opacity: 0, duration: 1.6, ease: 'power2.out' }, 0)
+      .from('#inicio [data-in]', { y: 18, opacity: 0, duration: 0.8, stagger: 0.07, clearProps: 'transform,opacity' }, 0.1);
 
-    // El giro de la tarjeta sigue al puntero, con poca amplitud.
-    const rx = gsap.quickTo(card, 'rotationX', { duration: 1.2, ease: 'power3.out' });
-    const ry = gsap.quickTo(card, 'rotationY', { duration: 1.2, ease: 'power3.out' });
+    // La tarjeta se inclina hacia el puntero y su brillo lo sigue.
+    const rx = gsap.quickTo(tilt, 'rotationX', { duration: 0.9, ease: 'power3.out' });
+    const ry = gsap.quickTo(tilt, 'rotationY', { duration: 0.9, ease: 'power3.out' });
     const onMove = (e: PointerEvent) => {
       if (e.pointerType !== 'mouse') return;
-      rx((e.clientY / innerHeight - 0.5) * -8);
-      ry((e.clientX / innerWidth - 0.5) * 10);
+      const r = tilt.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width;
+      const y = (e.clientY - r.top) / r.height;
+      const near = x > -0.4 && x < 1.4 && y > -0.4 && y < 1.4;
+      rx(near ? (y - 0.5) * -10 : 0);
+      ry(near ? (x - 0.5) * 12 : 0);
+      tilt.style.setProperty('--gx', `${(x * 100).toFixed(1)}%`);
+      tilt.style.setProperty('--gy', `${(y * 100).toFixed(1)}%`);
+      tilt.classList.toggle('lit', x > 0 && x < 1 && y > 0 && y < 1);
     };
-    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointermove', onMove, { passive: true });
+    cleanups.push(() => window.removeEventListener('pointermove', onMove));
 
-    return () => {
-      done();
-      window.removeEventListener('pointermove', onMove);
-    };
+    // Escena con scroll, solo donde cabe.
+    const mm = gsap.matchMedia();
+    mm.add(hero.dataset.scene!, () => {
+      const words = (i: number) => hero.querySelectorAll(`[data-w="${i}"]`);
+      const count = hero.querySelectorAll('.back [data-w]').length;
+      const send = (p: number) => window.dispatchEvent(new CustomEvent('hero:progress', { detail: p }));
+
+      gsap.set(card, { xPercent: -50, yPercent: -50 });
+      const tl = gsap.timeline({
+        defaults: { ease: 'none' },
+        scrollTrigger: {
+          trigger: hero,
+          start: 'top top',
+          end: 'bottom bottom',
+          scrub: 0.7,
+          // Los pasos de la tarjeta avanzan entre el 25 % y el 88 % del recorrido.
+          onUpdate: (st) => send(gsap.utils.clamp(0, 1, (st.progress - 0.25) / 0.63)),
+        },
+      });
+
+      tl.to('#inicio [data-intro]', { y: -70, autoAlpha: 0, duration: 0.16, ease: 'power1.in' }, 0);
+      if (dots) tl.to(dots, { fade: 0.28, spread: 1, duration: 0.5 }, 0);
+      for (let i = 0; i < count; i++) {
+        tl.fromTo(
+          words(i),
+          { yPercent: 70, autoAlpha: 0 },
+          { yPercent: 0, autoAlpha: 1, duration: 0.14, ease: 'power2.out' },
+          0.08 + i * 0.025,
+        );
+      }
+      // La tarjeta sube y cruza la frase; después la frase se va y la tarjeta queda legible mientras termina.
+      tl.fromTo(card, { y: () => innerHeight * 0.85, rotationX: 22 }, { y: 0, rotationX: 0, duration: 0.4, ease: 'power1.out' }, 0.16)
+        .to('#inicio .words', { y: () => -innerHeight * 0.4, opacity: 0, duration: 0.24, ease: 'power1.in' }, 0.6)
+        // Pausa al final: la tarjeta completa se queda quieta antes de que siga la página.
+        .to({}, { duration: 0.16 }, 0.84);
+
+      send(0);
+      return () => send(1);
+    });
+    cleanups.push(() => mm.revert());
+
+    return done;
   });
 </script>
 
 <style>
   .hero {
     position: relative;
-    min-height: 100svh;
+    height: 290svh;
+  }
+  .stage {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    overflow: clip;
+    perspective: 1400px;
+  }
+
+  /* Trama: llena el escenario y se apaga hacia la parte baja, donde va el texto. */
+  .dots {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    mask-image: linear-gradient(to bottom, #000 0, #000 34%, rgb(0 0 0 / 0.35) 62%, transparent 86%);
+  }
+
+  .intro {
+    position: absolute;
+    inset: 0;
     display: flex;
     flex-direction: column;
-    justify-content: center;
-    gap: clamp(24px, 3.6vh, 52px);
-    padding: 92px var(--edge) 32px;
-    overflow: hidden;
-  }
-  .glow {
-    position: absolute;
-    right: -10vw;
-    top: -20vh;
-    width: 70vw;
-    height: 80vh;
-    border-radius: 50%;
-    background: radial-gradient(closest-side, rgb(62 123 255 / 0.14), transparent);
-    pointer-events: none;
-  }
-  .top {
-    position: relative;
-    display: grid;
-    grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
-    gap: clamp(40px, 6vw, 112px);
-    align-items: center;
-    perspective: 1400px;
+    justify-content: flex-end;
+    gap: clamp(22px, 4vh, 48px);
+    padding: 92px var(--edge) clamp(20px, 3.4vh, 36px);
   }
   .who {
     display: flex;
     align-items: center;
     gap: 10px;
-    margin: 0 0 24px;
+    margin: 0 0 clamp(14px, 2.4vh, 24px);
     font-size: 14px;
     color: var(--ink-2);
   }
@@ -160,30 +262,38 @@ const t = useT(locale).hero;
     background: #4ade80;
     box-shadow: 0 0 10px rgb(74 222 128 / 0.7);
   }
-  /* El nombre, como firma: claramente visible, por debajo del titular en tamaño. */
   .name {
-    margin: 0 0 14px;
-    font-size: clamp(24px, min(2.3vw, 4.1vh), 38px);
+    margin: 0 0 10px;
+    font-size: clamp(22px, min(2vw, 3.8vh), 34px);
     font-weight: 600;
     line-height: 1.1;
     letter-spacing: -0.02em;
-    /* Azul acero apagado: se distingue del titular sin llamar la atención. */
     color: #9db3c9;
   }
+  /* Titular ancho y ligero, de una o dos líneas, como pieza principal de la primera pantalla. */
   .title {
     margin: 0;
-    max-width: 21ch;
-    font-size: clamp(32px, min(3.9vw, 6.2vh), 72px);
-    font-weight: 500;
-    line-height: 1.06;
-    letter-spacing: -0.03em;
+    max-width: 24ch;
+    font-size: clamp(34px, min(4.6vw, 8.4vh), 92px);
+    font-weight: 400;
+    font-stretch: 105%;
+    line-height: 1.02;
+    letter-spacing: -0.035em;
     color: var(--ink);
     text-wrap: balance;
   }
+  .row {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px 48px;
+    flex-wrap: wrap;
+    margin-top: clamp(16px, 3vh, 30px);
+  }
   .lead {
-    max-width: 38em;
-    margin: clamp(14px, 2.4vh, 24px) 0 0;
-    font-size: clamp(16px, 1.1vw, 17px);
+    max-width: 36em;
+    margin: 0;
+    font-size: clamp(15.5px, 1.1vw, 17px);
     line-height: 1.6;
     color: var(--mut);
   }
@@ -191,14 +301,13 @@ const t = useT(locale).hero;
     display: flex;
     gap: 12px;
     flex-wrap: wrap;
-    margin-top: clamp(22px, 4vh, 36px);
   }
   .gh {
     list-style: none;
     display: flex;
     flex-wrap: wrap;
     gap: 8px 28px;
-    margin: clamp(18px, 3vh, 28px) 0 0;
+    margin: clamp(14px, 2.4vh, 24px) 0 0;
     padding: 0;
   }
   .gh a {
@@ -220,23 +329,15 @@ const t = useT(locale).hero;
   .gh a:hover .u {
     color: var(--ice);
   }
-  .card {
-    justify-self: end;
-    width: min(380px, 100%);
-    rotate: 2deg;
-    transform-style: preserve-3d;
-  }
 
-  /* Ficha del perfil: cinco datos en una fila, separados por líneas, sin cajas. */
   .facts {
-    position: relative;
     display: grid;
     grid-template-columns: repeat(6, minmax(0, 1fr));
     margin: 0;
     border-top: 1px solid var(--line-2);
   }
   .facts > div {
-    padding: clamp(12px, 2vh, 18px) clamp(14px, 1.6vw, 24px) 0;
+    padding: clamp(10px, 1.8vh, 18px) clamp(14px, 1.6vw, 24px) 0;
   }
   .facts > div:first-child {
     padding-left: 0;
@@ -257,15 +358,132 @@ const t = useT(locale).hero;
     line-height: 1.4;
     color: var(--ink);
   }
-
   .nw {
     white-space: nowrap;
+  }
+
+  /* Escena: frase detrás (z 1), tarjeta (z 2) y la misma frase delante (z 3), solo con las palabras `over`. */
+  .scene {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .words {
+    position: absolute;
+    left: var(--edge);
+    right: var(--edge);
+    top: 15vh;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    font-size: clamp(56px, min(11vw, 19vh), 220px);
+    font-weight: 400;
+    font-stretch: 105%;
+    line-height: 0.98;
+    letter-spacing: -0.045em;
+    color: var(--ink);
+  }
+  .back {
+    z-index: 1;
+  }
+  .front {
+    z-index: 3;
+  }
+  .front .w:not(.over) {
+    visibility: hidden;
+  }
+  .line {
+    display: flex;
+    gap: 0.24em;
+    white-space: nowrap;
+  }
+  .line:nth-child(1) {
+    padding-left: 3%;
+  }
+  .line:nth-child(2) {
+    padding-left: 30%;
+  }
+  .line:nth-child(3) {
+    padding-left: 9%;
+  }
+  .w {
+    display: inline-block;
+    visibility: hidden;
+  }
+  .card {
+    position: absolute;
+    z-index: 2;
+    left: 57%;
+    top: 52%;
+    width: min(380px, 32vw);
+    visibility: hidden;
+    pointer-events: auto;
+  }
+  .tilt {
+    position: relative;
+    transform-style: preserve-3d;
+  }
+  .glare {
+    position: absolute;
+    inset: 0;
+    border-radius: 16px;
+    background: radial-gradient(420px circle at var(--gx, 50%) var(--gy, 0%), rgb(143 211 255 / 0.12), transparent 60%);
+    opacity: 0;
+    transition: opacity 0.4s;
+    pointer-events: none;
+  }
+  .tilt:global(.lit) .glare {
+    opacity: 1;
+  }
+
+  /* Escena activa (JS): las palabras y la tarjeta las muestra el scroll. */
+  @media (min-width: 861px) and (min-height: 521px) and (prefers-reduced-motion: no-preference) {
+    .card {
+      visibility: visible;
+    }
+    .w {
+      visibility: inherit;
+    }
+  }
+
+  /* Sin escena: todo apilado y la tarjeta en su sitio. */
+  @media (max-width: 860px), (max-height: 520px), (prefers-reduced-motion: reduce) {
+    .hero {
+      height: auto;
+    }
+    .stage {
+      position: relative;
+      height: auto;
+      overflow: visible;
+    }
+    .dots {
+      height: 70svh;
+    }
+    .intro {
+      position: relative;
+      min-height: 100svh;
+    }
+    .scene {
+      position: relative;
+      padding: 0 var(--edge) 80px;
+    }
+    .words {
+      display: none;
+    }
+    .card {
+      position: relative;
+      left: auto;
+      top: auto;
+      width: 100%;
+      max-width: 420px;
+      visibility: visible;
+    }
   }
 
   @media (max-width: 1100px) {
     .facts {
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      row-gap: 20px;
+      row-gap: 18px;
     }
     .facts > div:nth-child(4) {
       padding-left: 0;
@@ -273,18 +491,9 @@ const t = useT(locale).hero;
     }
   }
   @media (max-width: 860px) {
-    .hero {
+    .intro {
       justify-content: flex-start;
       padding-top: 104px;
-    }
-    .top {
-      grid-template-columns: 1fr;
-    }
-    .card {
-      justify-self: start;
-      rotate: 0deg;
-      width: 100%;
-      max-width: 420px;
     }
     .facts {
       grid-template-columns: 1fr 1fr;

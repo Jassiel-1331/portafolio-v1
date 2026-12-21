@@ -44,6 +44,11 @@ export const en: Dict = {
       { k: 'Cloud', v: 'AWS and Azure' },
       { k: 'Work mode', v: 'Remote or on-site' },
     ],
+    stage: [
+      [{ t: 'From' }, { t: 'the' }],
+      [{ t: 'data' }, { t: 'model', over: true }],
+      [{ t: 'to' }, { t: 'production.', over: true }],
+    ],
     deploy: {
       label: 'Example of a change going through requirements, data, interface, tests and deployment',
       live: 'In production',

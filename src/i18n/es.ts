@@ -42,6 +42,12 @@ export const es = {
       { k: 'Nube', v: 'AWS y Azure' },
       { k: 'Modalidad', v: 'Remoto o presencial' },
     ],
+    // Frase grande que cruza la tarjeta al hacer scroll. `over`: la palabra pasa por delante de la tarjeta.
+    stage: [
+      [{ t: 'Del' }, { t: 'modelo', over: true }],
+      [{ t: 'de' }, { t: 'datos' }],
+      [{ t: 'a' }, { t: 'producción.', over: true }],
+    ] as Array<Array<{ t: string; over?: boolean }>>,
     deploy: {
       label: 'Ejemplo de un cambio que pasa por requerimiento, datos, interfaz, pruebas y despliegue',
       live: 'En producción',

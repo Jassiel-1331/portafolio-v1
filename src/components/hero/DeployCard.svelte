@@ -10,8 +10,13 @@
       tag: string;
       steps: Array<{ k: string; v: string; t: string }>;
     };
+    /**
+     * Consulta de medios en la que la tarjeta la mueve el scroll del inicio (evento `hero:progress`, 0 a 1)
+     * en vez de avanzar sola.
+     */
+    scene?: string;
   }
-  let { t }: Props = $props();
+  let { t, scene }: Props = $props();
   const steps = $derived(t.steps);
 
   let shown = $state(0);
@@ -21,6 +26,16 @@
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
       shown = steps.length;
       return;
+    }
+    if (scene && matchMedia(scene).matches) {
+      // El scroll decide cuántos pasos se ven: subir y bajar los enciende y apaga.
+      shown = 1;
+      const onProgress = (e: Event) => {
+        const p = (e as CustomEvent<number>).detail;
+        shown = Math.max(1, Math.min(steps.length, Math.ceil(p * steps.length)));
+      };
+      window.addEventListener('hero:progress', onProgress);
+      return () => window.removeEventListener('hero:progress', onProgress);
     }
     // Recorre los pasos una sola vez y se queda completa: no vuelve a vaciarse.
     shown = 1;
