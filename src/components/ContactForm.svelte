@@ -185,9 +185,14 @@
     font-size: 14px;
     color: #ffb4a2;
   }
+  /* Sin sacarlo de la pantalla: tan lejos se vuelve una capa aparte y frena la entrada del formulario. */
   .trap {
     position: absolute;
-    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    opacity: 0;
+    pointer-events: none;
   }
   .send {
     display: flex;
