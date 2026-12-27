@@ -2,8 +2,8 @@
  * Fondo del inicio: franjas de luz celeste dibujadas con puntos (semitono) sobre el azul noche.
  *
  * - Cada franja es una fila de altura fija. Todas comparten el mismo dibujo, pero cada una va corrida
- *   respecto a la anterior: de ahí el escalonado. El corrimiento cambia despacio, así que las franjas
- *   se alinean y se vuelven a separar.
+ *   respecto a la anterior: de ahí el escalonado. Cada franja se desliza por turnos a una posición nueva
+ *   y frena con suavidad, así que el dibujo se arma y se desarma sin repetirse.
  * - El puntero empuja la franja que tiene debajo, y algo menos a sus vecinas, y enciende los puntos cercanos.
  * - Hacia abajo los puntos se achican hasta desaparecer: el inicio se disuelve en la sección siguiente.
  *
@@ -37,6 +37,18 @@ out vec4 color;
 
 const float TAU = 6.2831853;
 
+float azar(float a, float b) {
+  return fract(sin(a * 127.1 + b * 311.7) * 43758.5453) * 2.0 - 1.0;
+}
+// Posición de una franja: va de un sitio al azar al siguiente, arranca rápido y frena despacio.
+float recorrido(float fila) {
+  float t = uTiempo / 5.2 + azar(fila, 3.0) * 0.5 + 0.5;
+  float k = floor(t);
+  float f = clamp((t - k) / 0.82, 0.0, 1.0);
+  float e = mix(smoothstep(0.0, 1.0, f), 1.0 - pow(1.0 - f, 3.0), smoothstep(0.0, 0.35, f));
+  return mix(azar(fila, k), azar(fila, k + 1.0), e);
+}
+
 void main() {
   vec2 tam = uTam / uEscala;
   vec2 p = vec2(gl_FragCoord.x, uTam.y - gl_FragCoord.y) / uEscala;
@@ -49,8 +61,8 @@ void main() {
   int i = int(clamp(floor(c.y / uFranja), 0.0, ${FRANJAS - 1}.0));
   float a = abs((c.x - tam.x * 0.5) / (tam.x * 0.5) + uEmpuje[i]);
 
-  // Corrimiento de cada franja: a saltos entre vecinas y lento en el tiempo.
-  float salto = sin(fila * 1.9 + uTiempo * 0.31) * 0.13 + sin(fila * 0.7 - uTiempo * 0.23) * 0.09;
+  // Corrimiento de cada franja: su propio recorrido más una ondulación lenta que las relaciona.
+  float salto = recorrido(fila) * 0.13 + sin(fila * 0.7 - uTiempo * 0.23) * 0.08;
   float vaiven = sin(uTiempo * 0.19) * 0.12;
   // Luz plena en los costados, sombra entre medio y, en el centro, lo que toque según el vaivén.
   float onda = a * 0.86 + 0.16 + vaiven + salto;

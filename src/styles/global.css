@@ -22,7 +22,7 @@
   /* Paneles flotantes (cabecera y presentación): margen con la ventana, esquinas y sangría interior,
      que deja su contenido en la misma línea que el resto de la página. */
   --marco: clamp(8px, 1.3vw, 18px);
-  --radio: 12px;
+  --radio: 10px;
   --sangria: max(calc(var(--edge) - var(--marco)), calc((100vw - var(--max)) / 2 - var(--marco)));
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   color-scheme: dark;
@@ -121,7 +121,11 @@ h3 {
   transition:
     background-color 0.3s,
     border-color 0.3s,
-    color 0.3s;
+    color 0.3s,
+    transform 0.12s var(--ease-out);
+}
+.btn:active {
+  transform: scale(0.97);
 }
 .btn:hover {
   background: #dcf0fc;

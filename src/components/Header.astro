@@ -29,8 +29,10 @@ const langs: Array<{ code: Locale; label: string; name: string }> = [
   <div class="bar">
     <a href={localizePath('/', locale)} class="name">Einer Mosquera</a>
     <nav aria-label={t.nav}>
-      {links.map((l) => <a class="lnk" href={l.href}>{l.label}</a>)}
-      {cv && <a class="lnk" href={cv} target="_blank" rel="noopener">CV</a>}
+      <div class="secciones">
+        {links.map((l) => <a class="lnk" href={l.href}>{l.label}</a>)}
+        {cv && <a class="lnk" href={cv} target="_blank" rel="noopener">CV</a>}
+      </div>
       <div class="lang" role="group" aria-label={t.lang}>
         {
           langs.map((l, i) => (
@@ -86,12 +88,11 @@ const langs: Array<{ code: Locale; label: string; name: string }> = [
     box-shadow: 0 0 0 1px var(--linea);
   }
   .bar {
-    height: 64px;
+    height: 68px;
     padding: 0 var(--sangria);
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 16px;
+    gap: clamp(16px, 4.6vw, 64px);
   }
   .name {
     font-size: clamp(18px, 1.7vw, 22px);
@@ -103,27 +104,44 @@ const langs: Array<{ code: Locale; label: string; name: string }> = [
   }
   nav {
     display: flex;
+    flex: 1;
     align-items: center;
-    gap: clamp(10px, 1.8vw, 28px);
-    font-size: 15px;
+    justify-content: flex-end;
+    gap: clamp(10px, 1.8vw, 24px);
+    font-size: 12.5px;
+    font-weight: 500;
+    font-stretch: 108%;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+  .secciones {
+    display: flex;
+    gap: clamp(16px, 2.6vw, 34px);
+    margin-right: auto;
   }
   .lnk {
     padding: 12px 0;
-    color: var(--suave);
+    color: var(--tinta);
+    opacity: 0.85;
     text-decoration: none;
-    transition: color 0.25s;
+    transition: opacity 0.2s;
   }
   .lnk:hover {
-    color: var(--tinta);
+    opacity: 1;
   }
   .cta {
-    padding: 9px 16px;
+    padding: 11px 18px;
     border-radius: 8px;
     background: var(--celeste);
     color: var(--sobre-celeste);
-    font-weight: 500;
+    white-space: nowrap;
     text-decoration: none;
-    transition: background-color 0.3s;
+    transition:
+      background-color 0.3s,
+      transform 0.12s var(--ease-out);
+  }
+  .cta:active {
+    transform: scale(0.97);
   }
   .cta:hover {
     background: #dcf0fc;
@@ -144,8 +162,37 @@ const langs: Array<{ code: Locale; label: string; name: string }> = [
     color: var(--tinta);
   }
   @media (max-width: 760px) {
-    .lnk {
+    .secciones {
       display: none;
+    }
+    .bar {
+      height: 60px;
+      gap: 10px;
+    }
+    nav {
+      gap: 8px;
+      font-size: 14px;
+      font-stretch: 100%;
+      letter-spacing: 0;
+      text-transform: none;
+    }
+    .lang,
+    .cta {
+      flex: none;
+    }
+    .cta {
+      padding: 9px 13px;
+    }
+  }
+  @media (max-width: 350px) {
+    .name {
+      font-size: 15px;
+    }
+    .lang a {
+      padding: 12px 2px;
+    }
+    .cta {
+      padding: 9px 10px;
     }
   }
 </style>

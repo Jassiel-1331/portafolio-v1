@@ -22,7 +22,7 @@ const raf = (t: number) => lenis?.raf(t * 1000);
  */
 function smooth() {
   if (lenis || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  lenis = new Lenis({ lerp: 0.11 });
+  lenis = new Lenis({ lerp: 0.125 });
   lenis.on('scroll', ScrollTrigger.update);
   gsap.ticker.add(raf);
   gsap.ticker.lagSmoothing(0);
