@@ -156,7 +156,8 @@
     padding: 13px 14px;
     border: 1px solid var(--linea);
     border-radius: 8px;
-    background: rgb(11 19 28 / 0.6);
+    /* Sin fondo propio: con un borde translúcido y redondeado, cada campo se dibujaba aparte y frenaba el scroll. */
+    background: none;
     color: var(--tinta);
     font: inherit;
     font-size: 16px;
@@ -185,7 +186,7 @@
     font-size: 14px;
     color: #ffb4a2;
   }
-  /* Sin sacarlo de la pantalla: tan lejos se vuelve una capa aparte y frena la entrada del formulario. */
+  /* Sin sacarlo de la pantalla: tan lejos se vuelve una capa aparte. */
   .trap {
     position: absolute;
     width: 1px;
