@@ -125,8 +125,19 @@ h3 {
   --celeste: #1c4fb8;
   --linea: rgb(10 22 40 / 0.2);
   padding-bottom: calc(clamp(56px, 10vh, 100px) + 24px);
-  background: var(--luz) radial-gradient(rgb(53 105 212 / 0.3) 1px, transparent 1.3px) 0 0 / 9px 9px;
+  background: var(--luz);
   color: var(--tinta);
+  clip-path: inset(0 round 24px 24px 0 0);
+}
+/* La trama está fija en la ventana y la sección la recorta: al bajar pasa el contenido, no los puntos. */
+.hoja.clara::before {
+  content: '';
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  height: 100lvh;
+  background: radial-gradient(rgb(53 105 212 / 0.3) 1px, transparent 1.3px) 0 0 / 9px 9px;
+  pointer-events: none;
 }
 
 /* Encabezado de sección: línea, título a la izquierda y una frase a la derecha. */

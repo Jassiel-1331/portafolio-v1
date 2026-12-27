@@ -126,8 +126,9 @@ const primero = hitos.findIndex((h) => h.proyecto);
         },
       );
       // La ficha llega cerca del centro, cruzada por el título, y se aparta para dejar sitio al detalle.
+      const ficha = uno<HTMLElement>('[data-ficha]');
       gsap.fromTo(
-        uno('[data-ficha]'),
+        ficha,
         { x: () => innerWidth * -0.17, scale: 1.14 },
         {
           x: 0,
@@ -139,6 +140,8 @@ const primero = hitos.findIndex((h) => h.proyecto);
             end: () => `top+=${alto() * TITULO} top`,
             scrub: true,
             invalidateOnRefresh: true,
+            // Mientras cambia de tamaño se estira la misma imagen; al parar se vuelve a dibujar nítida.
+            onToggle: (s) => (ficha.style.willChange = s.isActive ? 'transform' : ''),
           },
         },
       );

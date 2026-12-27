@@ -2,6 +2,8 @@
 /**
  * Campo de luz hecho con puntos (src/lib/campo.ts), para fondos. La luz sube la primera vez que aparece
  * en pantalla. `arriba` y `abajo` son el alto, en px, de las zonas donde se disuelve.
+ *
+ * El lienzo queda fijo en la ventana y la caja lo recorta: al bajar, los puntos no se desplazan.
  */
 interface Props {
   arriba?: number;
@@ -61,12 +63,15 @@ const { arriba = 0, abajo = 0 } = Astro.props;
   .campo {
     position: absolute;
     inset: 0;
+    clip-path: inset(0 round var(--esquinas, 0));
     pointer-events: none;
   }
   canvas {
+    position: fixed;
+    inset: 0;
     display: block;
     width: 100%;
-    height: 100%;
+    height: 100lvh;
   }
   /* Sin WebGL queda un degradado quieto con los mismos colores. */
   .fijo {

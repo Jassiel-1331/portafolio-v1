@@ -7,7 +7,7 @@ Sitio personal hecho con **Astro 7**, islas de **Svelte 5**, **GSAP + ScrollTrig
 Azul marino con celeste claro, y cobalto y hueso como apoyo. Archivo para los textos y Geist Mono para etiquetas
 y botones. Los puntos son el hilo conductor: la luz del inicio y del contacto, y el cambio de fondo de la trayectoria.
 
-- **Presentación:** una escalera de luz hecha con puntos, con peldaños que se mueven despacio y responden al puntero (WebGL, `src/lib/campo.ts`). Delante, un panel con una frase y un botón. Al bajar, los puntos se disuelven en la sección siguiente.
+- **Presentación:** una escalera de luz hecha con puntos, con peldaños que se mueven despacio y responden al puntero (WebGL, `src/lib/campo.ts`). Delante, un panel con una frase y un botón. Al bajar, los puntos se quedan quietos en la ventana y se disuelven en la sección siguiente.
 - **Introducción y servicios:** quién soy y qué aporto, en tarjetas de distinto alto repartidas en columnas escalonadas (`Servicios.astro`).
 - **Trayectoria y proyectos:** una escena fija (`Trayectoria.astro`). El título pasa por detrás y por delante de una ficha; al seguir bajando, la ficha marca cada hito y, con el primer proyecto, el fondo pasa de celeste a azul marino con columnas de puntos (`src/lib/telon.ts`). Cada proyecto es solo una línea que abre su página; al volver la escena queda en ese mismo proyecto. En pantallas pequeñas y con movimiento reducido es una lista normal.
 - **Contacto:** vuelve la escalera de luz, con el formulario y el pie en un panel.
