@@ -1,5 +1,6 @@
 ---
 title: Mission Control
+nombre: ['Mission ', 'Control']
 order: 3
 kicker: Proyecto propio · App de escritorio con agentes de IA
 headline: Un equipo de agentes que programa. La última palabra es tuya.

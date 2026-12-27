@@ -88,7 +88,7 @@
 
   <label class:bad={tocado && errores.mensaje}>
     <span>{textos[motivo].label}</span>
-    <textarea bind:value={mensaje} name="mensaje" rows="5" placeholder={textos[motivo].ph} aria-invalid={tocado && !!errores.mensaje}></textarea>
+    <textarea bind:value={mensaje} name="mensaje" rows="3" placeholder={textos[motivo].ph} aria-invalid={tocado && !!errores.mensaje}></textarea>
     <small>{tocado ? errores.mensaje : ''}</small>
   </label>
 
@@ -99,9 +99,8 @@
   <div class="send">
     <button class="btn" type="submit" disabled={estado === 'enviando'}>
       {estado === 'enviando' ? t.sending : t.send}
-      <span aria-hidden="true">→</span>
     </button>
-    <p role="status" class:ok={estado === 'ok'} class:err={estado === 'error'}>
+    <p role="status">
       {#if estado === 'ok'}
         {t.ok}
       {:else if estado === 'error'}
@@ -114,76 +113,78 @@
 <style>
   form {
     display: grid;
-    gap: 6px;
+    gap: 4px;
+    align-content: start;
   }
   .seg {
-    justify-self: start;
-    display: inline-flex;
-    gap: 4px;
-    padding: 4px;
-    margin-bottom: 22px;
-    border-radius: 999px;
-    background: rgb(236 235 230 / 0.06);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 24px;
+    margin-bottom: 14px;
   }
   .seg button {
-    min-height: 40px;
-    padding: 0 16px;
-    white-space: nowrap;
+    min-height: 44px;
+    padding: 0;
     border: 0;
-    border-radius: 999px;
-    background: transparent;
-    color: var(--mut);
-    transition: background 0.3s, color 0.3s;
+    background: none;
+    color: var(--suave);
+    font-size: clamp(19px, 1.6vw, 24px);
+    font-weight: 500;
+    font-stretch: 78%;
+    letter-spacing: -0.02em;
+    text-underline-offset: 7px;
+    text-decoration-thickness: 2px;
+    transition: font-stretch 0.45s var(--ease-out);
   }
   .seg button[aria-pressed='true'] {
-    background: var(--ink);
-    color: var(--bg);
+    color: var(--tinta);
+    font-stretch: 108%;
+    text-decoration-line: underline;
   }
   .row {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 20px;
+    gap: clamp(20px, 2.6vw, 40px);
   }
   label {
     display: grid;
-    gap: 6px;
-    font-size: 14px;
-    color: var(--mut);
+    font-size: 15px;
+    color: var(--suave);
   }
   input,
   textarea {
     width: 100%;
-    font: inherit;
-    font-size: 16px;
-    color: var(--ink);
-    background: rgb(236 235 230 / 0.04);
+    padding: 8px 0 10px;
     border: 0;
-    border-bottom: 1px solid rgb(236 235 230 / 0.22);
-    border-radius: 6px 6px 0 0;
-    padding: 14px 14px;
-    transition: border-color 0.3s, background 0.3s;
+    border-bottom: 1.5px solid var(--tinta);
+    border-radius: 0;
+    background: none;
+    color: var(--tinta);
+    font: inherit;
+    font-size: 18px;
+    font-weight: 500;
   }
   textarea {
     resize: vertical;
-    min-height: 140px;
+    min-height: 84px;
+    line-height: 1.4;
   }
   textarea::placeholder {
-    color: rgb(154 156 159 / 0.7);
+    color: var(--suave);
+    font-weight: 360;
+    opacity: 1;
   }
   input:focus,
   textarea:focus {
     outline: none;
-    border-color: var(--ice);
-    background: rgb(143 211 255 / 0.05);
-  }
-  .bad input,
-  .bad textarea {
-    border-color: var(--warm);
+    box-shadow: 0 2.5px 0 var(--tinta);
   }
   small {
-    min-height: 1.4em;
-    font-size: 13px;
-    color: var(--warm);
+    min-height: 1.6em;
+    padding-top: 3px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--tinta);
   }
   .trap {
     position: absolute;
@@ -191,20 +192,13 @@
   }
   .send {
     display: flex;
-    align-items: center;
-    gap: 20px;
     flex-wrap: wrap;
-    margin-top: 8px;
+    align-items: center;
+    gap: 12px 20px;
   }
   .send p {
     margin: 0;
-    font-size: 14px;
-  }
-  .ok {
-    color: var(--ice);
-  }
-  .err {
-    color: var(--warm);
+    font-weight: 500;
   }
   button[disabled] {
     opacity: 0.6;
@@ -214,6 +208,11 @@
     .row {
       grid-template-columns: 1fr;
       gap: 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .seg button {
+      transition: none;
     }
   }
 </style>

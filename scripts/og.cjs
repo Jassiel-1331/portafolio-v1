@@ -7,51 +7,39 @@ const path = require('node:path');
 const fs = require('node:fs');
 
 const root = path.resolve(__dirname, '..');
-// Las fuentes van incrustadas: una página creada con setContent no puede leer file://.
+// La fuente va incrustada: una página creada con setContent no puede leer file://.
 const font = (p) => 'data:font/woff2;base64,' + fs.readFileSync(path.join(root, 'node_modules', p)).toString('base64');
 
 const copy = {
   es: {
     file: 'og.png',
-    eyebrow: 'Einer Mosquera · Ciudad de Panamá',
-    a: 'Construyo el ',
-    acc: 'software',
-    b: ' con el que las empresas operan.',
-    role: 'Desarrollador full-stack',
-    stack: 'ERP · APIs · Web · Móvil',
+    role: 'Desarrollador full-stack · Panamá',
+    line: 'Desarrollo sistemas empresariales, del modelo de datos a producción.',
   },
   en: {
     file: 'og-en.png',
-    eyebrow: 'Einer Mosquera · Panama City',
-    a: 'I build the ',
-    acc: 'software',
-    b: ' companies run on.',
-    role: 'Full-stack developer',
-    stack: 'ERP · APIs · Web · Mobile',
+    role: 'Full-stack developer · Panama',
+    line: 'I build business systems, from the data model to production.',
   },
 };
 
 const html = (c) => `<!doctype html><html><head><meta charset="utf-8"><style>
-@font-face{font-family:Newsreader;font-weight:300;src:url(${font('@fontsource/newsreader/files/newsreader-latin-300-normal.woff2')})}
-@font-face{font-family:Newsreader;font-weight:300;font-style:italic;src:url(${font('@fontsource/newsreader/files/newsreader-latin-300-italic.woff2')})}
-@font-face{font-family:Geist;font-weight:100 900;src:url(${font('@fontsource-variable/geist/files/geist-latin-wght-normal.woff2')})}
-@font-face{font-family:GeistMono;font-weight:100 900;src:url(${font('@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2')})}
+@font-face{font-family:SG;font-weight:100 900;font-stretch:50% 200%;src:url(${font('@fontsource-variable/science-gothic/files/science-gothic-latin-wdth-normal.woff2')})}
 *{box-sizing:border-box;margin:0}
-body{width:1200px;height:630px;overflow:hidden;background:#0b0c0e;color:#ecebe6;font-family:Geist,sans-serif;position:relative}
-.grid{position:absolute;inset:0;background-image:linear-gradient(rgb(236 235 230/.05) 1px,transparent 1px),linear-gradient(90deg,rgb(236 235 230/.05) 1px,transparent 1px);background-size:80px 80px;mask-image:radial-gradient(ellipse at 70% 30%,#000 20%,transparent 75%)}
-.glow{position:absolute;right:-160px;top:-220px;width:820px;height:640px;border-radius:50%;background:radial-gradient(closest-side,rgb(62 123 255/.28),transparent)}
-.in{position:absolute;inset:72px 80px 64px;display:flex;flex-direction:column}
-.eyebrow{display:flex;align-items:center;gap:14px;font-family:GeistMono,monospace;font-size:22px;letter-spacing:.06em;text-transform:uppercase;color:#cfcfca}
-.dot{width:10px;height:10px;border-radius:50%;background:#8fd3ff;box-shadow:0 0 16px #8fd3ff}
-h1{margin-top:auto;font-family:Newsreader,serif;font-weight:300;font-size:84px;line-height:1.02;letter-spacing:-.025em;max-width:20ch}
-h1 i{color:#8fd3ff}
-.foot{margin-top:44px;padding-top:26px;border-top:1px solid rgb(236 235 230/.14);display:flex;justify-content:space-between;font-size:26px}
-.foot span:last-child{font-family:GeistMono,monospace;font-size:20px;color:#9a9c9f;align-self:center}
-</style></head><body><div class="grid"></div><div class="glow"></div><div class="in">
-<p class="eyebrow"><span class="dot"></span>${c.eyebrow}</p>
-<h1>${c.a}<i>${c.acc}</i>${c.b}</h1>
-<div class="foot"><span>${c.role}</span><span>${c.stack}</span></div>
-</div></body></html>`;
+body{width:1200px;height:630px;overflow:hidden;background:#b9dcf2;color:#2a0a1b;font-family:SG,sans-serif;position:relative}
+canvas{position:absolute;left:0;bottom:0}
+.in{position:relative;padding:52px 60px}
+.quien{display:flex;align-items:baseline;gap:18px;font-size:24px}
+.quien b{font-size:32px;font-weight:600;font-stretch:125%;letter-spacing:-.02em}
+h1{margin-top:22px;max-width:1060px;font-weight:500;font-stretch:104%;font-size:78px;line-height:.99;letter-spacing:-.045em;text-wrap:balance}
+</style></head><body><canvas width="1200" height="206"></canvas><div class="in">
+<p class="quien"><b>Einer Mosquera</b>${c.role}</p>
+<h1>${c.line}</h1>
+</div><script>
+const x=document.querySelector('canvas').getContext('2d'),C=10,F=20.6,N=13;x.fillStyle='#2a0a1b';
+const h=[.42,.55,.5,.7,.62,.86,.74,1,.8,.92,.66,.78,.58];
+for(let c=0;c<120;c++){const a=h[Math.min(N-1,Math.floor(c/120*N))]*F;for(let f=0;f<21;f++){const v=Math.min(1,(a-f-.5)/12);if(v<=.02)continue;x.beginPath();x.arc(c*C+5,206-f*C-5,C*.74*Math.pow(v,.62),0,7);x.fill()}}
+</script></body></html>`;
 
 (async () => {
   const browser = await chromium.launch();

@@ -1,0 +1,284 @@
+---
+/**
+ * Inicio, en una sola escena.
+ *
+ * 1. El titular sobre celeste y, debajo, un sistema real dibujado con puntos (src/lib/trama.ts).
+ *    Donde pasa el puntero los puntos se abren y se ve la pantalla a todo color.
+ * 2. Al bajar, el titular se retira, los puntos se abren todos y la captura queda como una ventana
+ *    en el centro. Una frase grande la cruza: unas palabras por detrás y otras por delante.
+ *
+ * La frase está dos veces: la copia de delante solo muestra las palabras `over`. No se debe animar la
+ * visibilidad de las palabras, porque anularía ese reparto.
+ */
+import captura from '../assets/real/erp-inicio.webp';
+import { useT, type Locale } from '../i18n';
+import Logo from './Logo.astro';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const t = useT(locale).hero;
+const proporcion = captura.width / captura.height;
+---
+
+<section id="inicio" class="seccion f-celeste inicio">
+  <div class="fijo">
+    <div class="intro" data-intro>
+      <div class="quien" data-in>
+        <h1>Einer Mosquera</h1>
+        <p>{t.who}</p>
+      </div>
+      <p class="titular" data-in>{t.headline}</p>
+      <div class="lado" data-in>
+        <p>{t.lead}</p>
+        <div class="acciones">
+          <a class="btn" href="#proyectos">{t.ctaProjects}</a>
+          <a class="btn ghost" href="#contacto">{t.ctaContact}</a>
+        </div>
+        <ul class="gh" aria-label={t.githubLabel}>
+          {
+            t.github.map((g) => (
+              <li>
+                <a class="enlace" href={`https://github.com/${g.user}`} target="_blank" rel="me noopener">
+                  <Logo slug="github" size={16} mono />
+                  {g.user}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+
+    <p class="frase atras" aria-hidden="true">
+      {t.stage.map((l) => <span class="linea">{l.map((w) => <span class="p">{w.t}</span>)}</span>)}
+    </p>
+    <div class="captura" data-captura style={`--prop:${proporcion}`}>
+      <img src={captura.src} width={captura.width} height={captura.height} alt={t.captura} />
+      <canvas data-src={captura.src} aria-hidden="true"></canvas>
+    </div>
+    <p class="frase delante" aria-hidden="true">
+      {t.stage.map((l) => <span class="linea">{l.map((w) => <span class:list={['p', { over: w.over }]}>{w.t}</span>)}</span>)}
+    </p>
+  </div>
+</section>
+
+<script>
+  import { ESCENA, gsap, onPage, reducedMotion } from '../lib/motion';
+  import { trama } from '../lib/trama';
+
+  onPage(() => {
+    const sec = document.querySelector<HTMLElement>('.inicio');
+    // Con movimiento reducido se muestra la captura tal cual.
+    if (!sec || reducedMotion()) return;
+
+    const caja = sec.querySelector<HTMLElement>('[data-captura]')!;
+    const canvas = caja.querySelector('canvas')!;
+    const vino = getComputedStyle(sec).getPropertyValue('--vino').trim();
+    const puntos = trama(canvas, canvas.dataset.src!, vino);
+    if (!puntos) return;
+    sec.classList.add('viva');
+
+    gsap
+      .timeline({ defaults: { ease: 'power3.out' } })
+      .to(puntos, { entrada: 1, duration: 1.6, ease: 'power2.inOut' }, 0.1)
+      .from('.inicio [data-in]', { y: 28, opacity: 0, duration: 0.9, stagger: 0.08, clearProps: 'transform,opacity' }, 0.05);
+
+    const mm = gsap.matchMedia();
+    mm.add(ESCENA, () => {
+      const alto = () => caja.offsetHeight;
+      const arriba = () => caja.offsetTop;
+      // Tamaño final de la ventana: cabe entera, con aire arriba y abajo.
+      const escala = () => Math.min(0.64, (innerHeight * 0.7) / alto());
+      const tl = gsap.timeline({
+        defaults: { ease: 'none' },
+        scrollTrigger: {
+          trigger: sec,
+          start: 'top top',
+          end: () => `+=${innerHeight * 1.8}`,
+          scrub: 0.6,
+          invalidateOnRefresh: true,
+        },
+      });
+      tl.to('.inicio [data-intro]', { y: () => -innerHeight * 0.16, duration: 0.16 }, 0)
+        .to('.inicio [data-intro]', { autoAlpha: 0, duration: 0.09 }, 0.05)
+        .to(puntos, { abrir: 1, duration: 0.34 }, 0.06)
+        .to(caja, { scale: escala, y: () => innerHeight * 0.53 - arriba() - alto() / 2, duration: 0.36, ease: 'power1.inOut' }, 0)
+        .fromTo('.inicio .frase', { y: () => innerHeight * 1.02 }, { y: () => -(sec.querySelector<HTMLElement>('.frase')!.offsetHeight + 40), duration: 0.72 }, 0.26);
+      // Las líneas se mueven de lado en sentidos opuestos mientras suben, sin salirse de la pantalla.
+      const [l1, l2, l3] = [0, 1, 2].map((n) => sec.querySelectorAll<HTMLElement>(`.linea:nth-child(${n + 1})`));
+      const mover = (q: ArrayLike<Element>, de: number, a: number) =>
+        tl.fromTo(q, { x: () => innerWidth * de }, { x: () => innerWidth * a, duration: 0.72 }, 0.26);
+      mover(l1, 0, 0.09);
+      mover([...l2].map((l) => l.children[0]), 0, 0.03);
+      mover([...l2].map((l) => l.children[1]), 0, -0.05);
+      mover(l3, 0.03, 0);
+    });
+    // Sin escena fija, los puntos se abren al subir la captura por la pantalla.
+    mm.add(`not all and ${ESCENA}`, () => {
+      gsap.to(puntos, {
+        abrir: 1,
+        ease: 'none',
+        scrollTrigger: { trigger: caja, start: 'top 55%', end: 'top 12%', scrub: true },
+      });
+    });
+
+    return () => {
+      mm.revert();
+      puntos.destroy();
+      sec.classList.remove('viva');
+    };
+  });
+</script>
+
+<style>
+  .inicio {
+    --pausa: 172svh;
+  }
+  .fijo {
+    --aire: 0px;
+    overflow: clip;
+    padding: 0;
+  }
+  .intro {
+    position: relative;
+    z-index: 4;
+    display: grid;
+    grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+    gap: clamp(14px, 2.6vh, 28px) clamp(32px, 5vw, 88px);
+    align-items: end;
+    padding: calc(60px + clamp(20px, 5vh, 56px)) var(--edge) 0;
+  }
+  .quien {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 18px;
+  }
+  h1 {
+    font-size: clamp(22px, 2vw, 30px);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  .quien p {
+    margin: 0;
+    color: var(--suave);
+  }
+  .titular {
+    margin: 0;
+    font-size: clamp(36px, min(5.4vw, 10vh), 116px);
+    font-weight: 500;
+    font-stretch: 94%;
+    line-height: 0.98;
+    letter-spacing: -0.045em;
+    text-wrap: balance;
+  }
+  .lado {
+    display: grid;
+    gap: clamp(14px, 2.4vh, 22px);
+    padding-bottom: 6px;
+  }
+  .lado p {
+    margin: 0;
+    line-height: 1.5;
+  }
+  .acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .gh {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 20px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 15px;
+  }
+  .gh a {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 4px 0;
+  }
+
+  /* La captura ocupa todo el ancho y se sale por abajo; el scroll la reduce a una ventana. */
+  .captura {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    aspect-ratio: var(--prop);
+    margin-top: clamp(-40px, -3vh, -12px);
+  }
+  .captura img,
+  .captura canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .viva .captura img {
+    opacity: 0;
+  }
+
+  .frase {
+    display: none;
+  }
+
+  @media (min-width: 900px) and (min-height: 560px) and (prefers-reduced-motion: no-preference) {
+    .fijo {
+      height: 100svh;
+    }
+    .viva .frase {
+      position: absolute;
+      left: var(--edge);
+      right: var(--edge);
+      top: 0;
+      display: flex;
+      flex-direction: column;
+      margin: 0;
+      font-size: clamp(72px, min(11.3vw, 22vh), 260px);
+      font-weight: 500;
+      font-stretch: 122%;
+      line-height: 0.95;
+      letter-spacing: -0.055em;
+      pointer-events: none;
+    }
+    .atras {
+      z-index: 1;
+    }
+    .delante {
+      z-index: 3;
+    }
+    .delante .p:not(.over) {
+      visibility: hidden;
+    }
+    .linea {
+      display: flex;
+      gap: 0.22em;
+      white-space: nowrap;
+    }
+    .linea:nth-child(2) {
+      align-self: stretch;
+      justify-content: space-between;
+    }
+    .linea:nth-child(3) {
+      align-self: flex-end;
+    }
+  }
+
+  @media (max-width: 899px), (max-height: 559px), (prefers-reduced-motion: reduce) {
+    .intro {
+      grid-template-columns: 1fr;
+    }
+    .captura {
+      margin-top: 24px;
+    }
+    .fijo {
+      padding-bottom: calc(26svh + 40px);
+    }
+  }
+</style>

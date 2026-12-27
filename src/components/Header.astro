@@ -5,14 +5,16 @@ interface Props {
   locale: Locale;
   /** Ruta equivalente de la página actual en cada idioma. */
   alt: Record<Locale, string>;
+  /** Fondo con el que abre la página. */
+  fondo: string;
 }
-const { locale, alt } = Astro.props;
+const { locale, alt, fondo } = Astro.props;
 const t = useT(locale).header;
 const cv = import.meta.env.PUBLIC_CV_URL;
 const links = [
-  { href: localizePath('/#trayectoria', locale), label: t.about },
-  { href: localizePath('/#servicios', locale), label: t.services },
   { href: localizePath('/#proyectos', locale), label: t.projects },
+  { href: localizePath('/#sobre-mi', locale), label: t.about },
+  { href: localizePath('/#servicios', locale), label: t.services },
 ];
 const langs: Array<{ code: Locale; label: string; name: string }> = [
   { code: 'es', label: 'ES', name: 'Español' },
@@ -25,17 +27,17 @@ const langs: Array<{ code: Locale; label: string; name: string }> = [
   (data-astro-reload): la página en el otro idioma arranca igual que en una visita directa, con su
   cabecera, su scroll suave y su fondo nuevos, sin arrastrar nada de la página anterior.
 -->
-<header id="cabecera" class="top" transition:persist={`top-${locale}`}>
+<header id="cabecera" class:list={['top', `f-${fondo}`]} data-fondo={fondo} transition:persist={`top-${locale}`}>
   <div class="bar">
-    <a href={localizePath('/', locale)} class="name">Einer Mosquera</a>
+    <a href={localizePath('/', locale)} class="name" data-tinta>Einer Mosquera</a>
     <nav aria-label={t.nav}>
-      {links.map((l) => <a class="lnk" href={l.href}>{l.label}</a>)}
-      {cv && <a class="lnk" href={cv} target="_blank" rel="noopener">CV</a>}
-      <div class="lang" role="group" aria-label={t.lang}>
+      {links.map((l) => <a class="lnk" href={l.href} data-tinta>{l.label}</a>)}
+      {cv && <a class="lnk" href={cv} data-tinta target="_blank" rel="noopener">CV</a>}
+      <div class="lang" data-tinta role="group" aria-label={t.lang}>
         {
           langs.map((l, i) => (
             <>
-              {i > 0 && <span aria-hidden="true">·</span>}
+              {i > 0 && <span aria-hidden="true">/</span>}
               <a
                 href={alt[l.code]}
                 hreflang={l.code}
@@ -51,20 +53,21 @@ const langs: Array<{ code: Locale; label: string; name: string }> = [
           ))
         }
       </div>
-      <a class="cta" href={localizePath('/#contacto', locale)}>{t.contact}</a>
+      <a class="cta" href={localizePath('/#contacto', locale)} data-tinta>{t.contact}</a>
     </nav>
   </div>
 </header>
 
 <script>
-  // La cabecera gana fondo al bajar, para que el texto no se mezcle con el contenido.
-  // Se busca en cada llamada: al cambiar de idioma la cabecera se reemplaza por otra y una
-  // referencia guardada apuntaría a la vieja (la nueva se quedaba sin fondo al bajar).
-  const onScroll = () => document.getElementById('cabecera')?.classList.toggle('solid', scrollY > 24);
-  addEventListener('scroll', onScroll, { passive: true });
-  document.addEventListener('astro:after-swap', onScroll);
-  document.addEventListener('astro:page-load', onScroll);
-  onScroll();
+  // Al cambiar de página la cabecera se conserva: toma el fondo de la página nueva. En el inicio,
+  // src/lib/motion.ts la va cambiando con cada sección.
+  document.addEventListener('astro:before-swap', (e) => {
+    const nueva = (e as Event & { newDocument: Document }).newDocument.getElementById('cabecera');
+    const cab = document.getElementById('cabecera');
+    if (!nueva || !cab) return;
+    [cab, ...cab.querySelectorAll('[data-tinta]')].forEach((el) => el.classList.remove('f-celeste', 'f-vino', 'f-bermellon', 'f-claro'));
+    cab.classList.add(`f-${nueva.dataset.fondo}`);
+  });
 
   // La cabecera persiste entre páginas: el selector de idioma toma la ruta equivalente de <link rel="alternate">.
   document.addEventListener('astro:page-load', () => {
@@ -80,83 +83,91 @@ const langs: Array<{ code: Locale; label: string; name: string }> = [
     position: fixed;
     inset: 0 0 auto;
     z-index: 50;
+    background: var(--fondo);
+    color: var(--tinta);
     transition:
-      background 0.3s,
-      box-shadow 0.3s;
+      background 0.35s,
+      color 0.35s;
   }
-  .top:global(.solid) {
-    background: rgb(11 12 14 / 0.82);
-    backdrop-filter: blur(12px);
-    box-shadow: 0 1px 0 var(--line);
+  /* En el inicio el fondo lo pone cada sección (.fijo::before), así los puntos pasan también por aquí. */
+  @media (min-width: 900px) and (min-height: 560px) and (prefers-reduced-motion: no-preference) {
+    :global(body:has(.seccion)) .top {
+      background: none;
+    }
+    :global(html.motion body:has(.inicio)) .name {
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    :global(html.motion body:has(.inicio)) .bajo .name {
+      opacity: 1;
+    }
   }
   .bar {
-    padding: 14px var(--edge);
+    height: 60px;
+    padding: 0 var(--edge);
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 16px;
   }
+  .name,
+  .lnk {
+    color: var(--tinta);
+  }
   .name {
     font-weight: 600;
-    font-size: 15px;
+    font-size: 16px;
+    font-stretch: 115%;
+    letter-spacing: -0.01em;
     text-decoration: none;
     white-space: nowrap;
   }
   nav {
     display: flex;
     align-items: center;
-    gap: 6px;
-    font-size: 14px;
+    gap: clamp(10px, 1.6vw, 26px);
+    font-size: 15px;
   }
   .lnk {
-    padding: 8px 10px;
-    border-radius: 8px;
-    color: var(--ink-2);
-    text-decoration: none;
-    transition:
-      color 0.2s,
-      background 0.2s;
+    padding: 12px 0;
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 6px;
+    transition: text-decoration-color 0.25s;
   }
   .lnk:hover {
-    color: var(--ink);
-    background: rgb(236 235 230 / 0.06);
+    text-decoration-color: currentColor;
   }
   .cta {
-    margin-left: 8px;
     padding: 9px 16px;
-    border-radius: 999px;
-    background: var(--ink);
-    color: var(--bg);
+    border-radius: 4px;
+    background: var(--tinta);
+    color: var(--fondo);
     font-weight: 500;
     text-decoration: none;
-    transition: background 0.2s;
-  }
-  .cta:hover {
-    background: #fff;
+    transition:
+      background 0.35s,
+      color 0.35s;
   }
   .lang {
     display: flex;
     align-items: center;
     gap: 2px;
-    margin-left: 4px;
-    font-family: var(--mono);
-    font-size: 12px;
-    color: var(--mut);
+    color: var(--suave);
   }
   .lang a {
-    padding: 8px 6px;
-    border-radius: 6px;
-    color: var(--mut);
+    padding: 12px 5px;
     text-decoration: none;
-    transition: color 0.2s;
   }
-  .lang a:hover {
-    color: var(--ink);
+  .lang a:hover,
+  .lang a[aria-current='true'] {
+    color: var(--tinta);
   }
   .lang a[aria-current='true'] {
-    color: var(--ink);
+    font-weight: 600;
   }
-  @media (max-width: 640px) {
+  @media (max-width: 760px) {
     .lnk {
       display: none;
     }

@@ -1,5 +1,6 @@
 ---
 title: Panamá Económico
+nombre: ['Panamá ', 'Económico']
 order: 5
 kicker: Academic project · Data, ML and RAG
 headline: From scattered public data to answers with sources.

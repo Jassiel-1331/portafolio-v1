@@ -45,7 +45,7 @@
     background: #0f1114;
     border: 1px solid rgb(236 235 230 / 0.12);
     box-shadow:
-      0 60px 120px -30px rgb(0 0 0 / 0.8),
+      0 30px 50px -34px rgb(42 10 27 / 0.7),
       0 0 0 1px rgb(0 0 0 / 0.4);
     overflow: hidden;
     transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);

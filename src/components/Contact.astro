@@ -1,5 +1,7 @@
 ---
+/** Contacto: el titular llena el renglón como los nombres de los proyectos y debajo está el formulario. */
 import ContactForm from './ContactForm.svelte';
+import Subida from './Subida.astro';
 import { useT, type Locale } from '../i18n';
 
 interface Props {
@@ -15,32 +17,31 @@ const linkedin = import.meta.env.PUBLIC_LINKEDIN_URL;
 const year = new Date().getFullYear();
 ---
 
-<section id="contacto" aria-labelledby="contacto-titulo">
-  <div class="glow" aria-hidden="true"></div>
-  <div class="wrap">
+<section id="contacto" class="seccion f-bermellon contacto" aria-labelledby="contacto-titulo">
+  <Subida semilla={12} />
+  <div class="fijo">
+    <h2 id="contacto-titulo"><span>{t.title}</span></h2>
     <div class="cols">
-      <div class="left">
-        <p class="eyebrow">{t.eyebrow}</p>
-        <h2 id="contacto-titulo" class="h2" data-reveal>{t.title}</h2>
-        <p class="lead" data-reveal>
-          {t.lead}
-        </p>
-        <dl data-reveal data-delay="0.1">
+      <div>
+        <p class="lead">{t.lead}</p>
+        <dl>
           {
             email && (
               <div>
-                <dt class="hud">{t.email}</dt>
-                <dd><a href={`mailto:${email}`}>{email}</a></dd>
+                <dt>{t.email}</dt>
+                <dd>
+                  <a class="enlace" href={`mailto:${email}`}>{email}</a>
+                </dd>
               </div>
             )
           }
           {
             dict.hero.github.map((g) => (
               <div>
-                <dt class="hud">{g.label}</dt>
+                <dt>{g.label}</dt>
                 <dd>
-                  <a href={`https://github.com/${g.user}`} rel="me noopener" target="_blank">
-                    github.com/{g.user}
+                  <a class="enlace" href={`https://github.com/${g.user}`} rel="me noopener" target="_blank">
+                    {g.user}
                   </a>
                 </dd>
               </div>
@@ -49,103 +50,134 @@ const year = new Date().getFullYear();
           {
             linkedin && (
               <div>
-                <dt class="hud">{t.linkedin}</dt>
-                <dd><a href={linkedin} rel="me noopener" target="_blank">{t.linkedinCta}</a></dd>
+                <dt>{t.linkedin}</dt>
+                <dd>
+                  <a class="enlace" href={linkedin} rel="me noopener" target="_blank">
+                    {t.linkedinCta}
+                  </a>
+                </dd>
               </div>
             )
           }
           <div>
-            <dt class="hud">{t.from}</dt>
+            <dt>{t.from}</dt>
             <dd>{t.fromValue}</dd>
           </div>
         </dl>
       </div>
-      <div data-reveal data-delay="0.15">
-        <ContactForm client:visible endpoint={endpoint} t={dict.form} />
-      </div>
+      <ContactForm client:visible endpoint={endpoint} t={dict.form} />
     </div>
-
-    <footer class="hud">
+    <footer>
       <span>© {year} Einer Mosquera</span>
-      <a href="#inicio">{t.top}</a>
+      <a class="enlace" href="#inicio">{t.top}</a>
     </footer>
   </div>
 </section>
 
+<script>
+  import { ESCENA, gsap, onPage } from '../lib/motion';
+  import { ajuste, type Ajuste } from '../lib/ajuste';
+
+  onPage(() => {
+    const sec = document.querySelector<HTMLElement>('.contacto');
+    if (!sec) return;
+    const h = sec.querySelector<HTMLElement>('h2')!;
+    let aj: Ajuste;
+    let ancho = 0;
+    let base = 0;
+    const estado = { s: 1 };
+    const poner = () => {
+      const px = Math.min(base * estado.s, aj.cuerpo(ancho, 50));
+      h.style.fontSize = `${px}px`;
+      h.style.fontStretch = `${aj.letra(ancho, px)}%`;
+    };
+    const medir = () => {
+      const cs = getComputedStyle(h);
+      ancho = h.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      aj = ajuste(h);
+      const ideal = matchMedia(ESCENA).matches ? innerHeight * 0.19 : innerWidth * 0.2;
+      base = Math.min(ideal, aj.cuerpo(ancho, 100));
+      poner();
+    };
+    medir();
+    document.fonts.ready.then(medir);
+    const ro = new ResizeObserver(medir);
+    ro.observe(sec);
+
+    const mm = gsap.matchMedia();
+    mm.add(ESCENA, () => {
+      gsap.fromTo(
+        estado,
+        { s: 2.4 },
+        { s: 1, ease: 'power1.out', onUpdate: poner, scrollTrigger: { trigger: sec, start: 'top 75%', end: 'top top', scrub: 0.4 } },
+      );
+      return () => {
+        estado.s = 1;
+        poner();
+      };
+    });
+    return () => {
+      mm.revert();
+      ro.disconnect();
+    };
+  });
+</script>
 
 <style>
-  #contacto {
-    position: relative;
-    padding: clamp(80px, 10vw, 140px) 0 40px;
-    background: var(--bg-2);
-    overflow: hidden;
+  .fijo {
+    --aire: 78px;
+    padding-bottom: 28px;
+    overflow: clip;
   }
-  .glow {
-    position: absolute;
-    left: 50%;
-    bottom: -40vw;
-    width: 110vw;
-    height: 70vw;
-    translate: -50% 0;
-    border-radius: 50%;
-    background: radial-gradient(closest-side, rgb(62 123 255 / 0.14), rgb(62 123 255 / 0.04) 60%, transparent);
-    pointer-events: none;
-  }
-  .wrap {
-    position: relative;
+  h2 {
+    padding: 0 var(--edge);
+    font-size: 17vw;
+    font-stretch: 100%;
+    line-height: 0.96;
+    letter-spacing: -0.045em;
+    white-space: nowrap;
   }
   .cols {
     display: grid;
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    gap: clamp(40px, 6vw, 96px);
-  }
-  h2 {
-    margin: 8px 0 20px;
-  }
-  .line {
-    display: block;
-    overflow: hidden;
-    padding-bottom: 0.08em;
-  }
-  .line > span {
-    display: inline-block;
+    gap: clamp(32px, 6vw, 112px);
+    margin-top: clamp(24px, 4.5vh, 56px);
+    padding: 0 var(--edge);
   }
   .lead {
-    max-width: 24em;
-    margin: 0 0 40px;
-    font-size: 18px;
-    color: var(--ink-2);
+    margin: 0 0 clamp(20px, 4vh, 40px);
+    font-size: clamp(20px, 1.9vw, 30px);
+    font-weight: 500;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
   }
   dl {
-    display: grid;
-    gap: 18px;
     margin: 0;
   }
+  dl > div {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: 16px;
+    padding: 10px 0;
+    border-top: 1px solid var(--linea);
+  }
+  dt {
+    color: var(--suave);
+  }
   dd {
-    margin: 4px 0 0;
-  }
-  dd a {
-    text-decoration-color: rgb(143 211 255 / 0.4);
-    text-underline-offset: 4px;
-    transition: color 0.3s;
-  }
-  dd a:hover {
-    color: var(--ice);
+    margin: 0;
+    font-weight: 500;
   }
   footer {
     display: flex;
-    justify-content: space-between;
-    gap: 16px;
     flex-wrap: wrap;
-    margin-top: clamp(96px, 12vw, 160px);
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: clamp(32px, 6vh, 72px);
+    padding: 0 var(--edge);
+    font-size: 15px;
   }
-  footer a {
-    text-decoration: none;
-  }
-  footer a:hover {
-    color: var(--ink);
-  }
-  @media (max-width: 860px) {
+  @media (max-width: 899px) {
     .cols {
       grid-template-columns: 1fr;
     }

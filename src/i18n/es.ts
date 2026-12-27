@@ -42,25 +42,13 @@ export const es = {
       { k: 'Nube', v: 'AWS y Azure' },
       { k: 'Modalidad', v: 'Remoto o presencial' },
     ],
-    // Frase grande que cruza la tarjeta al hacer scroll. `over`: la palabra pasa por delante de la tarjeta.
+    // Frase grande que cruza la captura al hacer scroll. `over`: la palabra pasa por delante.
     stage: [
       [{ t: 'Del' }, { t: 'modelo', over: true }],
       [{ t: 'de' }, { t: 'datos' }],
       [{ t: 'a' }, { t: 'producción.', over: true }],
     ] as Array<Array<{ t: string; over?: boolean }>>,
-    deploy: {
-      label: 'Ejemplo de un cambio que pasa por requerimiento, datos, interfaz, pruebas y despliegue',
-      live: 'En producción',
-      running: 'En curso',
-      tag: 'flujo de ejemplo',
-      steps: [
-        { k: 'Requerimiento', v: 'Registrar devoluciones desde la ruta', t: '09:12' },
-        { k: 'Datos', v: 'Tabla devoluciones y endpoint POST /devoluciones', t: '10:40' },
-        { k: 'Interfaz', v: 'Formulario en la app móvil y vista en el panel web', t: '14:05' },
-        { k: 'Pruebas', v: '48 de 48 pasan', t: '15:22' },
-        { k: 'Despliegue', v: 'Imagen Docker publicada en AWS', t: '16:03' },
-      ],
-    },
+    captura: 'Panel de inicio del ERP: sucursales, bodegas, pedidos por etapa, inventario y compras. Recreación con datos ficticios.',
   },
   about: {
     eyebrow: 'Sobre mí',
@@ -134,7 +122,8 @@ export const es = {
     title: 'Sistemas reales, en funcionamiento.',
     lead: 'Abre un proyecto para ver cómo funciona, cómo se construyó y por qué se hizo.',
     tech: 'Tecnologías',
-    viewCase: 'Ver proyecto',
+    viewCase: 'Ver el proyecto',
+    index: 'Todos los proyectos',
     live: 'Ver en vivo',
     code: 'Código',
     open: 'Abrir',

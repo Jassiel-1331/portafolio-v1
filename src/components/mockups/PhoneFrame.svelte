@@ -56,7 +56,7 @@
     box-shadow:
       inset 0 0 0 1.5px rgb(255 255 255 / 0.12),
       inset 0 0 0 4px #050607,
-      0 40px 80px -30px rgb(0 0 0 / 0.85),
+      0 30px 50px -30px rgb(42 10 27 / 0.7),
       0 18px 30px -18px rgb(0 0 0 / 0.7);
   }
   .btn {

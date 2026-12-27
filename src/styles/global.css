@@ -1,31 +1,45 @@
 /*
   Tokens del portafolio.
-  Grafito, hueso y una luz azul hielo. Una sola familia tipográfica, Archivo (un poco ensanchada en titulares),
-  con IBM Plex Mono para etiquetas. Los mockups de las apps conservan su propia letra (Geist).
+  Cuatro fondos planos (celeste, vino, bermellón y claro) que se relevan al bajar. Cada sección declara
+  el suyo con .f-*, y de ahí salen la tinta, los textos secundarios y las líneas.
+  Una sola familia, Science Gothic, que cambia de ancho según el papel que cumple.
 */
 :root {
-  --bg: #0b0c0e;
-  --bg-2: #111317;
-  --bg-3: #16191d;
-  --ink: #ecebe6;
-  --ink-2: #cfcfca;
-  --mut: #9a9c9f;
-  --line: rgb(236 235 230 / 0.08);
-  --line-2: rgb(236 235 230 / 0.14);
-  --ice: #8fd3ff;
-  --ice-2: #3e7bff;
-  --warm: #ff7a45;
+  --celeste: #b9dcf2;
+  --vino: #2a0a1b;
+  --bermellon: #ff5436;
+  --claro: #f4f9fc;
 
-  --sans: 'Archivo Variable', system-ui, sans-serif;
-  /* Borde de las bandas a todo el ancho (cabecera e inicio). */
+  --sans: 'Science Gothic Variable', 'Arial Narrow', system-ui, sans-serif;
   --edge: clamp(20px, 4vw, 72px);
-  --mono: 'IBM Plex Mono', ui-monospace, monospace;
-  /* Títulos: misma familia, peso medio. Se mantiene el nombre por compatibilidad. */
-  --serif: var(--sans);
-
-  --gutter: max(5vw, 16px);
   --max: 1360px;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+:root,
+.f-claro {
+  --fondo: var(--claro);
+  --tinta: var(--vino);
+  --suave: #6b4a5c;
+  --linea: rgb(42 10 27 / 0.2);
+}
+.f-celeste {
+  --fondo: var(--celeste);
+  --tinta: var(--vino);
+  --suave: #553044;
+  --linea: rgb(42 10 27 / 0.24);
+}
+.f-vino {
+  --fondo: var(--vino);
+  --tinta: var(--claro);
+  --suave: #c9b3c1;
+  --linea: rgb(244 249 252 / 0.22);
+}
+.f-bermellon {
+  --fondo: var(--bermellon);
+  --tinta: var(--vino);
+  --suave: #3d1022;
+  --linea: rgb(42 10 27 / 0.34);
 }
 
 *,
@@ -36,16 +50,15 @@
 }
 
 html {
-  scroll-padding-top: 88px;
-  background: var(--bg);
+  background: var(--fondo);
 }
-
 
 body {
   margin: 0;
-  background: var(--bg);
-  color: var(--ink);
-  font: 16px/1.6 var(--sans);
+  background: var(--fondo);
+  color: var(--tinta);
+  font: 360 17px/1.55 var(--sans);
+  font-stretch: 92%;
   overflow-x: clip;
   -webkit-font-smoothing: antialiased;
 }
@@ -60,61 +73,167 @@ button {
 }
 
 :focus-visible {
-  outline: 2px solid var(--ice);
-  outline-offset: 3px;
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}
+
+::selection {
+  background: var(--bermellon);
+  color: var(--vino);
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-weight: 500;
+  font-stretch: 125%;
+  letter-spacing: -0.03em;
+  line-height: 1.02;
+  text-wrap: balance;
+}
+
+.h2 {
+  font-size: clamp(34px, min(5vw, 9vh), 84px);
 }
 
 .wrap {
   max-width: var(--max);
   margin: 0 auto;
-  padding: 0 var(--gutter);
+  padding: 0 var(--edge);
 }
 
-.serif {
-  font-family: var(--sans);
-  font-weight: 500;
-  letter-spacing: -0.02em;
+/*
+  Secciones. Cada una es una pista más alta que su contenido: el contenido (.fijo) se queda quieto al
+  llegar a su final y la siguiente sección sube por encima, precedida por sus columnas de puntos.
+  --pausa es cuánto se queda quieta antes de que empiece el relevo.
+  En pantallas pequeñas o con movimiento reducido todo va seguido, sin pistas ni solapes.
+*/
+.seccion {
+  position: relative;
+  z-index: var(--z, 0);
+  color: var(--tinta);
+}
+.fijo {
+  position: relative;
+  background: var(--fondo);
+  --aire: clamp(88px, 14vh, 140px);
+  padding: var(--aire) 0 calc(26svh + 56px);
+}
+@media (min-width: 900px) and (min-height: 560px) and (prefers-reduced-motion: no-preference) {
+  .seccion::after {
+    content: '';
+    display: block;
+    height: calc(var(--pausa, 50svh) + 100svh);
+  }
+  .seccion ~ .seccion {
+    margin-top: -100svh;
+  }
+  .seccion:last-of-type::after {
+    display: none;
+  }
+  .fijo {
+    position: sticky;
+    top: var(--tope, 0px);
+    min-height: 100svh;
+    padding-bottom: clamp(64px, 10vh, 120px);
+  }
+  /* Franja lisa bajo la cabecera: lo que sube no pasa por detrás del menú. Va dentro de cada sección
+     para que los puntos de la siguiente suban por delante de ella. */
+  .fijo::before {
+    content: '';
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    display: block;
+    height: 60px;
+    margin: calc(-1 * var(--aire)) 0 calc(var(--aire) - 60px);
+    background: var(--fondo);
+  }
 }
 
-/* Las apps de muestra conservan su propia tipografía, como en el producto real. */
-[data-mockup],
-.mock-font {
-  --sans: 'Geist Variable', system-ui, sans-serif;
-  --mono: 'Geist Mono Variable', ui-monospace, monospace;
-  font-family: var(--sans);
+/* Botón y enlaces. El relleno del botón son puntos que crecen hasta tocarse. */
+@property --punto {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 0%;
 }
-
-.hud {
-  font-family: var(--mono);
-  font-size: 12px;
-  letter-spacing: 0.02em;
-  color: var(--mut);
-}
-
 .btn {
+  --lleno: var(--tinta);
+  --letra: var(--fondo);
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  min-height: 44px;
-  padding: 0 22px;
-  border-radius: 999px;
+  min-height: 48px;
+  padding: 0 24px;
   border: 0;
-  background: var(--ink);
-  color: var(--bg);
+  border-radius: 4px;
+  background-color: var(--lleno);
+  background-image: radial-gradient(circle, var(--bermellon) var(--punto), transparent calc(var(--punto) * 1.06));
+  background-size: 9px 9px;
+  background-position: center;
+  color: var(--letra);
   font-weight: 500;
+  font-stretch: 105%;
   text-decoration: none;
-  transition: transform 0.4s var(--ease-out), background 0.3s;
+  transition:
+    --punto 0.55s var(--ease-out),
+    color 0.3s;
 }
 .btn:hover {
-  transform: translateY(-2px);
+  --punto: 106%;
+  color: var(--vino);
+}
+.f-bermellon .btn {
+  background-image: radial-gradient(circle, var(--claro) var(--punto), transparent calc(var(--punto) * 1.06));
 }
 .btn.ghost {
-  background: transparent;
-  color: var(--ink);
-  border: 1px solid rgb(236 235 230 / 0.25);
+  --lleno: transparent;
+  --letra: var(--tinta);
+  box-shadow: inset 0 0 0 1.5px var(--tinta);
+}
+.enlace {
+  text-underline-offset: 5px;
+  text-decoration-thickness: 1.5px;
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+  transition: text-decoration-color 0.25s;
+}
+.enlace:hover {
+  text-decoration-color: currentColor;
 }
 
-/* Elementos que se animan al entrar: visibles sin JS, ocultos solo cuando hay movimiento. */
+/*
+  Las apps de muestra conservan su propia tipografía y sus colores, como en el producto real:
+  estos valores son los suyos y no cambian con la paleta del sitio.
+*/
+[data-mockup],
+.mock-font {
+  --bg: #0b0c0e;
+  --bg-2: #111317;
+  --bg-3: #16191d;
+  --ink: #ecebe6;
+  --ink-2: #cfcfca;
+  --mut: #9a9c9f;
+  --line: rgb(236 235 230 / 0.08);
+  --line-2: rgb(236 235 230 / 0.14);
+  --ice: #8fd3ff;
+  --ice-2: #3e7bff;
+  --warm: #ff7a45;
+  --sans: 'Geist Variable', system-ui, sans-serif;
+  --mono: 'Geist Mono Variable', ui-monospace, monospace;
+  --serif: var(--sans);
+  color: var(--ink);
+  font: 16px/1.6 var(--sans);
+  font-stretch: 100%;
+}
+[data-mockup] :is(h1, h2, h3),
+.mock-font :is(h1, h2, h3) {
+  font-stretch: 100%;
+  text-wrap: wrap;
+}
+
+/* Elementos que se animan al entrar: visibles sin JS, ocultos solo cuando el JS va a animarlos. */
 html.motion [data-reveal]:not([data-shown]) {
   opacity: 0;
 }
@@ -132,44 +251,9 @@ html.motion [data-reveal]:not([data-shown]) {
   html.motion [data-reveal] {
     opacity: 1;
   }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
+  .btn {
+    transition: none;
   }
-}
-
-/* Sección estándar: aire arriba y abajo, encabezado corto con etiqueta. */
-.section {
-  padding: clamp(80px, 10vw, 140px) 0;
-}
-.section-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 24px;
-  flex-wrap: wrap;
-  margin-bottom: clamp(36px, 5vw, 64px);
-}
-.section-head h2,
-.h2 {
-  margin: 8px 0 0;
-  font-family: var(--sans);
-  font-weight: 500;
-  font-size: clamp(32px, 3.6vw, 52px);
-  line-height: 1.08;
-  letter-spacing: -0.025em;
-}
-.section-head p {
-  margin: 0;
-  max-width: 34em;
-  color: var(--mut);
-}
-.eyebrow {
-  font-family: var(--mono);
-  font-size: 12px;
-  color: var(--ice);
 }
 
 /* Lenis (scroll suavizado) */
@@ -184,91 +268,9 @@ html.lenis body {
   overscroll-behavior: contain;
 }
 
-/* Viñetas que se encienden con el scroll (src/lib/bullets.ts): línea recta y puntos. */
-.spark {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  pointer-events: none;
-}
-.spark .seg {
-  fill: none;
-  stroke: var(--ice);
-  stroke-width: 1.5;
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  opacity: 0.6;
-}
-.spark .halo {
-  fill: rgb(143 211 255 / 0);
-  transition: fill 0.4s;
-}
-.spark .core {
-  fill: var(--bg);
-  stroke: var(--mut);
-  stroke-width: 1.5;
-  transition:
-    fill 0.4s,
-    stroke 0.4s;
-}
-.spark .dot.on .halo {
-  fill: rgb(143 211 255 / 0.14);
-}
-.spark .dot.on .core {
-  fill: var(--ice);
-  stroke: var(--ice);
-}
-
-/*
-  Transición entre páginas (View Transitions). Se anima la vista completa (root), que es justo lo que
-  se ve en pantalla: el contenido sale con un fundido corto hacia arriba y el nuevo entra desde abajo.
-  La cabecera tiene su propio nombre y se queda quieta. El nombre del proyecto viaja de la lista al
-  título de su página (y de vuelta), porque ambos comparten view-transition-name.
-*/
-#cabecera {
-  view-transition-name: cabecera;
-}
-::view-transition-group(cabecera) {
-  animation: none;
-}
-::view-transition-old(root) {
-  animation: vt-out 0.22s cubic-bezier(0.4, 0, 1, 1) both;
-}
-::view-transition-new(root) {
-  animation: vt-in 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.14s both;
-}
-::view-transition-group(*) {
-  animation-duration: 0.55s;
-  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
-}
-@keyframes vt-out {
-  to {
-    opacity: 0;
-    transform: translateY(-14px);
-  }
-}
-@keyframes vt-in {
-  from {
-    opacity: 0;
-    transform: translateY(18px);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  ::view-transition-group(*),
-  ::view-transition-old(*),
-  ::view-transition-new(*) {
-    animation: none !important;
-  }
-}
-
-/* Titulares con Archivo algo más ancha: letras más cuadradas y firmes. */
-h1,
-h2,
-h3,
-.h2,
-.hero .title {
-  font-stretch: 110%;
+/* El cambio de página lo hacen las columnas de src/lib/cortina.ts: aquí solo se apaga el fundido del navegador. */
+::view-transition-group(*),
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation: none !important;
 }

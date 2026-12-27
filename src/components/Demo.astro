@@ -1,0 +1,48 @@
+---
+/** La demo viva de un proyecto. El ERP se muestra como una foto fija: escritorio con el teléfono delante. */
+import RuntimeMap from './mockups/RuntimeMap.svelte';
+import MissionLanes from './mockups/MissionLanes.svelte';
+import ErpSuite from './mockups/ErpSuite.svelte';
+import MobileTomas from './mockups/MobileTomas.svelte';
+import DataStory from './mockups/DataStory.svelte';
+import FinCore from './mockups/FinCore.svelte';
+import type { Caso } from '../i18n/casos';
+
+interface Props {
+  tipo: Caso['data']['mockup'];
+}
+const { tipo } = Astro.props;
+---
+
+{
+  tipo === 'erp' ? (
+    <div class="dueto mock-font">
+      <div data-marco>
+        <ErpSuite client:visible at={0.2499} />
+      </div>
+      <div class="telefono">
+        <MobileTomas client:visible at={0.3999} caption="" width="100%" />
+      </div>
+    </div>
+  ) : (
+    <div data-mockup={tipo} data-duration="20">
+      {tipo === 'runescope' && <RuntimeMap client:visible />}
+      {tipo === 'mission' && <MissionLanes client:visible />}
+      {tipo === 'datos' && <DataStory client:visible />}
+      {tipo === 'fincore' && <FinCore client:visible />}
+    </div>
+  )
+}
+
+<style>
+  .dueto {
+    position: relative;
+    padding-right: 13%;
+  }
+  .telefono {
+    position: absolute;
+    right: 0;
+    bottom: -3%;
+    width: 27%;
+  }
+</style>
