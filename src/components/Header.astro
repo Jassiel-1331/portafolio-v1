@@ -67,43 +67,34 @@ const langs: Array<{ code: Locale; label: string; name: string }> = [
 </script>
 
 <style>
+  /* Panel flotante, del mismo ancho que el de la presentación. */
   .top {
     position: fixed;
-    inset: 0 0 auto;
+    inset: var(--marco) var(--marco) auto;
     z-index: 50;
+    border-radius: var(--radio);
     background: var(--fondo);
+    box-shadow: 0 0 0 1px transparent;
+    transition:
+      background-color 0.4s,
+      box-shadow 0.4s;
   }
-  .top::after {
-    content: '';
-    position: absolute;
-    inset: auto 0 0;
-    height: 1px;
-    background: var(--linea);
-    opacity: 0;
-    transition: opacity 0.4s;
-  }
-  .bajo::after {
-    opacity: 1;
-  }
-  /* En el inicio el nombre ya está en grande: el de la cabecera aparece al bajar. */
-  :global(html.motion body:has(#inicio)) .name {
-    opacity: 0;
-    transition: opacity 0.4s;
-  }
-  :global(html.motion body:has(#inicio)) .bajo .name {
-    opacity: 1;
+  /* Fuera del campo de luz el panel se distingue por un tono más claro y un borde. */
+  .bajo,
+  :global(body:not(:has(#inicio))) .top {
+    background: var(--fondo-2);
+    box-shadow: 0 0 0 1px var(--linea);
   }
   .bar {
     height: 64px;
-    max-width: calc(var(--max) + 2 * var(--edge));
-    margin: 0 auto;
-    padding: 0 var(--edge);
+    padding: 0 var(--sangria);
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 16px;
   }
   .name {
+    font-size: clamp(18px, 1.7vw, 22px);
     font-weight: 600;
     font-stretch: 108%;
     letter-spacing: -0.01em;

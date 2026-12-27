@@ -1,0 +1,121 @@
+---
+/**
+ * Presentación. Un campo de luz hecho con puntos que se mueve despacio y responde al puntero
+ * (src/lib/campo.ts) y, delante, un panel con lo mínimo: a qué me dedico y a dónde ir.
+ * El campo sigue un poco más allá del borde inferior y se disuelve sobre la sección siguiente.
+ */
+import { useT, type Locale } from '../i18n';
+
+interface Props {
+  locale: Locale;
+}
+const t = useT(Astro.props.locale).hero;
+---
+
+<section id="inicio" class="hero">
+  <div class="campo" aria-hidden="true"><canvas data-campo></canvas></div>
+  <div class="panel">
+    <p class="quien" data-paso>{t.who}</p>
+    <h1 data-paso>{t.headline}</h1>
+    <a class="btn" href="#proyectos" data-paso>{t.ctaProjects}</a>
+  </div>
+</section>
+
+<script>
+  import { gsap, onPage, reducedMotion } from '../lib/motion';
+  import { campo } from '../lib/campo';
+
+  onPage(() => {
+    const canvas = document.querySelector<HTMLCanvasElement>('[data-campo]');
+    if (!canvas) return;
+    // Primero el campo de luz, después sube el panel y, ya en su sitio, aparece el texto.
+    requestAnimationFrame(() => canvas.closest('.hero')!.classList.add('abierto'));
+    const css = getComputedStyle(document.documentElement);
+    const color = (n: string) => css.getPropertyValue(n);
+    const luces = campo(canvas, {
+      fondo: color('--fondo'),
+      medio: color('--medio'),
+      luz: color('--luz'),
+      disuelve: 190,
+      quieto: reducedMotion(),
+    });
+    if (!luces) {
+      canvas.parentElement!.classList.add('fijo');
+      return;
+    }
+    if (reducedMotion()) return () => luces.destroy();
+    // Al llegar arriba se abre con calma; si la página ya venía más abajo, el campo aparece abierto.
+    if (scrollY > innerHeight * 0.5) luces.entrada = 1;
+    else gsap.to(luces, { entrada: 1, duration: 1.9, ease: 'power2.out' });
+    return () => luces.destroy();
+  });
+</script>
+
+<style>
+  .hero {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    min-height: 100svh;
+    padding: 0 var(--marco) var(--marco);
+  }
+  .campo {
+    position: absolute;
+    inset: 0 0 -96px;
+    pointer-events: none;
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  /* Sin WebGL queda un degradado quieto con los mismos colores. */
+  .fijo {
+    background: linear-gradient(90deg, var(--luz), var(--fondo) 28%, var(--medio) 50%, var(--fondo) 72%, var(--luz));
+    mask-image: linear-gradient(#000 70%, transparent);
+  }
+  .fijo canvas {
+    display: none;
+  }
+  .panel {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: clamp(20px, 3.6vh, 32px) 40px;
+    width: 100%;
+    padding: clamp(22px, 4vh, 36px) var(--sangria) clamp(28px, 5vh, 44px);
+    border-radius: var(--radio);
+    background: var(--fondo);
+  }
+  :global(html.motion) .hero:not(.abierto) .panel {
+    transform: translate3d(0, calc(100% + var(--marco)), 0);
+  }
+  :global(html.motion) .abierto .panel {
+    transition: transform 1.1s var(--ease-out) 0.3s;
+  }
+  :global(html.motion) .panel [data-paso].visto {
+    transition-delay: calc(0.45s + var(--i, 0) * 110ms);
+  }
+  .quien {
+    grid-column: 1 / -1;
+    margin: 0;
+    padding-bottom: clamp(16px, 2.8vh, 24px);
+    border-bottom: 1px solid rgb(230 240 248 / 0.32);
+    color: var(--suave);
+  }
+  h1 {
+    max-width: 19em;
+    font-size: clamp(32px, 4.1vw, 64px);
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+  }
+  @media (max-width: 760px) {
+    .panel {
+      grid-template-columns: 1fr;
+    }
+    .btn {
+      justify-self: start;
+    }
+  }
+</style>

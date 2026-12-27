@@ -24,14 +24,8 @@ export const en: Dict = {
   },
   hero: {
     headline: 'I build business systems, from the data model to production.',
-    lead: 'Full-stack developer with a backend focus. I design APIs, model databases and build the interfaces that use them.',
     who: 'Full-stack developer · Available',
     ctaProjects: 'See projects',
-    ctaContact: 'Get in touch',
-    city: 'Panama City',
-    clockLocale: 'en-US',
-    now: 'Currently at CPT-SOFT',
-    githubLabel: 'GitHub profiles',
     github: [
       { label: 'Personal GitHub', user: 'Jassiel-1331' },
       { label: 'Work GitHub', user: 'emosquera-cmm' },
@@ -44,7 +38,6 @@ export const en: Dict = {
       { k: 'Cloud', v: 'AWS and Azure' },
       { k: 'Work mode', v: 'Remote or on-site' },
     ],
-    captura: 'ERP home dashboard: branches, warehouses, orders by stage, inventory and purchases. Recreated with sample data.',
   },
   about: {
     eyebrow: 'About',

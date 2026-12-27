@@ -22,14 +22,8 @@ export const es = {
   },
   hero: {
     headline: 'Desarrollo sistemas empresariales, del modelo de datos a producción.',
-    lead: 'Desarrollador full-stack con enfoque en backend. Diseño APIs, modelo bases de datos y construyo las interfaces que las usan.',
     who: 'Desarrollador full-stack · Disponible',
     ctaProjects: 'Ver proyectos',
-    ctaContact: 'Contactar',
-    city: 'Ciudad de Panamá',
-    clockLocale: 'es-PA',
-    now: 'Hoy en CPT-SOFT',
-    githubLabel: 'Perfiles de GitHub',
     github: [
       { label: 'GitHub personal', user: 'Jassiel-1331' },
       { label: 'GitHub laboral', user: 'emosquera-cmm' },
@@ -42,7 +36,6 @@ export const es = {
       { k: 'Nube', v: 'AWS y Azure' },
       { k: 'Modalidad', v: 'Remoto o presencial' },
     ],
-    captura: 'Panel de inicio del ERP: sucursales, bodegas, pedidos por etapa, inventario y compras. Recreación con datos ficticios.',
   },
   about: {
     eyebrow: 'Sobre mí',

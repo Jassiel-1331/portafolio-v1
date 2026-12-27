@@ -64,6 +64,10 @@ const ogAltLocale = locale === 'es' ? useT('en').meta.ogLocale : useT('es').meta
     <meta name="theme-color" content="#0b131c" />
     {jsonLd && <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')} />}
     <ClientRouter fallback="swap" />
+    {/* Antes de pintar: lo que va a entrar animado no se muestra un instante y luego se esconde. */}
+    <script is:inline>
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('motion');
+    </script>
   </head>
   <body>
     <a class="skip" href="#contenido">{t.base.skip}</a>

@@ -102,9 +102,9 @@ function pasos() {
   };
 }
 
-/** La cabecera se separa del contenido con una línea en cuanto se baja. */
+/** La cabecera se separa del contenido con un borde en cuanto se baja. */
 function cabecera() {
-  const poner = () => document.getElementById('cabecera')?.classList.toggle('bajo', scrollY > innerHeight * 0.2);
+  const poner = () => document.getElementById('cabecera')?.classList.toggle('bajo', scrollY > innerHeight * 0.6);
   poner();
   addEventListener('scroll', poner, { passive: true });
   return () => removeEventListener('scroll', poner);
@@ -167,7 +167,7 @@ function mockups() {
  * se resuelven aquí, con un desplazamiento suave hasta la sección, en lugar de pasar por el
  * cambio de página de Astro, que con el scroll suave dejaba el desplazamiento a medias.
  */
-const HEADER = 72;
+const HEADER = 96;
 window.addEventListener(
   'click',
   (e) => {
@@ -196,22 +196,23 @@ window.addEventListener(
 function mostrarVisible() {
   const h = innerHeight;
   document.querySelectorAll<HTMLElement>('[data-paso]').forEach((el) => {
+    if (el.closest('.hero')) return; // la presentación tiene su propia entrada
     const r = el.getBoundingClientRect();
     if (r.top < h && r.bottom > 0) el.classList.add('visto');
   });
 }
 
 /**
- * El nombre del proyecto viaja entre la lista y su página. Solo se nombra el proyecto implicado:
- * el que se abre o, al volver, aquel de cuya página se viene.
+ * La captura y el nombre del proyecto viajan entre la lista y su página. Solo se nombra el proyecto
+ * implicado: el que se abre o, al volver, aquel de cuya página se viene.
  */
 const proyectoDe = (url: URL) => url.pathname.match(/\/(?:trabajo|work)\/([^/]+)/)?.[1];
 let desdeProyecto: string | undefined;
-/** Proyecto de cuya página se viene, si es el caso. */
-export const vieneDe = () => desdeProyecto;
 function nombrar(slug?: string) {
-  document.querySelectorAll<HTMLElement>('#proyectos .abrir').forEach((a) => {
-    a.style.viewTransitionName = a.dataset.slug === slug ? `titulo-${slug}` : '';
+  document.querySelectorAll<HTMLElement>('#proyectos li[data-slug]').forEach((li) => {
+    const suyo = li.dataset.slug === slug;
+    li.querySelector<HTMLElement>('.mini')!.style.viewTransitionName = suyo ? 'pantalla' : '';
+    li.querySelector<HTMLElement>('.abrir')!.style.viewTransitionName = suyo ? `titulo-${slug}` : '';
   });
 }
 
@@ -235,13 +236,14 @@ document.addEventListener('astro:before-swap', () => {
 // Astro ya colocó la página nueva (arriba, en el ancla o donde estaba al volver atrás).
 document.addEventListener('astro:after-swap', () => {
   mostrarVisible();
+  document.documentElement.classList.toggle('motion', !reducedMotion());
   nombrar(desdeProyecto);
 });
 
 /**
  * Arranque de cada página. En la primera carga se hace en cuanto el HTML y los scripts están listos
  * (DOMContentLoaded), sin esperar a que bajen todas las imágenes: el evento astro:page-load de esa
- * primera carga llega con `load`, a veces segundos después, y mientras tanto la trama no se
+ * primera carga llega con `load`, a veces segundos después, y mientras tanto el fondo no se
  * dibujaba y el inicio se mostraba, se ocultaba y volvía a entrar. En las navegaciones siguientes
  * se arranca con astro:page-load, como siempre.
  */

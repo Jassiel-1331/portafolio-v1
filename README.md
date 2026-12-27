@@ -4,12 +4,13 @@ Sitio personal hecho con **Astro 7**, islas de **Svelte 5**, **GSAP + ScrollTrig
 
 ## Cómo está pensado
 
-Fondo azul noche, un solo acento celeste claro y una sola tipografía, Archivo. La página es corta: quién es,
-sus proyectos, su trayectoria, lo que aporta y el contacto.
+Fondo azul noche, celeste claro como acento y una sola tipografía, Archivo. La página es corta: presentación,
+proyectos, trayectoria, lo que aporta y el contacto.
 
-- **Inicio y proyectos:** la lista de proyectos va a la izquierda y una ventana fija a la derecha muestra el que se señala. Al entrar, la ventana es una captura del ERP dibujada con puntos (WebGL, `src/lib/trama.ts`) que el puntero abre; al llegar a la lista se abre entera.
+- **Presentación:** un campo de luz hecho con puntos, en franjas escalonadas que se mueven despacio y responden al puntero (WebGL, `src/lib/campo.ts`). Delante, un panel con una frase y un botón. Al bajar, los puntos se disuelven en la sección siguiente.
+- **Proyectos:** una línea por proyecto con una captura pequeña. Al hacer clic se abre su página, con la demo, el detalle, la vuelta a la lista y el siguiente proyecto.
 - **Entrada por pasos:** cada sección llega primero y su contenido aparece después, en orden (`pasos()` en `src/lib/motion.ts` y `[data-paso]` en `global.css`).
-- **Cambio de página:** la ventana del inicio crece hasta ser la demo del caso y el título viaja con ella (View Transitions).
+- **Cambio de página:** la captura de la lista crece hasta ser la demo del proyecto y el título viaja con ella (View Transitions).
 - Páginas de caso generadas desde `src/content/casos/*.md`.
 - Formulario de contacto con validación, que envía JSON a un servicio como Formspree.
 - Respeta `prefers-reduced-motion`: sin animaciones y con todo visible.
@@ -31,7 +32,7 @@ src/
   content/casos/     Un .md por caso: ficha, pasos, decisiones y texto
   layouts/Base.astro Fuentes, metadatos y cabecera
   lib/motion.ts      Lenis, ScrollTrigger, entrada por pasos y ciclo de vida de animaciones por página
-  lib/trama.ts       Ventana del inicio dibujada con puntos
+  lib/campo.ts       Fondo de puntos de la presentación
   lib/pantallas.ts   Captura de cada proyecto (assets/pantallas/)
   pages/             Inicio, casos y 404
 ```

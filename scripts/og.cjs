@@ -10,8 +10,6 @@ const root = path.resolve(__dirname, '..');
 // La fuente va incrustada: una página creada con setContent no puede leer file://.
 const font = (p) => 'data:font/woff2;base64,' + fs.readFileSync(path.join(root, 'node_modules', p)).toString('base64');
 
-const img = 'data:image/webp;base64,' + fs.readFileSync(path.join(root, 'src/assets/pantallas/erp.webp')).toString('base64');
-
 const copy = {
   es: {
     file: 'og.png',
@@ -29,19 +27,26 @@ const html = (c) => `<!doctype html><html><head><meta charset="utf-8"><style>
 @font-face{font-family:Archivo;font-weight:100 900;font-stretch:62% 125%;src:url(${font('@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2')})}
 *{box-sizing:border-box;margin:0}
 body{width:1200px;height:630px;overflow:hidden;background:#0b131c;color:#e6f0f8;font-family:Archivo,sans-serif;position:relative}
-.txt{position:absolute;left:64px;top:0;bottom:0;width:500px;display:flex;flex-direction:column;justify-content:center}
-.quien{font-size:25px;font-weight:600;font-stretch:108%;color:#b5def5}
-.rol{margin-top:2px;font-size:20px;color:#9bb1c2}
-h1{margin-top:26px;font-weight:500;font-stretch:108%;font-size:47px;line-height:1.1;letter-spacing:-.025em;text-wrap:balance}
-canvas{position:absolute;left:620px;top:112px;width:640px;height:407px;border-radius:14px;box-shadow:0 0 0 1px rgb(181 222 245/.15)}
-</style></head><body><div class="txt"><p class="quien">Einer Mosquera</p><p class="rol">${c.role}</p><h1>${c.line}</h1></div>
-<canvas width="1280" height="814"></canvas><script>
-// La captura del ERP dibujada con puntos, igual que en el inicio del sitio.
-window.listo=new Promise((ok)=>{const im=new Image();im.onload=()=>{
-const C=10,W=128,H=81,m=document.createElement('canvas');m.width=W;m.height=H;const y=m.getContext('2d');y.imageSmoothingQuality='high';y.drawImage(im,0,0,W,H);
-const d=y.getImageData(0,0,W,H).data,x=document.querySelector('canvas').getContext('2d');x.fillStyle='#0e1823';x.fillRect(0,0,1280,814);x.fillStyle='#b5def5';
-for(let j=0;j<=H;j++)for(let i=0;i<W;i++){const k=(j*W+i)*4,r=d[k]/255,g=d[k+1]/255,b=d[k+2]/255,l=.299*r+.587*g+.114*b,cr=Math.max(r,g,b)-Math.min(r,g,b),t=.06+.8*Math.min(1,Math.max(0,(1-l)*1.25+cr*.9));
-x.globalAlpha=.45+.55*t;x.beginPath();x.arc(i*C+5,j*C+5,C*.6*Math.sqrt(t),0,7);x.fill()}ok()};im.src='${img}'});
+canvas{position:absolute;inset:0}
+.panel{position:absolute;left:20px;right:20px;bottom:20px;padding:34px 44px 40px;border-radius:14px;background:#0b131c}
+.quien{display:flex;justify-content:space-between;padding-bottom:22px;border-bottom:1px solid rgb(230 240 248/.32);font-size:25px;color:#9bb1c2}
+.quien b{font-weight:600;font-stretch:108%;color:#e6f0f8}
+h1{margin-top:26px;font-weight:500;font-stretch:108%;font-size:58px;line-height:1.08;letter-spacing:-.03em;text-wrap:balance}
+</style></head><body><canvas width="1200" height="630"></canvas>
+<div class="panel"><p class="quien"><b>Einer Mosquera</b><span>${c.role}</span></p><h1>${c.line}</h1></div><script>
+// El campo de puntos del inicio (src/lib/campo.ts) en un instante fijo.
+const W=1200,H=630,C=10,F=110,T=13.4,TAU=Math.PI*2,x=document.querySelector('canvas').getContext('2d'),im=x.createImageData(W,H);
+const ss=(a,b,v)=>{const t=Math.min(1,Math.max(0,(v-a)/(b-a)));return t*t*(3-2*t)},mix=(a,b,t)=>a+(b-a)*t;
+const fondo=[11,19,28],medio=[77,156,203],luz=[194,235,255];
+for(let j=0;j<H;j++)for(let i=0;i<W;i++){
+const cx=W/2+(Math.floor((i-W/2)/C)+.5)*C,cy=(Math.floor(j/C)+.5)*C,f=Math.floor(cy/F),a=Math.abs((cx-W/2)/(W/2));
+const s=Math.sin(f*1.9+T*.31)*.13+Math.sin(f*.7-T*.23)*.09,o=a*.86+.16+Math.sin(T*.19)*.12+s;
+const v=Math.max(ss(-.3,.74,Math.cos(TAU*o)),.52*Math.pow(.5+.5*Math.cos(TAU*(o*1.25-.62+s*.6)),2.2));
+const tr=.5-.25*(Math.cos(TAU*(i+.5-W/2)/C)+Math.cos(TAU*(j+.5)/C));
+let p=ss(1-v-.15,1-v+.15,tr);p=mix(p,1,ss(.93,.99,v))*ss(.012,.05,v);
+const l=ss(.42,.8,v),g=.45+.9*Math.min(v*1.8,.62),k=(j*W+i)*4;
+for(let n=0;n<3;n++)im.data[k+n]=mix(fondo[n],mix(medio[n]*g,luz[n],l),p);im.data[k+3]=255}
+x.putImageData(im,0,0);
 </script></body></html>`;
 
 (async () => {
@@ -49,7 +54,7 @@ x.globalAlpha=.45+.55*t;x.beginPath();x.arc(i*C+5,j*C+5,C*.6*Math.sqrt(t),0,7);x
   const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1 });
   for (const c of Object.values(copy)) {
     await page.setContent(html(c), { waitUntil: 'load' });
-    await page.evaluate(() => Promise.all([document.fonts.ready, window.listo]));
+    await page.evaluate(() => document.fonts.ready);
     await page.screenshot({ path: path.join(root, 'public', c.file), type: 'png' });
     console.log('public/' + c.file);
   }
