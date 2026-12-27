@@ -129,14 +129,18 @@ h3 {
   color: var(--tinta);
   clip-path: inset(0 round 24px 24px 0 0);
 }
-/* La trama está fija en la ventana y la sección la recorta: al bajar pasa el contenido, no los puntos. */
+/*
+  La trama está fija en la ventana y la sección la recorta: al bajar pasa el contenido, no los puntos.
+  Es una imagen y no un radial-gradient a propósito: los degradados de CSS obligan a la tarjeta gráfica a preparar
+  un programa la primera vez que aparecen, y eso congelaba el primer scroll más de medio segundo.
+*/
 .hoja.clara::before {
   content: '';
   position: fixed;
   z-index: -1;
   inset: 0;
   height: 100lvh;
-  background: radial-gradient(rgb(53 105 212 / 0.3) 1px, transparent 1.3px) 0 0 / 9px 9px;
+  background: url('../assets/trama.png') 0 0 / 9px 9px;
   pointer-events: none;
 }
 
