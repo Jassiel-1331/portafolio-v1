@@ -29,9 +29,6 @@
   <button class="view" onclick={() => (extra = Math.min(extra + 1, lectura.length))} aria-label="Simular lectura">
     <span class="c tl"></span><span class="c tr"></span><span class="c bl"></span><span class="c br"></span>
     <span class="beam"></span>
-    {#key read}
-      {#if read > 0}<span class="hit">✓ {lectura[read - 1].code}</span>{/if}
-    {/key}
     <small>Apunte al código del activo</small>
   </button>
 
@@ -200,42 +197,6 @@
     border-radius: 1em;
     background: #3b82f6;
     box-shadow: 0 0 1.2em 0.3em rgb(59 130 246 / 0.6);
-    animation: sweep 2.2s ease-in-out infinite alternate;
-  }
-  @keyframes sweep {
-    to {
-      top: 70%;
-    }
-  }
-  .hit {
-    position: absolute;
-    left: 50%;
-    top: 42%;
-    translate: -50% -50%;
-    padding: 0.5em 1em;
-    border-radius: 2em;
-    background: #22c55e;
-    color: #fff;
-    font: 600 1.15em/1 var(--mono);
-    font-size: 1.15em;
-    animation: hit 1.4s ease-out forwards;
-  }
-  @keyframes hit {
-    0% {
-      opacity: 0;
-      scale: 0.6;
-    }
-    15% {
-      opacity: 1;
-      scale: 1.05;
-    }
-    70% {
-      opacity: 1;
-      scale: 1;
-    }
-    100% {
-      opacity: 0;
-    }
   }
   .view small {
     position: absolute;
@@ -295,17 +256,6 @@
     padding: 0.9em 0;
     border-bottom: 0.1em solid #f1f5f9;
     transition: background 0.6s;
-  }
-  .list li.done {
-    animation: flash 1.2s ease-out;
-  }
-  @keyframes flash {
-    0% {
-      background: rgb(34 197 94 / 0.25);
-    }
-    100% {
-      background: transparent;
-    }
   }
   .tx {
     display: grid;
@@ -377,12 +327,5 @@
     border: 0;
     background: #0f172a;
     color: #fff;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .beam,
-    .hit,
-    .list li.done {
-      animation: none;
-    }
   }
 </style>

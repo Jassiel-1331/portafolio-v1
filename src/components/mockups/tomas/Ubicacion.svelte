@@ -230,12 +230,6 @@
   .sel .radio {
     background: #2563eb;
     box-shadow: none;
-    animation: pop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
-  }
-  @keyframes pop {
-    from {
-      transform: scale(0.3);
-    }
   }
   .tx {
     display: grid;
@@ -317,10 +311,5 @@
   .go.pressed {
     transform: scale(0.95);
     background: #1e3a8a;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .sel .radio {
-      animation: none;
-    }
   }
 </style>

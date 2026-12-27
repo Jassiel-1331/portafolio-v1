@@ -1,7 +1,8 @@
 ---
 /**
  * Página de un caso. La usan /trabajo/[slug] (español) y /en/work/[slug] (inglés).
- * Se llega desde la escena de proyectos del inicio: la captura crece hasta ser la demo viva y el nombre, en el título.
+ * Se llega desde la escena de proyectos del inicio, y el nombre del proyecto viaja hasta el título. La app de
+ * muestra es el producto tal cual: completa, quieta y navegable con sus propios menús.
  */
 import Base from '../layouts/Base.astro';
 import RuntimeMap from './mockups/RuntimeMap.svelte';
@@ -12,8 +13,6 @@ import DataStory from './mockups/DataStory.svelte';
 import FinCore from './mockups/FinCore.svelte';
 import { caseHref, localizePath, useT, type Locale } from '../i18n';
 import { slugOf, type Caso } from '../i18n/casos';
-import { getImage } from 'astro:assets';
-import { pantalla } from '../lib/pantallas';
 
 interface Props {
   caso: Caso;
@@ -63,7 +62,6 @@ const blocks = [
 ];
 
 const erp = d.mockup === 'erp';
-const mini = await getImage({ src: pantalla(slugOf(next)), width: 480, format: 'webp' });
 ---
 
 <Base title={`${d.title} · Einer Mosquera`} description={d.lead} type="article" jsonLd={jsonLd}>
@@ -97,23 +95,19 @@ const mini = await getImage({ src: pantalla(slugOf(next)), width: 480, format: '
           }
         </div>
         <div class="demo">
-          {
-            erp ? (
-              <div class="mock-font dueto">
-                <ErpSuite client:load at={0.2499} />
-                <div class="telefono">
-                  <MobileTomas client:load at={0.3999} caption="" width="100%" />
-                </div>
+          <div class:list={['mock-font', { dueto: erp }]}>
+            {d.mockup === 'runescope' && <RuntimeMap client:load />}
+            {d.mockup === 'mission' && <MissionLanes client:load />}
+            {d.mockup === 'datos' && <DataStory client:load />}
+            {d.mockup === 'fincore' && <FinCore client:load />}
+            {erp && <ErpSuite client:load />}
+            {erp && (
+              <div class="telefono">
+                <MobileTomas client:load inicial={1} caption="" width="100%" />
               </div>
-            ) : (
-              <div data-mockup={d.mockup} data-duration="20">
-                {d.mockup === 'runescope' && <RuntimeMap client:load />}
-                {d.mockup === 'mission' && <MissionLanes client:load />}
-                {d.mockup === 'datos' && <DataStory client:load />}
-                {d.mockup === 'fincore' && <FinCore client:load />}
-              </div>
-            )
-          }
+            )}
+          </div>
+          <p class="etiqueta pista">{t.hint}</p>
         </div>
       </div>
     </section>
@@ -180,12 +174,8 @@ const mini = await getImage({ src: pantalla(slugOf(next)), width: 480, format: '
 
     <a class="siguiente hoja" href={caseHref(slugOf(next), locale)} data-proyecto={slugOf(next)}>
       <span class="wrap">
-        <img class="mini" src={mini.src} width="480" height="305" alt="" loading="lazy" decoding="async" />
-        <span class="datos">
-          <span class="etiqueta">{t.next}</span>
-          <span class="nombre"><span data-nombre>{next.data.title}</span></span>
-        </span>
-        <span class="flecha" aria-hidden="true">→</span>
+        <span class="nombre"><span data-nombre>{next.data.title}</span></span>
+        <span class="linea">{t.next}<i></i></span>
       </span>
     </a>
   </article>
@@ -261,7 +251,9 @@ const mini = await getImage({ src: pantalla(slugOf(next)), width: 480, format: '
     width: 100%;
     max-width: calc((100svh - 130px) * 1.5);
     justify-self: end;
-    view-transition-name: pantalla;
+  }
+  .pista {
+    margin: 14px 0 0;
   }
   .dueto {
     position: relative;
@@ -331,21 +323,7 @@ const mini = await getImage({ src: pantalla(slugOf(next)), width: 480, format: '
   }
   .siguiente .wrap {
     display: grid;
-    grid-template-columns: clamp(120px, 18vw, 240px) minmax(0, 1fr) auto;
-    align-items: center;
-    gap: clamp(18px, 3vw, 48px);
-  }
-  .mini {
-    display: block;
-    width: 100%;
-    height: auto;
-    border-radius: 8px;
-    box-shadow: 0 0 0 1px var(--linea);
-  }
-  .datos {
-    display: grid;
-    justify-items: start;
-    gap: 6px;
+    gap: clamp(16px, 3vh, 26px);
   }
   .nombre {
     font-size: clamp(24px, 3.4vw, 50px);
@@ -357,10 +335,6 @@ const mini = await getImage({ src: pantalla(slugOf(next)), width: 480, format: '
   }
   .nombre span {
     display: inline-block;
-  }
-  .flecha {
-    font-size: clamp(24px, 3vw, 44px);
-    color: var(--celeste);
   }
   .siguiente:hover .nombre {
     color: var(--celeste);

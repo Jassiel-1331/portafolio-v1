@@ -350,17 +350,6 @@
   .pulse {
     transform-box: fill-box;
     transform-origin: center;
-    animation: pulse 1.8s ease-out infinite;
-  }
-  @keyframes pulse {
-    from {
-      transform: scale(0.3);
-      opacity: 1;
-    }
-    to {
-      transform: scale(1.6);
-      opacity: 0;
-    }
   }
   .zoom {
     position: absolute;

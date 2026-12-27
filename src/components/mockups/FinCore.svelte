@@ -2,7 +2,7 @@
   /**
    * FinCore, el sistema de contabilidad y análisis financiero de Einer, desplegado en Azure.
    * Recrea sus pantallas con el caso real que resuelve (Industrias Plásticas Altamira, S.A.);
-   * en cada pantalla se puede ver, y se asoma sola un momento, un recorte de una captura real.
+   * en cada pantalla se puede ver un recorte de una captura real.
    */
   import BrowserFrame from './BrowserFrame.svelte';
   import ScreenDeck from './ScreenDeck.svelte';
@@ -13,7 +13,7 @@
   import Razones from './fincore/Razones.svelte';
   import Flujo from './fincore/Flujo.svelte';
   import { empresa, ruta } from './fincore/data';
-  import { panelProgress, deckState } from '../../lib/progress.svelte';
+  import { deckState } from '../../lib/progress.svelte';
   import realCaso from '../../assets/real/fincore-caso.webp';
   import realCuadre from '../../assets/real/fincore-cuadre.webp';
   import realGraficos from '../../assets/real/fincore-graficos.webp';
@@ -21,11 +21,7 @@
   import realFlujo from '../../assets/real/fincore-flujo.webp';
 
   const N = 5;
-  const progress = panelProgress('fincore');
-  const p = $derived(progress.value);
-  const deck = deckState(() => p, N);
-  const localOf = (i: number) => (i === deck.index ? deck.local : Math.min(1, Math.max(0, p * N - i)));
-  const ls = $derived(Array.from({ length: N }, (_, i) => localOf(i)));
+  const deck = deckState(N);
 
   const paths = ['caso', 'procesos/captura', 'caso/horizontal-vertical', 'caso/razones', 'caso/flujo-efectivo'];
   const crumbs = ['Menú del caso', 'Captura de datos', 'Horizontal y vertical', 'Razones financieras', 'Flujo de efectivo'];
@@ -44,19 +40,12 @@
     reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   });
 
-  // Captura real: el botón la fija; si no, se asoma sola al final de cada pantalla.
-  let realManual = $state<boolean | null>(null);
-  let lastIndex = 0;
-  $effect(() => {
-    const i = deck.index;
-    if (i !== lastIndex) {
-      lastIndex = i;
-      realManual = null;
-    }
-  });
-  const peek = $derived(!reduce && deck.local > 0.84 && deck.local < 0.98);
-  const real = $derived(realManual ?? peek);
-  const go = (i: number) => deck.go(i);
+  // Captura real de la pantalla actual: solo se ve al pedirla con el botón.
+  let real = $state(false);
+  const go = (i: number) => {
+    real = false;
+    deck.go(i);
+  };
 
   // En angosto las pestañas se desplazan: mantener visible la activa sin mover la página.
   let tabsEl: HTMLElement | undefined = $state();
@@ -116,7 +105,7 @@
                 <button aria-current={deck.index === i ? 'page' : undefined} onclick={() => go(i)}>{t}</button>
               {/each}
             </nav>
-            <button class="real-btn" class:on={real} aria-pressed={real} onclick={() => (realManual = !real)}>
+            <button class="real-btn" class:on={real} aria-pressed={real} onclick={() => (real = !real)}>
               <span class="dot" aria-hidden="true"></span><span class="lg">{real ? 'Ver recreación' : 'Ver captura real'}</span><span class="sh">{real ? 'Recreación' : 'Real'}</span>
             </button>
           </div>
@@ -125,15 +114,15 @@
             <ScreenDeck index={deck.index} count={N} label="Pantallas de FinCore">
               {#snippet screen(i)}
                 {#if i === 0}
-                  <Caso local={ls[0]} ongo={go} />
+                  <Caso local={1} ongo={go} />
                 {:else if i === 1}
-                  <Captura local={ls[1]} />
+                  <Captura local={1} />
                 {:else if i === 2}
-                  <Analisis local={ls[2]} />
+                  <Analisis local={1} />
                 {:else if i === 3}
-                  <Razones local={ls[3]} />
+                  <Razones local={1} />
                 {:else}
-                  <Flujo local={ls[4]} />
+                  <Flujo local={1} />
                 {/if}
               {/snippet}
             </ScreenDeck>
@@ -482,10 +471,6 @@
     flex: 1;
     min-height: 0;
   }
-  .stage :global(.screen:not(.active)) {
-    filter: none;
-    opacity: 0.4;
-  }
 
   /* Recorte de una captura real, sobre la recreación. */
   .real {
@@ -583,6 +568,9 @@
     }
     .search {
       max-width: 150px;
+    }
+    kbd {
+      display: none;
     }
     .foot span:nth-child(3) {
       display: none;

@@ -170,12 +170,6 @@
     border-radius: 50%;
     border: 1.5px solid rgb(143 211 255 / 0.25);
     border-top-color: #8fd3ff;
-    animation: spin 0.9s linear infinite;
-  }
-  @keyframes spin {
-    to {
-      transform: rotate(360deg);
-    }
   }
   .c-h {
     display: flex;
@@ -264,13 +258,6 @@
     grid-template-columns: 58px 40px 74px minmax(0, 1fr);
     gap: 8px;
     padding: 3px 14px;
-    animation: in 0.35s var(--ease-out);
-  }
-  @keyframes in {
-    from {
-      opacity: 0;
-      transform: translateY(6px);
-    }
   }
   time {
     color: #6f7f88;
@@ -311,12 +298,6 @@
     }
     .lvl {
       display: none;
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .spin,
-    .lines li {
-      animation: none;
     }
   }
 </style>

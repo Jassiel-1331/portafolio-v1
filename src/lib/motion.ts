@@ -4,8 +4,7 @@
  * - Scroll suavizado con Lenis, sincronizado con ScrollTrigger (sin Lenis con movimiento reducido).
  * - Cada sección entra con su fondo y, cuando ya está en pantalla, su contenido aparece en orden.
  * - Cada página registra su código con `onPage`; se limpia solo al navegar (ClientRouter de Astro).
- * - Los mockups avanzan solos y despacio cuando se ven, se pausan con el mouse encima
- *   y dejan de avanzar en cuanto el usuario hace clic en ellos.
+ * - Las apps de muestra quedan fuera de todo esto: ningún efecto del sitio las toca.
  */
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -143,58 +142,6 @@ function cabecera() {
   return () => removeEventListener('scroll', poner);
 }
 
-/** Mockups en autoplay lento: [data-mockup="<id>"] publica `panel:progress` para su componente. */
-function mockups() {
-  const send = (id: string, p: number) =>
-    window.dispatchEvent(new CustomEvent('panel:progress', { detail: { id, p } }));
-
-  const found = gsap.utils.toArray<HTMLElement>('[data-mockup]');
-  if (reducedMotion()) {
-    // Los componentes ya arrancan completos con movimiento reducido.
-    return () => {};
-  }
-  const off: Array<() => void> = [];
-  found.forEach((el) => {
-    const id = el.dataset.mockup!;
-    const secs = Number(el.dataset.duration ?? 16);
-    const state = { p: 0 };
-    const tween = gsap.to(state, {
-      p: 1,
-      duration: secs,
-      ease: 'none',
-      paused: true,
-      onUpdate: () => send(id, Math.round(state.p * 1000) / 1000),
-    });
-    let stopped = false;
-    const io = new IntersectionObserver(
-      ([e]) => {
-        if (stopped) return;
-        if (e.isIntersecting) tween.play();
-        else tween.pause();
-      },
-      { threshold: 0.35 },
-    );
-    io.observe(el);
-    const enter = (e: PointerEvent) => e.pointerType === 'mouse' && tween.pause();
-    const leave = (e: PointerEvent) => e.pointerType === 'mouse' && !stopped && tween.play();
-    const take = () => {
-      stopped = true;
-      tween.pause();
-    };
-    el.addEventListener('pointerenter', enter);
-    el.addEventListener('pointerleave', leave);
-    el.addEventListener('pointerdown', take);
-    off.push(() => {
-      io.disconnect();
-      tween.kill();
-      el.removeEventListener('pointerenter', enter);
-      el.removeEventListener('pointerleave', leave);
-      el.removeEventListener('pointerdown', take);
-    });
-  });
-  return () => off.forEach((fn) => fn());
-}
-
 /**
  * Enlaces a una sección de la misma página (#inicio, /#servicios estando en el inicio, etc.):
  * se resuelven aquí, con un desplazamiento suave hasta la sección, en lugar de pasar por el
@@ -236,25 +183,21 @@ function mostrarVisible() {
 }
 
 /**
- * La captura y el nombre del proyecto viajan entre la escena (o el enlace al siguiente) y su página. Solo se
+ * El nombre del proyecto viaja entre la escena (o el enlace al siguiente) y el título de su página. Solo se
  * nombra el proyecto implicado: el que se abre o, al volver, aquel de cuya página se viene.
  */
 const proyectoDe = (url: URL) => url.pathname.match(/\/(?:trabajo|work)\/([^/]+)/)?.[1];
 let desdeProyecto: string | undefined;
 function nombrar(slug?: string) {
-  let viaja = false;
-  document.querySelectorAll<HTMLElement>('[data-proyecto]').forEach((el) => {
-    const mini = el.querySelector<HTMLElement>('.mini')!;
-    // Cada proyecto está dos veces en la escena, como fila y como captura: cuenta la que se ve.
-    const r = mini.getBoundingClientRect();
-    const suyo = el.dataset.proyecto === slug && r.height > 0 && r.top < innerHeight && r.bottom > 0;
-    viaja ||= suyo;
-    mini.style.viewTransitionName = suyo ? 'pantalla' : '';
-    el.querySelector<HTMLElement>('[data-nombre]')!.style.viewTransitionName = suyo ? `titulo-${slug}` : '';
+  const nombres = [...document.querySelectorAll<HTMLElement>('[data-proyecto] [data-nombre]')];
+  nombres.forEach((n) => (n.style.viewTransitionName = ''));
+  // En la escena cada proyecto está dos veces, en el detalle y en la ficha: viaja el primero que se ve.
+  const suyo = nombres.find((n) => {
+    if (n.closest<HTMLElement>('[data-proyecto]')!.dataset.proyecto !== slug) return false;
+    const r = n.getBoundingClientRect();
+    return r.height > 0 && r.top < innerHeight && r.bottom > 0 && getComputedStyle(n).visibility === 'visible';
   });
-  // En la página de un proyecto, al pasar al siguiente viaja su captura y no la demo actual.
-  const demo = document.querySelector<HTMLElement>('.demo');
-  if (demo) demo.style.viewTransitionName = viaja ? 'none' : '';
+  if (suyo) suyo.style.viewTransitionName = `titulo-${slug}`;
 }
 
 /** Un ancla dentro de la escena (#proyectos, #proyecto-fincore) no es un sitio de la página, sino un scroll. */
@@ -269,7 +212,7 @@ document.addEventListener('astro:before-preparation', (e) => {
   const ev = e as Event & { from: URL; to: URL };
   desdeProyecto = proyectoDe(ev.from);
   const hacia = proyectoDe(ev.to);
-  // Si se abre un proyecto desde una fila que no es la marcada, la escena pasa a esa captura.
+  // Si se abre un proyecto desde una fila que no es la marcada, la escena pasa a ese proyecto.
   const fila = hacia && document.getElementById(`proyecto-${hacia}`);
   const escena = document.querySelector<HTMLElement>('[data-escena]');
   if (fila && escena && hitoActual(escena) >= 0) colocar(Number(fila.dataset.n));
@@ -319,9 +262,6 @@ function boot() {
       if (typeof done === 'function') cleanups.push(done);
     });
   });
-  // Los mockups se hidratan como islas: esperamos un momento para que escuchen el evento.
-  const t = window.setTimeout(() => cleanups.push(mockups()), 300);
-  cleanups.push(() => window.clearTimeout(t));
   document.fonts?.ready.then(() => ScrollTrigger.refresh());
   primera = false;
 }

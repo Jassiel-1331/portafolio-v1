@@ -49,4 +49,6 @@ export function colocar(n?: number) {
   if (!escena) return;
   escena.classList.add('quieta');
   marcar(escena, n ?? hitoActual(escena));
+  // Con el estado ya pintado, los siguientes cambios vuelven a animarse.
+  requestAnimationFrame(() => requestAnimationFrame(() => escena.classList.remove('quieta')));
 }

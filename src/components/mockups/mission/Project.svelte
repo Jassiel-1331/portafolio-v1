@@ -184,7 +184,6 @@
     border-radius: 50%;
     border: 2px solid #f5a623;
     border-right-color: transparent;
-    animation: rot 1s linear infinite;
   }
   .ok {
     display: grid;
@@ -285,16 +284,6 @@
     margin: 10px 0 0;
     font-size: 9.5px;
     color: #8a8c90;
-  }
-  @keyframes rot {
-    to {
-      transform: rotate(360deg);
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .spin {
-      animation: none;
-    }
   }
   @container mc (max-width: 760px) {
     .proj {

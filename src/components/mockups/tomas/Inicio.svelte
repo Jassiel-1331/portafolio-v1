@@ -255,14 +255,6 @@
     font-size: 1.1em;
     cursor: pointer;
   }
-  .sbtn.spin :global(svg) {
-    animation: spin 0.9s linear infinite;
-  }
-  @keyframes spin {
-    to {
-      rotate: 360deg;
-    }
-  }
   .stats {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -369,10 +361,5 @@
   }
   .tx small i.cur {
     background: #2563eb;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .sbtn.spin :global(svg) {
-      animation: none;
-    }
   }
 </style>

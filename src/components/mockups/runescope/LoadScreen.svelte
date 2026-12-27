@@ -203,12 +203,6 @@
     border-radius: 50%;
     border: 1.5px solid rgb(117 242 192 / 0.25);
     border-top-color: #75f2c0;
-    animation: spin 0.9s linear infinite;
-  }
-  @keyframes spin {
-    to {
-      transform: rotate(360deg);
-    }
   }
   .chart {
     position: relative;
@@ -278,7 +272,6 @@
     border-radius: 8px;
     background: #111c22;
     box-shadow: inset 0 0 0 1px rgb(245 180 84 / 0.25);
-    animation: in 0.5s var(--ease-out);
   }
   .deg {
     display: inline-flex;
@@ -299,12 +292,6 @@
     color: #9fb0b8;
     font-size: 10.5px;
   }
-  @keyframes in {
-    from {
-      opacity: 0;
-      transform: translateY(8px);
-    }
-  }
   @container rs (max-width: 720px) {
     .load {
       grid-template-columns: minmax(0, 1fr);
@@ -318,12 +305,6 @@
     }
     .go {
       margin-top: 0;
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .spin,
-    .verdict {
-      animation: none;
     }
   }
 </style>

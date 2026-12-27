@@ -226,12 +226,6 @@
     height: 5px;
     border-radius: 50%;
     background: var(--s-blue);
-    animation: blink 1.6s infinite;
-  }
-  @keyframes blink {
-    50% {
-      opacity: 0.25;
-    }
   }
   .meta {
     margin-left: auto;

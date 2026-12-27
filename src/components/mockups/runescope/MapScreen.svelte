@@ -65,7 +65,6 @@
           <span class="ln" aria-hidden="true"></span>
           <span class="lb">{e.label}</span>
           {#if traffic}
-            <span class="dot" aria-hidden="true"></span><span class="dot d2" aria-hidden="true"></span>
             <span class="lat">p95 {e.p95} ms</span>
           {/if}
         </div>
@@ -200,9 +199,6 @@
     color: #9fb0b8;
     box-shadow: inset 0 0 0 1.5px rgb(159 176 184 / 0.35);
   }
-  .ring.espera {
-    animation: breathe 2.6s ease-in-out infinite;
-  }
   .ring.preparando {
     color: #8fd3ff;
     box-shadow: inset 0 0 0 1.5px rgb(143 211 255 / 0.25);
@@ -215,23 +211,12 @@
     border-radius: 50%;
     border: 1.5px solid transparent;
     border-top-color: #8fd3ff;
-    animation: spin 1.4s linear infinite;
   }
   .ring.marcha {
     color: #4fdea7;
     box-shadow:
       inset 0 0 0 1.5px #4fdea7,
       0 0 12px rgb(79 222 167 / 0.35);
-  }
-  @keyframes breathe {
-    50% {
-      opacity: 0.45;
-    }
-  }
-  @keyframes spin {
-    to {
-      transform: rotate(360deg);
-    }
   }
   .nm {
     display: grid;
@@ -257,13 +242,6 @@
     color: #75f2c0;
     box-shadow: inset 0 0 0 1px rgb(79 222 167 / 0.35);
     font-size: 9.5px;
-    animation: pop 0.4s var(--ease-out);
-  }
-  @keyframes pop {
-    from {
-      transform: scale(0.6);
-      opacity: 0;
-    }
   }
   .st {
     color: #9fb0b8;
@@ -327,26 +305,6 @@
     font-family: var(--mono);
     font-size: 9px;
   }
-  .dot {
-    position: absolute;
-    top: 50%;
-    left: 0;
-    width: 5px;
-    height: 5px;
-    margin-top: -2.5px;
-    border-radius: 50%;
-    background: #75f2c0;
-    box-shadow: 0 0 8px #4fdea7;
-    animation: go 1.1s linear infinite;
-  }
-  .dot.d2 {
-    animation-delay: 0.55s;
-  }
-  @keyframes go {
-    to {
-      left: calc(100% - 5px);
-    }
-  }
   .lat {
     position: absolute;
     top: calc(50% + 8px);
@@ -379,17 +337,6 @@
       border-left-style: solid;
       border-color: rgb(79 222 167 / 0.6);
     }
-    .dot {
-      left: 50%;
-      top: 0;
-      margin: 0 0 0 -2.5px;
-      animation-name: go-v;
-    }
-    @keyframes go-v {
-      to {
-        top: calc(100% - 5px);
-      }
-    }
     .lat {
       top: auto;
       left: calc(50% + 10px);
@@ -400,14 +347,6 @@
     }
     .st {
       min-height: 0;
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .ring,
-    .ring::after,
-    .dot,
-    .sano {
-      animation: none !important;
     }
   }
 </style>

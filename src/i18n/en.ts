@@ -87,6 +87,12 @@ export const en: Dict = {
     howTitle: 'How we work',
     steps: ['I listen', 'I propose', 'I build and show progress', 'I deliver and support'],
     // Card samples
+    areas: ['Orders', 'Inventory', 'Customers', 'Finance'],
+    sync: [
+      { t: 'No signal', h: '10:42' },
+      { t: 'Saved on the phone', h: '10:42' },
+      { t: 'Sent to the system', h: '10:58' },
+    ],
     chat: {
       ask: 'How many boxes are left in the north warehouse?',
       answer: '128 left, and 40 are set aside for today’s orders.',
@@ -148,6 +154,7 @@ export const en: Dict = {
     live: 'See the live system',
     repo: 'View the code on GitHub',
     next: 'Next project',
+    hint: 'Interactive: click its menus',
   },
   notFound: {
     title: 'Page not found · Einer Mosquera',

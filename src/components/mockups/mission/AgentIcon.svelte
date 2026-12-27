@@ -41,16 +41,5 @@
   }
   .spin .g {
     transform-origin: 13px 18px;
-    animation: rot 4s linear infinite;
-  }
-  @keyframes rot {
-    to {
-      transform: rotate(360deg);
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .spin .g {
-      animation: none;
-    }
   }
 </style>

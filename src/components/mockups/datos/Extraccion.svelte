@@ -1,7 +1,5 @@
 <script lang="ts">
   /** Pantalla 1: los dos scrapers del proyecto corriendo, con el registro de archivos que llegan. */
-  import { fly } from 'svelte/transition';
-  import { flip } from 'svelte/animate';
   import { span } from '../../../lib/progress.svelte';
 
   let { t }: { t: number } = $props();
@@ -130,7 +128,7 @@
     <p class="k">Registro <span>· {llegados}/{feed.length} archivos · conteos de ejemplo</span></p>
     <ol>
       {#each visibles as r (r.file)}
-        <li animate:flip={{ duration: 300 }} in:fly={{ y: 10, duration: 350 }} class:warn={r.warn}>
+        <li class:warn={r.warn}>
           <span class="time">{reloj(r.at)}</span>
           <span class="src" data-f={r.f}>{r.f === 'inec' ? 'INEC' : r.f === 'bm' ? 'BM' : 'RUN'}</span>
           <code>{r.file}</code>
@@ -188,16 +186,9 @@
     height: 7px;
     border-radius: 50%;
     background: var(--ice);
-    animation: pulse 1.4s ease-in-out infinite;
   }
   .run.done .dot {
     background: #5fd39a;
-    animation: none;
-  }
-  @keyframes pulse {
-    50% {
-      opacity: 0.3;
-    }
   }
   .count {
     display: flex;

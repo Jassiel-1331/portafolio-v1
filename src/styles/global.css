@@ -204,11 +204,44 @@ h3 {
   text-decoration-color: currentColor;
 }
 
+/* Una línea que lleva a otra pantalla: rótulo, trazo (<i>) y flecha. Con --trazo: 0 queda sin dibujar. */
+.linea {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: var(--celeste);
+  font: 500 13.5px/1.2 var(--mono);
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+.linea i {
+  flex: 1;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(var(--trazo, 1));
+  transform-origin: 0 50%;
+  transition: transform 0.9s var(--ease-out) 0.3s;
+}
+.linea::after {
+  content: '→' / '';
+  font-size: 18px;
+  opacity: var(--trazo, 1);
+  transform: translateX(calc((var(--trazo, 1) - 1) * 24px));
+  transition:
+    opacity 0.4s 0.7s,
+    transform 0.6s var(--ease-out) 0.6s;
+}
+a:hover .linea::after,
+a.linea:hover::after {
+  transform: translateX(6px);
+  transition-delay: 0s;
+}
+
 /*
   Las apps de muestra conservan su propia tipografía y sus colores, como en el producto real:
   estos valores son los suyos y no cambian con la paleta del sitio.
 */
-[data-mockup],
 .mock-font {
   --bg: #0b0c0e;
   --bg-2: #111317;
@@ -228,7 +261,6 @@ h3 {
   font: 16px/1.6 var(--sans);
   font-stretch: 100%;
 }
-[data-mockup] :is(h1, h2, h3),
 .mock-font :is(h1, h2, h3) {
   font-stretch: 100%;
   text-wrap: wrap;
@@ -306,8 +338,10 @@ html.lenis body {
 #cabecera {
   view-transition-name: cabecera;
 }
+/* Por turnos: se apaga lo anterior, el nombre viaja solo y luego aparece la página. Así no cruza otro texto. */
 ::view-transition-group(*) {
-  animation-duration: 0.6s;
+  animation-duration: 0.5s;
+  animation-delay: 0.1s;
   animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 ::view-transition-group(cabecera) {
@@ -317,15 +351,7 @@ html.lenis body {
   animation: 0.14s ease-in both sale;
 }
 ::view-transition-new(root) {
-  animation: 0.45s ease-out 0.12s both entra;
-}
-::view-transition-old(pantalla),
-::view-transition-new(pantalla) {
-  height: 100%;
-  object-fit: cover;
-  object-position: top;
-  border-radius: 12px;
-  overflow: clip;
+  animation: 0.4s ease-out 0.34s both entra;
 }
 @keyframes sale {
   to {

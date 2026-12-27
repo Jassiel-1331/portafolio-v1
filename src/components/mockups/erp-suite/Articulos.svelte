@@ -212,12 +212,6 @@
     margin-left: 1px;
     vertical-align: -2px;
     background: var(--s-blue-2);
-    animation: caret 1s steps(1) infinite;
-  }
-  @keyframes caret {
-    50% {
-      opacity: 0;
-    }
   }
   button {
     height: 30px;

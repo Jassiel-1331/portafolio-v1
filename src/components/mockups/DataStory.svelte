@@ -1,21 +1,19 @@
 <script lang="ts">
   /**
    * Panamá Económico (PEIP): mini consola del flujo de datos.
-   * Cuatro pantallas internas que se deslizan con el scroll o con la navegación lateral:
+   * Cuatro pantallas internas que se recorren con la navegación lateral:
    * extracción → modelo estrella → tablero → asistente RAG.
    * Nombres de tablas, scrapers y modelos tomados del repositorio del proyecto; las series son de ejemplo.
    */
   import BrowserFrame from './BrowserFrame.svelte';
   import ScreenDeck from './ScreenDeck.svelte';
-  import { panelProgress, deckState } from '../../lib/progress.svelte';
+  import { deckState } from '../../lib/progress.svelte';
   import Extraccion from './datos/Extraccion.svelte';
   import Modelo from './datos/Modelo.svelte';
   import Tablero from './datos/Tablero.svelte';
   import Asistente from './datos/Asistente.svelte';
 
-  const progress = panelProgress('datos');
-  const p = $derived(progress.value);
-  const deck = deckState(() => p, 4);
+  const deck = deckState(4);
 
   const pantallas = [
     { label: 'Extracción', hint: 'scrapers/', ruta: 'ingesta' },
@@ -23,9 +21,6 @@
     { label: 'Tablero', hint: 'Power BI', ruta: 'tablero' },
     { label: 'Asistente', hint: 'RAG local', ruta: 'asistente' },
   ];
-
-  /** Avance de cada pantalla: completa si ya se pasó, local si es la actual, 0 si viene después. */
-  const stage = (i: number) => (deck.index > i ? 1 : deck.index === i ? deck.local : 0);
 </script>
 
 <BrowserFrame url={`localhost:8000/peip/${pantallas[deck.index].ruta}`}>
@@ -59,7 +54,6 @@
               </svg>
             </span>
             <span class="l">{s.label}<small>{s.hint}</small></span>
-            <span class="bar" aria-hidden="true"><i style={`transform:scaleX(${stage(i)})`}></i></span>
           </button>
         {/each}
       </nav>
@@ -90,13 +84,13 @@
         <ScreenDeck index={deck.index} count={4} label="Pantallas de Panamá Económico">
           {#snippet screen(i, active)}
             {#if i === 0}
-              <Extraccion t={stage(0)} />
+              <Extraccion t={1} />
             {:else if i === 1}
-              <Modelo t={stage(1)} />
+              <Modelo t={1} />
             {:else if i === 2}
-              <Tablero t={stage(2)} />
+              <Tablero t={1} />
             {:else}
-              <Asistente t={stage(3)} {active} />
+              <Asistente t={1} {active} />
             {/if}
           {/snippet}
         </ScreenDeck>
@@ -237,23 +231,6 @@
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  .bar {
-    position: absolute;
-    left: 36px;
-    right: 10px;
-    bottom: 4px;
-    height: 2px;
-    border-radius: 2px;
-    background: rgb(255 255 255 / 0.05);
-    overflow: hidden;
-  }
-  .bar i {
-    display: block;
-    height: 100%;
-    background: var(--ice);
-    transform-origin: left;
-    transition: transform 0.4s var(--ease-out);
-  }
   .foot {
     margin-top: auto;
     display: flex;
@@ -381,10 +358,6 @@
         font-size: 9.5px;
         align-items: center;
       }
-      .bar {
-        left: 14px;
-        right: 14px;
-      }
       .foot {
         justify-content: center;
         padding: 0;
@@ -428,10 +401,6 @@
     }
     .l small {
       display: none;
-    }
-    .bar {
-      left: 10px;
-      right: 10px;
     }
     .top {
       padding: 0 8px 0 12px;

@@ -7,31 +7,9 @@
   }
 
   let { url, children }: Props = $props();
-  let frame: HTMLDivElement;
-  let rx = $state(0);
-  let ry = $state(0);
-
-  // Inclinación suave del marco según la posición del puntero.
-  function move(e: PointerEvent) {
-    if (e.pointerType !== 'mouse') return;
-    const r = frame.getBoundingClientRect();
-    ry = ((e.clientX - r.left) / r.width - 0.5) * 7;
-    rx = -((e.clientY - r.top) / r.height - 0.5) * 5;
-  }
-  function leave() {
-    rx = 0;
-    ry = 0;
-  }
 </script>
 
-<div
-  class="frame"
-  bind:this={frame}
-  onpointermove={move}
-  onpointerleave={leave}
-  style={`transform: perspective(1400px) rotateX(${rx}deg) rotateY(${ry}deg)`}
-  role="presentation"
->
+<div class="frame">
   <div class="bar">
     <span class="dot"></span><span class="dot"></span><span class="dot"></span>
     <span class="url">{url}</span>
@@ -48,8 +26,6 @@
       0 30px 50px -34px rgb(0 0 0 / 0.8),
       0 0 0 1px rgb(0 0 0 / 0.4);
     overflow: hidden;
-    transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-    will-change: transform;
   }
   .bar {
     display: flex;

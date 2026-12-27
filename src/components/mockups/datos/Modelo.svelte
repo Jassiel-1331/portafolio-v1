@@ -441,7 +441,6 @@
     gap: 6px;
     padding: 2px 0;
     color: var(--ink-2);
-    animation: rise 0.35s var(--ease-out) both;
   }
   li code {
     font-size: 10.5px;
@@ -461,13 +460,6 @@
   li.fk span {
     color: var(--ice);
   }
-  @keyframes rise {
-    from {
-      opacity: 0;
-      transform: translateY(4px);
-    }
-  }
-
   @container (max-width: 700px) {
     .scr {
       grid-template-columns: minmax(0, 1fr) 172px;

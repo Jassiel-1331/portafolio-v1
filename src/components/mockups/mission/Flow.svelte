@@ -81,32 +81,13 @@
   const active = $derived(cards.reduce((a, c, i) => (t >= c.at ? i : a), 0));
   const step = $derived(steps.reduce((a, s, i) => (t >= s.at ? i : a), 0));
 
-  // El tablero sigue a la tarjeta activa, salvo que la persona lo esté moviendo.
   let scroller: HTMLDivElement;
-  let took = $state(false);
-  let lastActive = -1;
-  $effect(() => {
-    const i = active;
-    const w = rootW;
-    if (!scroller) return;
-    if (i !== lastActive) {
-      lastActive = i;
-      took = false;
-    }
-    if (took) return;
-    const c = cards[i];
-    const view = scroller.clientWidth;
-    const target = Math.max(0, Math.min(boardW - view, cx(c) + CW / 2 - view * (w < 520 ? 0.5 : 0.55)));
-    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    scroller.scrollTo({ left: target, behavior: calm ? 'auto' : 'smooth' });
-  });
 
   // Arrastrar con el mouse para recorrer el tablero.
   let drag = $state<{ x: number; left: number } | null>(null);
   function down(e: PointerEvent) {
     if (e.pointerType !== 'mouse' || (e.target as HTMLElement).closest('button')) return;
     drag = { x: e.clientX, left: scroller.scrollLeft };
-    took = true;
     scroller.setPointerCapture(e.pointerId);
   }
   function move(e: PointerEvent) {
@@ -156,7 +137,6 @@
       onpointermove={move}
       onpointerup={up}
       onpointercancel={up}
-      onwheel={() => (took = true)}
       role="region"
       aria-label="Tablero del flujo; se desplaza de lado"
     >
@@ -553,7 +533,6 @@
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    animation: cap 0.5s cubic-bezier(0.16, 1, 0.3, 1);
   }
   .cap .n {
     flex: none;
@@ -563,17 +542,6 @@
     color: #2bd4a0;
     font-family: var(--mono);
     font-size: 9px;
-  }
-  @keyframes cap {
-    from {
-      opacity: 0;
-      transform: translateY(6px);
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .cap {
-      animation: none;
-    }
   }
   @container mc (max-width: 760px) {
     .file,

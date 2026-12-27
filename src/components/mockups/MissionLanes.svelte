@@ -1,8 +1,7 @@
 <script lang="ts">
   /**
    * Mission Control, la app de escritorio de Einer (Go + Wails + Svelte 5).
-   * Recreación animada de sus pantallas reales; en cada una se puede ver (y aparece sola un momento)
-   * un recorte de una captura real de la app.
+   * Recreación de sus pantallas reales; en cada una se puede ver un recorte de una captura real de la app.
    */
   import DesktopFrame from './DesktopFrame.svelte';
   import ScreenDeck from './ScreenDeck.svelte';
@@ -10,7 +9,7 @@
   import Project from './mission/Project.svelte';
   import Flow from './mission/Flow.svelte';
   import Review from './mission/Review.svelte';
-  import { panelProgress, deckState } from '../../lib/progress.svelte';
+  import { deckState } from '../../lib/progress.svelte';
   import realProyectos from '../../assets/real/mission-proyectos.webp';
   import realEquipo from '../../assets/real/mission-equipo.webp';
   import realFlujo from '../../assets/real/mission-flujo.webp';
@@ -18,30 +17,14 @@
   import realResultado from '../../assets/real/mission-resultado.webp';
 
   const N = 4;
-  const progress = panelProgress('mission');
-  const p = $derived(progress.value);
-  const deck = deckState(() => p, N);
-  const localOf = (i: number) => (i === deck.index ? deck.local : Math.min(1, Math.max(0, p * N - i)));
+  const deck = deckState(N);
 
-  let reduce = $state(false);
-  $effect(() => {
-    reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  });
-
-  // Captura real: el botón la fija; si no, se asoma sola al final de cada pantalla.
-  let realManual = $state<boolean | null>(null);
-  let lastIndex = 0;
-  $effect(() => {
-    const i = deck.index;
-    if (i !== lastIndex) {
-      lastIndex = i;
-      realManual = null;
-    }
-  });
-  const peek = $derived(!reduce && deck.local > 0.8 && deck.local < 0.97);
-  const real = $derived(realManual ?? peek);
-
-  const go = (i: number) => deck.go(i);
+  // Captura real de la pantalla actual: solo se ve al pedirla con el botón.
+  let real = $state(false);
+  const go = (i: number) => {
+    real = false;
+    deck.go(i);
+  };
   const crumbs = ['Inicio', 'Pomodoro (demo)', 'Base técnica', 'Tu revisión'];
   // Pasos del recorrido, visibles en la barra de título para saber dónde estás.
   const pasos = ['Tus proyectos', 'El equipo', 'El flujo', 'Tu revisión'];
@@ -55,7 +38,7 @@
       </button>
     {/each}
   </nav>
-  <button class="real-btn" class:on={real} aria-pressed={real} onclick={() => (realManual = !real)}>
+  <button class="real-btn" class:on={real} aria-pressed={real} onclick={() => (real = !real)}>
     <span class="dot" aria-hidden="true"></span>{real ? 'Ver recreación' : 'Ver captura real'}
   </button>
 {/snippet}
@@ -100,13 +83,13 @@
         <ScreenDeck index={deck.index} count={N} label="Pantallas de Mission Control">
           {#snippet screen(i)}
             {#if i === 0}
-              <Home local={localOf(0)} onopen={() => go(1)} />
+              <Home local={1} onopen={() => go(1)} />
             {:else if i === 1}
-              <Project local={localOf(1)} onopen={() => go(2)} />
+              <Project local={1} onopen={() => go(2)} />
             {:else if i === 2}
-              <Flow local={localOf(2)} onreview={() => go(3)} />
+              <Flow local={1} onreview={() => go(3)} />
             {:else}
-              <Review local={localOf(3)} onboard={() => go(0)} />
+              <Review local={1} onboard={() => go(0)} />
             {/if}
           {/snippet}
         </ScreenDeck>
@@ -245,7 +228,6 @@
     padding-left: 10px;
     border-left: 1px solid rgb(255 255 255 / 0.08);
     font-size: 10.5px;
-    animation: drop 0.35s ease-out;
   }
   li.sub button {
     padding: 4px 6px;
@@ -267,7 +249,6 @@
     height: 10px;
     border: 1.6px solid #f5a623;
     border-right-color: transparent;
-    animation: rot 1s linear infinite;
   }
   .pt.spin.sm {
     width: 8px;
@@ -313,10 +294,6 @@
     position: relative;
     min-width: 0;
     min-height: 0;
-  }
-  .main :global(.screen:not(.active)) {
-    filter: none;
-    opacity: 0.15;
   }
   .real {
     position: absolute;
@@ -428,10 +405,6 @@
     background: #f25f73;
     color: #fff;
   }
-  /* Transición entre pantallas más pausada y sin restos de la anterior. */
-  .main :global(.track) {
-    transition-duration: 1.1s;
-  }
   .real-btn {
     display: flex;
     align-items: center;
@@ -459,23 +432,6 @@
   button:focus-visible {
     outline: 2px solid #f25f73;
     outline-offset: 2px;
-  }
-  @keyframes rot {
-    to {
-      transform: rotate(360deg);
-    }
-  }
-  @keyframes drop {
-    from {
-      opacity: 0;
-      transform: translateY(-4px);
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .pt.spin,
-    li.sub {
-      animation: none;
-    }
   }
   @container win (max-width: 900px) {
     .steps button:not(.on) .sl {
@@ -508,61 +464,7 @@
     .app {
       height: 460px;
     }
-
-    .steps {
-    display: flex;
-    align-items: center;
-    gap: 2px;
-    margin-right: 10px;
-    padding: 2px;
-    border-radius: 99px;
-    background: #141518;
-    border: 1px solid rgb(255 255 255 / 0.06);
-  }
-  .steps button {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-    padding: 2px 8px 2px 3px;
-    border: 0;
-    border-radius: 99px;
-    background: none;
-    color: #8a8c90;
-    font-size: 10.5px;
-    cursor: pointer;
-    white-space: nowrap;
-    transition:
-      background 0.4s,
-      color 0.4s;
-  }
-  .steps button.on {
-    background: #26272c;
-    color: #f1f1ee;
-  }
-  .sn {
-    display: grid;
-    place-items: center;
-    width: 15px;
-    height: 15px;
-    border-radius: 50%;
-    background: #26272c;
-    font-family: var(--mono);
-    font-size: 8.5px;
-    transition: background 0.4s, color 0.4s;
-  }
-  .past .sn {
-    background: rgb(43 212 160 / 0.18);
-    color: #2bd4a0;
-  }
-  .on .sn {
-    background: #f25f73;
-    color: #fff;
-  }
-  /* Transición entre pantallas más pausada y sin restos de la anterior. */
-  .main :global(.track) {
-    transition-duration: 1.1s;
-  }
-  .real-btn {
+    .real-btn {
       font-size: 9.5px;
       padding: 2px 7px;
     }

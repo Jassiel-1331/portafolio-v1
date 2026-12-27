@@ -2,7 +2,7 @@
   /**
    * App móvil de toma física de activos fijos (recreación con datos ficticios).
    * Flujo: login → inicio → nueva toma (ubicación) → lectura → catálogo.
-   * Avanza con el progreso `panel:progress` de id "movil"; los botones también navegan.
+   * Se recorre con sus botones; `inicial` es la pantalla con la que abre.
    */
   import PhoneFrame from './PhoneFrame.svelte';
   import Glyph from './tomas/Glyph.svelte';
@@ -11,19 +11,17 @@
   import Ubicacion from './tomas/Ubicacion.svelte';
   import Lectura from './tomas/Lectura.svelte';
   import Catalogo from './tomas/Catalogo.svelte';
-  import { panelProgress, deckState } from '../../lib/progress.svelte';
+  import { deckState } from '../../lib/progress.svelte';
 
   let {
     width = 'clamp(260px, 24vw, 330px)',
     caption = 'Recreación con datos ficticios',
-    at,
-  }: { width?: string; caption?: string; at?: number } = $props();
+    inicial = 0,
+  }: { width?: string; caption?: string; inicial?: number } = $props();
 
   const N = 5;
-  const progress = panelProgress('movil');
-  const p = $derived(at ?? progress.value);
-  const deck = deckState(() => p, N);
-  const localOf = (i: number) => (i === deck.index ? deck.local : Math.min(1, Math.max(0, p * N - i)));
+  // svelte-ignore state_referenced_locally (solo importa con cuál abre)
+  const deck = deckState(N, inicial);
 
   const names = ['Inicio de sesión', 'Inicio', 'Nueva toma: ubicación', 'Toma en curso: lectura', 'Catálogo de activos'];
   // Pestañas de la barra inferior y la pantalla a la que llevan.
@@ -41,23 +39,22 @@
   const total = $derived(frs.reduce((a, b) => a + b, 0));
   const pillLeft = $derived(frs.slice(0, activeTab).reduce((a, b) => a + b, 0) / total);
   const pillW = $derived(frs[activeTab] / total);
-  const pos = (i: number) => (i < deck.index ? 'past' : i > deck.index ? 'next' : 'cur');
 </script>
 
 <PhoneFrame {width} {caption} lightStatus={deck.index === 0} label={`App móvil de toma física: ${names[deck.index]}`}>
   <div class="app">
     {#each names as _, i}
-      <section class={`scr ${pos(i)}`} aria-hidden={i !== deck.index} inert={i !== deck.index}>
+      <section class="scr" class:cur={i === deck.index} aria-hidden={i !== deck.index} inert={i !== deck.index}>
         {#if i === 0}
-          <Login local={localOf(0)} onenter={() => deck.go(1)} />
+          <Login local={1} onenter={() => deck.go(1)} />
         {:else if i === 1}
-          <Inicio local={localOf(1)} onnew={() => deck.go(2)} onall={() => deck.go(2)} />
+          <Inicio local={1} onnew={() => deck.go(2)} onall={() => deck.go(2)} />
         {:else if i === 2}
-          <Ubicacion local={localOf(2)} onback={() => deck.go(1)} onstart={() => deck.go(3)} />
+          <Ubicacion local={1} onback={() => deck.go(1)} onstart={() => deck.go(3)} />
         {:else if i === 3}
-          <Lectura local={localOf(3)} onback={() => deck.go(2)} onsend={() => deck.go(4)} />
+          <Lectura local={1} onback={() => deck.go(2)} onsend={() => deck.go(4)} />
         {:else}
-          <Catalogo local={localOf(4)} />
+          <Catalogo local={1} />
         {/if}
       </section>
     {/each}
@@ -96,22 +93,12 @@
   .scr {
     position: absolute;
     inset: 0;
-    transition:
-      transform 0.75s cubic-bezier(0.32, 0.72, 0, 1),
-      filter 0.75s;
-    will-change: transform;
-  }
-  .scr.past {
-    transform: translateX(-30%);
-    filter: brightness(0.75);
-  }
-  .scr.next {
-    transform: translateX(100%);
+    opacity: 0;
+    visibility: hidden;
   }
   .scr.cur {
-    transform: none;
-    z-index: 2;
-    box-shadow: -1em 0 3em rgb(15 23 42 / 0.18);
+    opacity: 1;
+    visibility: visible;
   }
   .tabbar {
     position: absolute;
@@ -121,8 +108,8 @@
     z-index: 5;
     display: grid;
     transition:
-      transform 0.6s cubic-bezier(0.32, 0.72, 0, 1),
-      grid-template-columns 0.6s cubic-bezier(0.32, 0.72, 0, 1);
+      transform 0.25s cubic-bezier(0.32, 0.72, 0, 1),
+      grid-template-columns 0.25s cubic-bezier(0.32, 0.72, 0, 1);
     align-items: center;
     height: 6em;
     padding: 0 0.6em;
@@ -143,8 +130,8 @@
     border-radius: 2.4em;
     background: #0f172a;
     transition:
-      left 0.6s cubic-bezier(0.32, 0.72, 0, 1),
-      width 0.6s cubic-bezier(0.32, 0.72, 0, 1);
+      left 0.25s cubic-bezier(0.32, 0.72, 0, 1),
+      width 0.25s cubic-bezier(0.32, 0.72, 0, 1);
   }
   .tabbar button {
     position: relative;
@@ -177,7 +164,6 @@
     box-shadow: 0 0.6em 1.4em -0.4em rgb(37 99 235 / 0.7);
   }
   @media (prefers-reduced-motion: reduce) {
-    .scr,
     .tabbar,
     .pill {
       transition: none;

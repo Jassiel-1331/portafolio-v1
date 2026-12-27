@@ -232,13 +232,6 @@
     padding: 0 12px;
     border-top: 1px solid #f1f5f9;
     color: var(--s-ink);
-    animation: in 0.45s ease-out;
-  }
-  @keyframes in {
-    from {
-      opacity: 0;
-      transform: translateY(6px);
-    }
   }
   .th {
     border-top: 0;
@@ -248,7 +241,6 @@
     text-transform: uppercase;
     letter-spacing: 0.04em;
     color: var(--s-ink-2);
-    animation: none;
   }
   .tr.now {
     background: #faf5ff;

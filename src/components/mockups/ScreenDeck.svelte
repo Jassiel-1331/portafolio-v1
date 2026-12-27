@@ -1,7 +1,7 @@
 <script lang="ts">
   /**
-   * Pantallas internas de un mockup que se deslizan de lado, como una app que navega.
-   * Cada mockup decide qué pantalla mostrar (por progreso del scroll o por clic) y pasa `index`.
+   * Pantallas internas de un mockup. Cambian en el sitio, como al pulsar un menú de una app real:
+   * nada se desliza, se desenfoca ni queda a medias. Cada mockup pasa en `index` la que se ve.
    */
   import type { Snippet } from 'svelte';
 
@@ -17,13 +17,11 @@
 </script>
 
 <div class="deck" aria-label={label}>
-  <div class="track" style={`--n:${count};transform:translate3d(${(-100 / count) * index}%,0,0)`}>
-    {#each Array.from({ length: count }, (_, i) => i) as i}
-      <section class="screen" class:active={i === index} aria-hidden={i !== index} inert={i !== index}>
-        {@render screen(i, i === index)}
-      </section>
-    {/each}
-  </div>
+  {#each Array.from({ length: count }, (_, i) => i) as i}
+    <section class="screen" class:active={i === index} aria-hidden={i !== index} inert={i !== index}>
+      {@render screen(i, i === index)}
+    </section>
+  {/each}
 </div>
 
 <style>
@@ -32,30 +30,13 @@
     overflow: hidden;
     height: 100%;
   }
-  .track {
-    display: flex;
-    width: calc(100% * var(--n));
-    height: 100%;
-    transition: transform 0.9s cubic-bezier(0.76, 0, 0.24, 1);
-    will-change: transform;
-  }
   .screen {
-    position: relative;
-    width: calc(100% / var(--n));
-    height: 100%;
+    position: absolute;
+    inset: 0;
     overflow: hidden;
-    transition:
-      opacity 0.6s,
-      filter 0.6s;
+    visibility: hidden;
   }
-  .screen:not(.active) {
-    opacity: 0.25;
-    filter: blur(2px);
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .track,
-    .screen {
-      transition: none;
-    }
+  .screen.active {
+    visibility: inherit;
   }
 </style>

@@ -3,8 +3,6 @@
    * Pantalla 4: asistente RAG local (ChromaDB + nomic-embed-text + Ollama phi3:mini, como en el repo).
    * Las respuestas solo dicen lo que documenta el proyecto y citan la tabla o el archivo de donde salen.
    */
-  import { Tween } from 'svelte/motion';
-  import { linear } from 'svelte/easing';
   import { span } from '../../../lib/progress.svelte';
 
   let { t, active }: { t: number; active: boolean } = $props();
@@ -69,26 +67,18 @@
   ];
 
   let qi = $state(0);
-  // Cuando el usuario elige otra pregunta, la escena corre sola en el tiempo; si no, sigue al scroll.
-  let manual = $state(false);
-  const run = new Tween(1, { duration: 4200, easing: linear });
-  const tt = $derived(manual ? run.current : t);
-
   function preguntar(i: number) {
     qi = i;
-    manual = true;
-    run.set(0, { duration: 0 });
-    run.set(1);
     cita = null;
   }
 
   const caso = $derived(casos[qi]);
   const largo = $derived(caso.a.reduce<number>((s, x) => s + (typeof x === 'string' ? x.length : 0), 0));
-  const escribe = $derived(Math.round(span(tt, 0.05, 0.2) * caso.q.length));
-  const enviada = $derived(tt >= 0.22);
-  const recupera = $derived(span(tt, 0.24, 0.38));
-  const n = $derived(Math.round(span(tt, 0.4, 0.92) * largo));
-  const lista = $derived(tt >= 0.94);
+  const escribe = $derived(Math.round(span(t, 0.05, 0.2) * caso.q.length));
+  const enviada = $derived(t >= 0.22);
+  const recupera = $derived(span(t, 0.24, 0.38));
+  const n = $derived(Math.round(span(t, 0.4, 0.92) * largo));
+  const lista = $derived(t >= 0.94);
 
   const partes = $derived.by(() => {
     let acc = 0;
@@ -103,18 +93,13 @@
   let cita = $state<number | null>(null);
   const tocar = (k: number) => (cita = cita === k ? null : k);
 
-  // Si el scroll vuelve al inicio, la escena vuelve a seguirlo.
-  $effect(() => {
-    if (t === 0) manual = false;
-  });
-
   // En móvil la evidencia es una fila deslizable: lleva a la vista la tarjeta citada.
   let lista_ev = $state<HTMLOListElement>();
   $effect(() => {
     if (cita === null || !lista_ev) return;
     const li = lista_ev.children[cita - 1] as HTMLElement | undefined;
     if (li && lista_ev.scrollWidth > lista_ev.clientWidth) {
-      lista_ev.scrollTo({ left: li.offsetLeft - lista_ev.offsetLeft, behavior: 'smooth' });
+      lista_ev.scrollTo({ left: li.offsetLeft - lista_ev.offsetLeft, behavior: 'auto' });
     }
   });
 </script>
@@ -306,13 +291,6 @@
     border-radius: 14px 14px 4px 14px;
     background: #1b2635;
     font-size: 13px;
-    animation: pop 0.35s var(--ease-out);
-  }
-  @keyframes pop {
-    from {
-      opacity: 0;
-      transform: translateY(8px) scale(0.98);
-    }
   }
   .steps {
     display: flex;
@@ -381,18 +359,11 @@
     margin-left: 2px;
     vertical-align: -2px;
     background: var(--ice);
-    animation: blink 1s steps(1) infinite;
-  }
-  @keyframes blink {
-    50% {
-      opacity: 0;
-    }
   }
   .cites {
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
-    animation: pop 0.35s var(--ease-out);
   }
   .cite {
     display: flex;
@@ -442,7 +413,6 @@
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
-    animation: pop 0.35s var(--ease-out);
   }
   .sug button {
     padding: 4px 10px;

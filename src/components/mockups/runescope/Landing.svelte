@@ -20,8 +20,6 @@
    <div class="pic" style={`--z:${1 + seg(t, 0, 1) * 0.04}`}>
     <img src={landing.src} width={landing.width} height={landing.height} alt="Portada de Runescope: Observa tu sistema como un mapa vivo." loading="lazy" decoding="async" />
     <!-- Paquetes que viajan por las líneas HTTP y JDBC del dibujo original -->
-    <span class="pk http" aria-hidden="true"></span>
-    <span class="pk jdbc" aria-hidden="true"></span>
     <button class="hot" onclick={onEnter} aria-label="Ingresar con GitHub y abrir el Lab de ejemplo"></button>
    </div>
     <span class="real">Captura real</span>
@@ -63,44 +61,6 @@
     inset: 0;
     width: 100%;
     height: 100%;
-  }
-  .pk {
-    position: absolute;
-    left: var(--a);
-    top: 60.2%;
-    opacity: 0;
-    width: 6px;
-    height: 6px;
-    margin: -3px 0 0 -3px;
-    border-radius: 1px;
-    background: #75f2c0;
-    box-shadow: 0 0 10px #4fdea7;
-    animation: run 1.8s linear infinite;
-  }
-  .pk.http {
-    --a: 57.8%;
-    --b: 65.8%;
-  }
-  .pk.jdbc {
-    --a: 75.4%;
-    --b: 84%;
-    background: #8fd3ff;
-    box-shadow: 0 0 10px #3e7bff;
-    animation-delay: 0.9s;
-  }
-  @keyframes run {
-    from {
-      left: var(--a);
-      opacity: 0;
-    }
-    15%,
-    85% {
-      opacity: 1;
-    }
-    to {
-      left: var(--b);
-      opacity: 0;
-    }
   }
   .hot {
     position: absolute;
@@ -194,10 +154,7 @@
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    .pk {
-      display: none;
-    }
-    .pic {
+      .pic {
       transition: none;
     }
   }

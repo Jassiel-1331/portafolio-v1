@@ -265,15 +265,9 @@
     margin-left: 1px;
     vertical-align: -2px;
     background: currentColor;
-    animation: blink 1s steps(2) infinite;
   }
   .caret.off {
     display: none;
-  }
-  @keyframes blink {
-    50% {
-      opacity: 0;
-    }
   }
   @container fincore (max-width: 820px) {
     .sel,

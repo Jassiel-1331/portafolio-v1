@@ -1,11 +1,9 @@
 ---
 /**
  * Introducción: quién soy y qué aporto, en tarjetas de distinto alto repartidas en columnas escalonadas.
- * Cada servicio lleva una muestra pequeña de lo que se obtiene. Al bajar, las columnas se separan un poco.
+ * Cada servicio lleva una muestra pequeña de lo que se obtiene, dibujada aquí mismo: las pantallas reales solo
+ * están en la página de cada proyecto. Al bajar, las columnas se separan un poco.
  */
-import { Image } from 'astro:assets';
-import erp from '../assets/muestras/erp.webp';
-import app from '../assets/muestras/app-movil.webp';
 import { useT, type Locale } from '../i18n';
 
 interface Props {
@@ -56,8 +54,10 @@ const t = dict.services;
       </div>
 
       <div data-ritmo="70">
-        <article class="con-imagen" data-paso>
-          <Image src={erp} alt="" width={960} sizes="(min-width: 900px) 33vw, 100vw" widths={[480, 720, 960]} />
+        <article data-paso>
+          <ul class="areas" aria-hidden="true">
+            {t.areas.map((a) => <li>{a}</li>)}
+          </ul>
           <h3>{t.items.systems.title}</h3>
           <p>{t.items.systems.value}</p>
         </article>
@@ -68,21 +68,22 @@ const t = dict.services;
           <h3>{t.items.process.title}</h3>
           <p>{t.items.process.value}</p>
         </article>
-        <article data-paso>
-          <div class="busqueda" aria-hidden="true">
-            <p>{t.search.query}</p>
-            <p><b>{t.search.title}</b><span>{t.search.url}</span></p>
-          </div>
-          <h3>{t.items.web.title}</h3>
-          <p>{t.items.web.value}</p>
-        </article>
       </div>
 
       <div data-ritmo="28">
-        <article class="celeste con-telefono" data-paso>
+        <article class="celeste" data-paso>
+          <ol class="envio" aria-hidden="true">
+            {
+              t.sync.map((s) => (
+                <li>
+                  <span>{s.t}</span>
+                  <time>{s.h}</time>
+                </li>
+              ))
+            }
+          </ol>
           <h3>{t.items.mobile.title}</h3>
           <p>{t.items.mobile.value}</p>
-          <Image src={app} alt="" width={520} />
         </article>
         <article class="cobalto" data-paso>
           <svg class="red" viewBox="0 0 320 118" aria-hidden="true">
@@ -107,6 +108,14 @@ const t = dict.services;
           </svg>
           <h3>{t.items.integration.title}</h3>
           <p>{t.items.integration.value}</p>
+        </article>
+        <article data-paso>
+          <div class="busqueda" aria-hidden="true">
+            <p>{t.search.query}</p>
+            <p><b>{t.search.title}</b><span>{t.search.url}</span></p>
+          </div>
+          <h3>{t.items.web.title}</h3>
+          <p>{t.items.web.value}</p>
         </article>
       </div>
     </div>
@@ -190,25 +199,68 @@ const t = dict.services;
     background: var(--cobalto);
   }
 
-  .con-imagen {
-    padding-top: 0;
+  /* Cuatro áreas que encajan en una sola pieza. */
+  .areas {
+    display: grid;
+    grid-template: 104px 74px / 5fr 6fr;
+    gap: 4px;
+    margin: 0 0 24px;
+    padding: 0;
+    overflow: hidden;
+    border-radius: 10px;
+    list-style: none;
+    font-size: 16px;
   }
-  .con-imagen img {
-    display: block;
-    width: calc(100% + 24px);
-    max-width: none;
-    height: auto;
-    margin: 24px 0 22px;
-    border-radius: 10px 0 0 10px;
+  .areas li {
+    display: flex;
+    align-items: flex-end;
+    padding: 12px 14px;
+    background: rgb(164 208 255 / 0.12);
   }
-  .con-telefono {
-    padding-bottom: 0;
+  .areas li:first-child {
+    background: var(--luz);
+    color: var(--sobre-celeste);
   }
-  .con-telefono img {
-    display: block;
-    width: min(74%, 290px);
-    height: auto;
-    margin: 26px auto 0;
+  .areas li:last-child {
+    background: var(--cobalto);
+    color: #fff;
+  }
+
+  /* Un registro hecho sin señal: se guarda en el teléfono y sale cuando vuelve la conexión. */
+  .envio {
+    margin: 0 0 26px;
+    padding: 0;
+    list-style: none;
+    font-size: 16px;
+  }
+  .envio li {
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    padding: 13px 0 13px 24px;
+    border-bottom: 1px solid rgb(10 22 40 / 0.18);
+  }
+  .envio li::before {
+    content: '';
+    position: absolute;
+    left: 1px;
+    top: 19px;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 1.5px var(--sobre-celeste);
+  }
+  .envio li:nth-child(2)::before {
+    background: linear-gradient(90deg, var(--sobre-celeste) 50%, transparent 0);
+  }
+  .envio li:nth-child(3)::before {
+    background: var(--sobre-celeste);
+  }
+  time {
+    font: 500 12px/1.4 var(--mono);
+    color: var(--suave);
   }
 
   .chat {
@@ -356,6 +408,9 @@ const t = dict.services;
     .columnas > div:last-child {
       grid-column: 1 / -1;
       grid-template-columns: 1fr 1fr;
+    }
+    .columnas > div:last-child > :first-child {
+      grid-column: 1 / -1;
     }
   }
   @media (min-width: 900px) {

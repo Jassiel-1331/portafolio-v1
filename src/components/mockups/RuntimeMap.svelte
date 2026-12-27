@@ -1,7 +1,7 @@
 <script lang="ts">
   /**
    * Runescope como mini app, basada en la app real: portada (recorte de una captura real) y un Lab
-   * con sus pestañas Ejecución, Runtime Map y Pruebas de carga, recreadas y animadas con el scroll.
+   * con sus pestañas Ejecución, Runtime Map y Pruebas de carga, recreadas.
    * El repositorio "acme/tienda-demo" y todas las cifras son datos de ejemplo.
    */
   import BrowserFrame from './BrowserFrame.svelte';
@@ -12,15 +12,10 @@
   import MapScreen from './runescope/MapScreen.svelte';
   import LoadScreen from './runescope/LoadScreen.svelte';
   import { LAB, REPO, LEGEND, NODES, type NodeId, type Phase } from './runescope/data';
-  import { panelProgress, deckState } from '../../lib/progress.svelte';
+  import { deckState } from '../../lib/progress.svelte';
 
-  const progress = panelProgress('runescope');
-  const p = $derived(progress.value);
   const N = 4; // 0 portada · 1 ejecución · 2 runtime map · 3 pruebas de carga
-  const deck = deckState(() => p, N);
-
-  /** Avance local de la pantalla i: las anteriores quedan completas y las siguientes, por empezar. */
-  const lf = (i: number) => (i === deck.index ? deck.local : i < deck.index ? 1 : 0);
+  const deck = deckState(N);
 
   // Pestañas en el orden de la app real; cada una apunta a su pantalla del mazo.
   const tabs = [
@@ -31,7 +26,6 @@
   ];
 
   const inLab = $derived(deck.index > 0);
-  const live = $derived(deck.index > 1 || (deck.index === 1 && deck.local >= 0.8));
   const url = $derived(
     inLab ? `runescope.app/labs/${LAB}/${tabs.find((t) => t.to === deck.index)?.path ?? ''}` : 'runescope.app',
   );
@@ -39,16 +33,14 @@
   let selected = $state<NodeId | null>(null);
   const sel = $derived(NODES.find((n) => n.id === selected));
   // Fase que se resalta en la leyenda del Inspector.
-  const phase = $derived<Phase>(
-    deck.index === 1 ? (live ? 'marcha' : 'preparando') : deck.index === 2 ? (lf(2) < 0.38 ? 'preparando' : 'marcha') : deck.index === 3 && lf(3) >= 0.8 ? 'completado' : 'marcha',
-  );
+  const phase = $derived<Phase>(deck.index === 3 ? 'completado' : 'marcha');
 </script>
 
 <BrowserFrame {url}>
   <div class="app" class:lab={inLab}>
     <!-- Portada -->
     <div class="view landing" inert={inLab} aria-hidden={inLab}>
-      <Landing t={lf(0)} onEnter={() => deck.go(1)} />
+      <Landing t={1} onEnter={() => deck.go(1)} />
     </div>
 
     <!-- Lab -->
@@ -63,7 +55,7 @@
       <div class="main">
         <header class="top">
           <p class="crumb"><span class="dots" aria-hidden="true">⁘</span><span class="c-l">Labs</span><span class="sep">›</span><b>{LAB}</b></p>
-          <span class="status" class:live><i></i>{live ? 'En ejecución' : 'Preparando'}</span>
+          <span class="status live"><i></i>En ejecución</span>
           <code class="repo">{REPO}</code>
           <button class="stop" onclick={() => deck.go(0)} title="Volver a la portada"><Icon name="stop" size={10} />Detener</button>
         </header>
@@ -78,11 +70,11 @@
             <ScreenDeck index={Math.max(0, deck.index - 1)} count={3} label="Pestañas del Lab">
               {#snippet screen(i)}
                 {#if i === 0}
-                  <RunScreen t={lf(1)} />
+                  <RunScreen t={1} />
                 {:else if i === 1}
-                  <MapScreen t={lf(2)} {selected} onSelect={(id) => (selected = id)} />
+                  <MapScreen t={1} {selected} onSelect={(id) => (selected = id)} />
                 {:else}
-                  <LoadScreen t={lf(3)} />
+                  <LoadScreen t={1} />
                 {/if}
               {/snippet}
             </ScreenDeck>
@@ -121,27 +113,17 @@
   .view {
     position: absolute;
     inset: 0;
-    transition:
-      transform 0.9s cubic-bezier(0.76, 0, 0.24, 1),
-      opacity 0.6s;
+    visibility: hidden;
   }
-  .landing {
-    transform: none;
+  .app:not(.lab) .landing,
+  .app.lab .labv {
+    visibility: visible;
   }
   .labv {
     overflow: hidden;
     display: grid;
     grid-template-columns: 52px minmax(0, 1fr);
-    transform: translate3d(100%, 0, 0);
   }
-  .app.lab .landing {
-    transform: translate3d(-30%, 0, 0);
-    opacity: 0;
-  }
-  .app.lab .labv {
-    transform: none;
-  }
-
   /* Riel izquierdo */
   .rail {
     display: flex;
@@ -301,7 +283,7 @@
     height: 2px;
     background: #4fdea7;
     transform: translateX(calc(var(--i) * 122px));
-    transition: transform 0.6s var(--ease-out);
+    transition: transform 0.25s var(--ease-out);
   }
   .body {
     flex: 1;
@@ -311,10 +293,6 @@
   }
   .stage {
     min-height: 0;
-  }
-  .stage :global(.screen:not(.active)) {
-    filter: none;
-    opacity: 0.2;
   }
 
   /* Inspector */
@@ -468,7 +446,6 @@
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    .view,
     .ind {
       transition: none;
     }

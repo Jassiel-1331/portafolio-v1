@@ -165,7 +165,6 @@
     background: #1e1f23;
     border: 1px solid rgb(34 197 94 / 0.35);
     box-shadow: 0 0 0 4px rgb(34 197 94 / 0.06);
-    animation: rise 0.6s cubic-bezier(0.16, 1, 0.3, 1);
   }
   .result > div {
     display: grid;
@@ -270,7 +269,6 @@
     white-space: pre;
     overflow: hidden;
     text-overflow: ellipsis;
-    animation: in 0.25s ease-out;
   }
   .file {
     margin-top: 4px;
@@ -298,7 +296,6 @@
     margin-left: 10px;
     padding: 0 !important;
     background: #4ade80;
-    animation: blink 1s steps(1) infinite !important;
   }
   .what {
     margin: 0;
@@ -307,29 +304,6 @@
     font-size: 11.5px;
     line-height: 1.5;
     color: #cfcfca;
-  }
-  @keyframes in {
-    from {
-      opacity: 0;
-      transform: translateX(-4px);
-    }
-  }
-  @keyframes blink {
-    50% {
-      opacity: 0;
-    }
-  }
-  @keyframes rise {
-    from {
-      opacity: 0;
-      transform: translateY(10px);
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .diff span,
-    .result {
-      animation: none;
-    }
   }
   @container mc (max-width: 560px) {
     .rev {

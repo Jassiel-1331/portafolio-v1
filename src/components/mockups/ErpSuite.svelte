@@ -10,15 +10,10 @@
   import Articulos from './erp-suite/Articulos.svelte';
   import Activo from './erp-suite/Activo.svelte';
   import Depreciacion from './erp-suite/Depreciacion.svelte';
-  import { panelProgress, deckState } from '../../lib/progress.svelte';
-
-  /** `at` fija el progreso (0..1) para mostrar una pantalla quieta, sin depender del scroll. */
-  let { at }: { at?: number } = $props();
+  import { deckState } from '../../lib/progress.svelte';
 
   const N = 4;
-  const progress = panelProgress('erp');
-  const p = $derived(at ?? progress.value);
-  const deck = deckState(() => p, N);
+  const deck = deckState(N);
 
   const nav = [
     { label: 'Inicio', menu: false, screen: 0, path: 'inicio' },
@@ -27,11 +22,6 @@
     { label: 'Consultas', menu: true, screen: 3, path: 'consultas/depreciacion' },
   ];
 
-  const localOf = (i: number) => (i === deck.index ? deck.local : Math.min(1, Math.max(0, p * N - i)));
-  const l0 = $derived(localOf(0));
-  const l1 = $derived(localOf(1));
-  const l2 = $derived(localOf(2));
-  const l3 = $derived(localOf(3));
   const cur = $derived(nav[deck.index]);
 </script>
 
@@ -69,13 +59,13 @@
         <ScreenDeck index={deck.index} count={N} label="Pantallas del ERP">
           {#snippet screen(i)}
             {#if i === 0}
-              <Inicio local={l0} />
+              <Inicio local={1} />
             {:else if i === 1}
-              <Articulos local={l1} />
+              <Articulos local={1} />
             {:else if i === 2}
-              <Activo local={l2} />
+              <Activo local={1} />
             {:else}
-              <Depreciacion local={l3} />
+              <Depreciacion local={1} />
             {/if}
           {/snippet}
         </ScreenDeck>
@@ -225,7 +215,7 @@
     background: var(--s-blue-2);
     transform: scaleX(0);
     transform-origin: left;
-    transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
   }
   .menu button[aria-current='page'] {
     color: var(--s-blue-2);
@@ -254,11 +244,6 @@
   button:focus-visible {
     outline: 2px solid var(--s-blue-2);
     outline-offset: -2px;
-  }
-  /* El ScreenDeck desenfoca las pantallas inactivas; en claro basta con atenuarlas. */
-  .stage :global(.screen:not(.active)) {
-    filter: none;
-    opacity: 0.4;
   }
 
   @container suite (max-width: 1000px) {

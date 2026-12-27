@@ -94,8 +94,6 @@
     background: rgb(255 255 255 / 0.08);
     box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1);
     color: #93c5fd;
-    animation: float 4s ease-in-out infinite;
-    animation-delay: var(--d);
   }
   .tile svg {
     width: 2.2em;
@@ -103,11 +101,6 @@
   }
   .tile.center {
     background: #fff;
-  }
-  @keyframes float {
-    50% {
-      translate: 0 -0.3em;
-    }
   }
   .brand {
     margin: 1.4em 0 0;
@@ -229,12 +222,6 @@
     margin-left: 0.1em;
     vertical-align: -0.12em;
     background: #2563eb;
-    animation: blink 1s steps(1) infinite;
-  }
-  @keyframes blink {
-    50% {
-      opacity: 0;
-    }
   }
   .go {
     display: flex;
@@ -281,11 +268,5 @@
     border-radius: 50%;
     background: #22c55e;
     box-shadow: 0 0 0 0.25em rgb(34 197 94 / 0.2);
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .tile,
-    .caret {
-      animation: none;
-    }
   }
 </style>

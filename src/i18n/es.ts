@@ -85,6 +85,12 @@ export const es = {
     howTitle: 'Cómo trabajamos',
     steps: ['Escucho', 'Propongo', 'Construyo y muestro avances', 'Entrego y acompaño'],
     // Muestras de las tarjetas
+    areas: ['Pedidos', 'Inventario', 'Clientes', 'Finanzas'],
+    sync: [
+      { t: 'Sin señal', h: '10:42' },
+      { t: 'Guardado en el teléfono', h: '10:42' },
+      { t: 'Enviado al sistema', h: '10:58' },
+    ],
     chat: {
       ask: '¿Cuántas cajas quedan en la bodega norte?',
       answer: 'Quedan 128, y 40 están apartadas para pedidos de hoy.',
@@ -148,6 +154,7 @@ export const es = {
     live: 'Ver el sistema en vivo',
     repo: 'Ver el código en GitHub',
     next: 'Siguiente proyecto',
+    hint: 'Interactivo: pulsa sus menús',
   },
   notFound: {
     title: 'Página no encontrada · Einer Mosquera',
