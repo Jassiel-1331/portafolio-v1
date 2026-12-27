@@ -63,7 +63,8 @@ const { arriba = 0, abajo = 0 } = Astro.props;
   .campo {
     position: absolute;
     inset: 0;
-    clip-path: inset(0 round var(--esquinas, 0));
+    /* Recorte recto: en redondo congela el primer scroll (ver .hoja.clara en global.css). */
+    clip-path: inset(var(--desde, 0) 0 0);
     pointer-events: none;
   }
   canvas {

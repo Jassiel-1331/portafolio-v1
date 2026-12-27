@@ -127,10 +127,12 @@ h3 {
   padding-bottom: calc(clamp(56px, 10vh, 100px) + 24px);
   background: var(--luz);
   color: var(--tinta);
-  clip-path: inset(0 round 24px 24px 0 0);
+  clip-path: inset(0);
 }
 /*
   La trama está fija en la ventana y la sección la recorta: al bajar pasa el contenido, no los puntos.
+  El recorte es recto y las esquinas redondeadas son solo del color de fondo: recortar en redondo una capa fija
+  congelaba el primer scroll hasta 0,4 s.
   Es una imagen y no un radial-gradient a propósito: los degradados de CSS obligan a la tarjeta gráfica a preparar
   un programa la primera vez que aparecen, y eso congelaba el primer scroll más de medio segundo.
 */

@@ -87,7 +87,8 @@ const year = new Date().getFullYear();
   .fondo {
     position: absolute;
     inset: 0;
-    --esquinas: 24px 24px 0 0;
+    /* Los puntos empiezan debajo de las esquinas redondeadas de la sección. */
+    --desde: 24px;
   }
   .panel {
     position: relative;
