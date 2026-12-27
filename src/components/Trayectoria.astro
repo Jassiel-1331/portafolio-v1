@@ -1,0 +1,593 @@
+---
+/**
+ * Trayectoria y proyectos en una sola escena fija.
+ *
+ * El título pasa por detrás y por delante de la ficha; la ficha se aparta y marca cada hito. Los hitos que son
+ * proyectos muestran su captura, que se forma con columnas de puntos (src/lib/telon.ts); con el primero, el
+ * fondo pasa de celeste a azul marino de la misma manera. Un clic en el hito o en la captura abre el proyecto.
+ *
+ * En pantallas pequeñas y con movimiento reducido es una lista normal, con la captura en cada proyecto.
+ */
+import { getImage } from 'astro:assets';
+import Campo from './Campo.astro';
+import { caseHref, localizePath, useT, type Locale } from '../i18n';
+import { getCasos, slugOf } from '../i18n/casos';
+import { altoEscena } from '../lib/escena';
+import { pantalla } from '../lib/pantallas';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const dict = useT(locale);
+const t = dict.about;
+const casos = new Map((await getCasos(locale)).map((c) => [slugOf(c), c.data]));
+
+const hitos = await Promise.all(
+  t.hitos.map(async (h) => {
+    const caso = h.slug ? casos.get(h.slug) : undefined;
+    if (!h.slug || !caso) return { ...h, proyecto: null };
+    const src = pantalla(h.slug);
+    return {
+      ...h,
+      proyecto: {
+        slug: h.slug,
+        href: caseHref(h.slug, locale),
+        titulo: caso.title,
+        kicker: caso.kicker,
+        resumen: caso.resumen,
+        demo: caso.demo,
+        grande: (await getImage({ src, width: 1280, format: 'webp' })).src,
+        mini: (await getImage({ src, width: 480, format: 'webp' })).src,
+      },
+    };
+  }),
+);
+const primero = hitos.findIndex((h) => h.proyecto);
+---
+
+<section id="sobre-mi" class="seccion hoja clara" aria-labelledby="sobre-mi-titulo">
+  <div class="escena" data-escena style={`--alto:${altoEscena(hitos.length)}`}>
+    <div class="fija">
+      <canvas class="telon" aria-hidden="true" data-telon></canvas>
+      <h2 id="sobre-mi-titulo" class="titulo" data-titulo>
+        {t.titleLines.map((l) => <span>{l} </span>)}
+      </h2>
+      <div class="wrap marco">
+        <div class="escenario" aria-hidden="true">
+          <div class="cuadro">
+            <Campo />
+            <canvas data-cuadro></canvas>
+          </div>
+          {
+            hitos.map((h) => (
+              <div class="detalle" data-detalle data-proyecto={h.proyecto?.slug}>
+                {h.proyecto && (
+                  <a class="foto" href={h.proyecto.href} tabindex="-1">
+                    <img class="mini" src={h.proyecto.grande} width="1280" height="814" alt="" loading="lazy" decoding="async" />
+                  </a>
+                )}
+                <div class="pie">
+                  <div>
+                    <p class="etiqueta">
+                      {h.when} · {h.proyecto ? h.proyecto.kicker : h.org ?? t.available}
+                    </p>
+                    <p class="que">
+                      <span data-nombre>{h.proyecto?.titulo ?? h.t}</span>
+                    </p>
+                    <p class="mas">{h.proyecto?.resumen ?? h.d}</p>
+                  </div>
+                  <div class="acciones">
+                    {h.proyecto && (
+                      <a class="btn" href={h.proyecto.href} tabindex="-1">
+                        {dict.projects.viewCase}
+                      </a>
+                    )}
+                    {h.proyecto?.demo && (
+                      <a class="enlace" href={h.proyecto.demo} target="_blank" rel="noopener" tabindex="-1">
+                        {dict.projects.live} ↗
+                      </a>
+                    )}
+                    {h.now && (
+                      <a class="btn" href={localizePath('/#contacto', locale)} tabindex="-1">
+                        {dict.header.contact}
+                      </a>
+                    )}
+                  </div>
+                </div>
+              </div>
+            ))
+          }
+        </div>
+
+        <div class="ficha" data-ficha>
+          <p class="etiqueta tope" aria-hidden="true">
+            <span>{t.sheet}</span>
+            <span>{t.sheetSpan}</span>
+          </p>
+          <ol id="proyectos" data-n={primero}>
+            <li class="lente" aria-hidden="true"></li>
+            {
+              hitos.map((h, i) => (
+                <li
+                  id={h.proyecto ? `proyecto-${h.proyecto.slug}` : undefined}
+                  class:list={{ 'es-proyecto': h.proyecto }}
+                  style={`--f:${i + 1}`}
+                  data-hito
+                  data-n={i}
+                  data-proyecto={h.proyecto?.slug}
+                >
+                  {h.proyecto && (
+                    <img class="mini" src={h.proyecto.mini} width="480" height="305" alt="" loading="lazy" decoding="async" />
+                  )}
+                  <span class="etiqueta cuando">{h.when}</span>
+                  <h3>
+                    {h.proyecto ? (
+                      <a href={h.proyecto.href} data-nombre>
+                        {h.t}
+                      </a>
+                    ) : (
+                      h.t
+                    )}
+                  </h3>
+                  <span class="etiqueta org">{h.org}</span>
+                  {h.proyecto && (
+                    <span class="flecha" aria-hidden="true">
+                      →
+                    </span>
+                  )}
+                  <p>{h.d}</p>
+                </li>
+              ))
+            }
+          </ol>
+        </div>
+      </div>
+      <p class="titulo delante" aria-hidden="true" data-titulo>
+        {t.titleLines.map((l) => <span>{l} </span>)}
+      </p>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { gsap, onPage, ScrollTrigger } from '../lib/motion';
+  import { colocar, FIJA, hitoActual, marcar, TITULO } from '../lib/escena';
+  import { telon } from '../lib/telon';
+
+  onPage(() => {
+    const escena = document.querySelector<HTMLElement>('[data-escena]');
+    if (!escena) return;
+    const uno = <T extends Element>(q: string) => escena.querySelector<T>(q)!;
+
+    gsap.matchMedia().add(FIJA, () => {
+      const alto = () => innerHeight;
+      gsap.fromTo(
+        escena.querySelectorAll('[data-titulo]'),
+        { y: () => alto() * 0.74 },
+        {
+          y: () => alto() * -0.62,
+          ease: 'none',
+          scrollTrigger: { trigger: escena, start: 'top 45%', end: () => `+=${alto() * 1.3}`, scrub: true, invalidateOnRefresh: true },
+        },
+      );
+      // La ficha llega cerca del centro, cruzada por el título, y se aparta para dejar sitio a las capturas.
+      gsap.fromTo(
+        uno('[data-ficha]'),
+        { x: () => innerWidth * -0.17, scale: 1.14 },
+        {
+          x: 0,
+          scale: 1,
+          ease: 'power1.inOut',
+          scrollTrigger: {
+            trigger: escena,
+            start: () => `top+=${alto() * 0.28} top`,
+            end: () => `top+=${alto() * TITULO} top`,
+            scrub: true,
+            invalidateOnRefresh: true,
+          },
+        },
+      );
+      ScrollTrigger.create({
+        trigger: escena,
+        start: () => `top+=${alto() * 0.34} top`,
+        end: 'max',
+        toggleClass: { targets: escena, className: 'llena' },
+      });
+
+      // Capturas: el telón va de una a otra; la imagen real aparece encima cuando termina de formarse.
+      const fotos = [...escena.querySelectorAll('[data-detalle]')].map((d) => d.querySelector<HTMLImageElement>('.mini'));
+      const cuadro = telon(uno('[data-cuadro]'), fotos, 8);
+      const fondo = telon(uno('[data-telon]'), [null, getComputedStyle(document.documentElement).getPropertyValue('--fondo')], 11);
+      if (fondo) escena.classList.add('con-telon');
+
+      let hito = hitoActual(escena);
+      if (cuadro) cuadro.pos = Math.max(0, hito);
+      if (fondo) fondo.pos = hito >= 1 ? 1 : 0;
+      colocar(hito);
+
+      const poner = () => {
+        const n = hitoActual(escena);
+        if (n === hito) return;
+        const cambiaFondo = n >= 1 !== hito >= 1;
+        hito = n;
+        marcar(escena, n);
+        if (cuadro) {
+          escena.classList.remove('quieta');
+          gsap.to(cuadro, {
+            pos: Math.max(0, n),
+            duration: 1,
+            ease: 'power2.out',
+            overwrite: true,
+            onComplete: () => escena.classList.add('quieta'),
+          });
+        }
+        if (fondo && cambiaFondo) gsap.to(fondo, { pos: n >= 1 ? 1 : 0, duration: 1.1, ease: 'power2.out', overwrite: true });
+      };
+      ScrollTrigger.create({ trigger: escena, start: 'top bottom', end: 'bottom top', onUpdate: poner, onRefresh: poner });
+
+      return () => {
+        cuadro?.destroy();
+        fondo?.destroy();
+        escena.classList.remove('con-telon', 'llena', 'quieta');
+        marcar(escena, -1);
+      };
+    });
+  });
+</script>
+
+<style>
+  .fija {
+    position: relative;
+  }
+  .titulo {
+    padding: 0 var(--edge);
+    font-size: clamp(38px, 11vw, 72px);
+  }
+  .delante,
+  .escenario,
+  .telon,
+  .lente,
+  .flecha {
+    display: none;
+  }
+
+  .ficha {
+    position: relative;
+    margin-top: 32px;
+    border-radius: 14px;
+    background: var(--hueso);
+    box-shadow: 0 30px 60px -30px rgb(16 48 92 / 0.5);
+    /* Los colores de la ficha no cambian con el fondo de la escena. */
+    --tinta: var(--sobre-celeste);
+    --suave: #56616f;
+    --linea: rgb(10 22 40 / 0.16);
+    color: var(--tinta);
+  }
+  .tope {
+    display: flex;
+    justify-content: space-between;
+    margin: 0;
+    padding: 14px 22px 12px;
+    border-bottom: 1px solid var(--linea);
+  }
+  ol {
+    position: relative;
+    margin: 0;
+    padding: 8px 0;
+    list-style: none;
+  }
+  li[data-hito] {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-content: start;
+    gap: 2px 16px;
+    padding: 14px 22px;
+  }
+  .es-proyecto {
+    grid-template-columns: clamp(96px, 26vw, 220px) minmax(0, 1fr) !important;
+  }
+  li .mini {
+    grid-row: 1 / span 4;
+    align-self: start;
+    display: block;
+    width: 100%;
+    height: auto;
+    margin-top: 3px;
+    border-radius: 7px;
+  }
+  .cuando {
+    grid-column: 1 / -1;
+  }
+  .es-proyecto > :not(.mini) {
+    grid-column: 2;
+  }
+  h3 {
+    font-size: 18px;
+    line-height: 1.3;
+    letter-spacing: -0.012em;
+  }
+  h3 a {
+    text-decoration-thickness: 1px;
+    text-decoration-color: rgb(10 22 40 / 0.35);
+    text-underline-offset: 4px;
+  }
+  /* El enlace del nombre cubre toda la fila. */
+  h3 a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+  }
+  .org {
+    align-self: center;
+  }
+  .org:empty {
+    display: none;
+  }
+  li p {
+    grid-column: 1 / -1;
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.45;
+    color: var(--suave);
+  }
+
+  @media (min-width: 960px) and (min-height: 560px) and (prefers-reduced-motion: no-preference) {
+    :global(html.motion) .seccion {
+      padding: 0;
+    }
+    :global(html.motion) .escena {
+      height: calc(var(--alto) * 100vh);
+    }
+    :global(html.motion) .fija {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      padding: 84px 0 0;
+      overflow: clip;
+      color: var(--tinta);
+      transition: color 0.7s;
+    }
+    :global(html.motion) .oscura .fija {
+      --tinta: #eaf1fa;
+      --suave: #9fb4cf;
+      --celeste: #a4d0ff;
+    }
+    :global(html.motion) .oscura:not(.con-telon) .fija {
+      background: var(--fondo);
+    }
+    :global(html.motion) .telon {
+      display: block;
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    /* Dos copias del título en el mismo sitio: una detrás de la ficha y otra delante, que solo deja ver
+       su segunda línea. La ficha queda en medio. */
+    :global(html.motion) .titulo {
+      display: block;
+      position: absolute;
+      inset: 0 0 auto;
+      z-index: 1;
+      margin: 0;
+      padding: 0 max(var(--edge), calc((100vw - var(--max)) / 2));
+      font-size: clamp(88px, 10.6vw, 176px);
+      font-weight: 500;
+      font-stretch: 108%;
+      line-height: 0.98;
+      letter-spacing: -0.045em;
+      white-space: nowrap;
+      pointer-events: none;
+      transform: translate3d(0, 74vh, 0);
+    }
+    :global(html.motion) .oscura .titulo {
+      visibility: hidden;
+    }
+    :global(html.motion) .titulo span {
+      display: block;
+    }
+    :global(html.motion) .titulo span:last-child {
+      margin-left: 26%;
+    }
+    :global(html.motion) .delante {
+      z-index: 3;
+    }
+    :global(html.motion) .delante span:first-child {
+      visibility: hidden;
+    }
+
+    :global(html.motion) .marco {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: clamp(28px, 3.6vw, 64px);
+      align-items: center;
+      height: 100%;
+    }
+
+    /* Escenario: un cuadro compartido por todas las capturas y, debajo, el pie del hito que toca. */
+    :global(html.motion) .escenario {
+      display: grid;
+      --cuadro: min(100%, 54vh * 1.572);
+      width: min(100%, max(54vh * 1.572, 580px));
+      opacity: 0;
+      transform: translate3d(0, 34px, 0);
+      visibility: hidden;
+      transition:
+        opacity 0.35s,
+        transform 0.6s var(--ease-out),
+        visibility 0s 0.4s;
+    }
+    :global(html.motion) .abierta .escenario {
+      opacity: 1;
+      transform: none;
+      visibility: visible;
+      transition:
+        opacity 0.5s,
+        transform 0.9s var(--ease-out);
+    }
+    .cuadro,
+    .foto,
+    .detalle:not(:has(.foto))::before {
+      width: var(--cuadro);
+      aspect-ratio: 1600 / 1018;
+      border-radius: 12px;
+      overflow: clip;
+    }
+    .cuadro {
+      position: relative;
+      grid-area: 1 / 1;
+      align-self: start;
+      background: var(--fondo);
+      box-shadow:
+        0 0 0 1px rgb(164 208 255 / 0.16),
+        0 34px 60px -34px rgb(4 12 26 / 0.8);
+    }
+    .cuadro > canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+    .detalle {
+      position: relative;
+      grid-area: 1 / 1;
+      display: grid;
+      grid-template-rows: auto 1fr;
+      pointer-events: none;
+    }
+    .detalle:not(:has(.foto))::before {
+      content: '';
+    }
+    .detalle.on {
+      pointer-events: auto;
+    }
+    .foto {
+      display: block;
+    }
+    .foto .mini {
+      display: block;
+      width: 100%;
+      height: 100%;
+      visibility: hidden;
+    }
+    .quieta .on .foto .mini {
+      visibility: inherit;
+    }
+    .pie {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: end;
+      gap: 24px;
+      min-height: 118px;
+      padding-top: 18px;
+      align-content: start;
+      opacity: 0;
+      transform: translate3d(0, 22px, 0);
+      transition:
+        opacity 0.22s,
+        transform 0.6s var(--ease-out);
+    }
+    .antes .pie {
+      transform: translate3d(0, -22px, 0);
+    }
+    .on .pie {
+      opacity: 1;
+      transform: none;
+      transition:
+        opacity 0.45s 0.14s,
+        transform 0.7s var(--ease-out) 0.1s;
+    }
+    .pie p {
+      margin: 0;
+    }
+    .que {
+      margin-top: 6px !important;
+      font-size: clamp(25px, min(2.6vw, 5vh), 42px);
+      font-weight: 500;
+      font-stretch: 108%;
+      line-height: 1.1;
+      letter-spacing: -0.026em;
+      text-wrap: balance;
+    }
+    .que span {
+      display: inline-block;
+    }
+    .mas {
+      margin-top: 6px !important;
+      font-size: 16px;
+      line-height: 1.4;
+      color: var(--suave);
+    }
+    .acciones {
+      display: grid;
+      justify-items: end;
+      gap: 10px;
+      font-size: 15px;
+      white-space: nowrap;
+    }
+
+    :global(html.motion) .ficha {
+      margin: 0;
+    }
+    :global(html.motion) li[data-hito] {
+      grid-template-columns: clamp(96px, 9.8vw, 146px) minmax(0, 1fr) auto !important;
+      place-content: center stretch;
+      align-items: center;
+      gap: 0 14px;
+      height: clamp(46px, 7.6vh, 64px);
+      padding: 0 22px;
+    }
+    :global(html.motion) li[data-hito] > * {
+      grid-column: auto;
+    }
+    :global(html.motion) li :is(.mini, p, .org) {
+      display: none;
+    }
+    :global(html.motion) li h3 {
+      font-size: clamp(15.5px, 1.5vw, 19px);
+    }
+    :global(html.motion) li h3 a {
+      text-decoration: none;
+    }
+    :global(html.motion) .flecha {
+      display: block;
+      color: var(--suave);
+      transition: transform 0.4s var(--ease-out);
+    }
+    :global(html.motion) li:hover .flecha {
+      transform: translateX(4px);
+    }
+    :global(html.motion) :is(li[data-hito], .tope) {
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+    :global(html.motion) :is(.llena, .oscura) :is(li[data-hito], .tope) {
+      opacity: 1;
+      transition: opacity 0.45s calc(var(--f, 0) * 55ms);
+    }
+    :global(html.motion) .lente {
+      display: block;
+      position: absolute;
+      inset: 8px -14px auto;
+      height: clamp(46px, 7.6vh, 64px);
+      border-radius: 8px;
+      background: var(--luz);
+      box-shadow: 0 14px 30px -14px rgb(10 30 64 / 0.6);
+      opacity: 0;
+      transform: translate3d(0, calc(var(--n, 0) * 100%), 0);
+      transition:
+        transform 0.6s var(--ease-out),
+        opacity 0.4s;
+    }
+    :global(html.motion) .abierta .lente {
+      opacity: 1;
+    }
+  }
+</style>

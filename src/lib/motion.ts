@@ -11,6 +11,7 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
 import Lenis from 'lenis';
+import { colocar, destino, hitoActual } from './escena';
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
 
@@ -213,7 +214,7 @@ window.addEventListener(
     e.preventDefault();
     e.stopPropagation();
     const aire = target.matches('section') ? 0 : HEADER;
-    const top = target.id === 'inicio' ? 0 : target.getBoundingClientRect().top + scrollY - aire;
+    const top = target.id === 'inicio' ? 0 : (destino(target) ?? target.getBoundingClientRect().top + scrollY - aire);
     if (lenis) lenis.scrollTo(top, { duration: 1.2 });
     else window.scrollTo({ top, behavior: reducedMotion() ? 'auto' : 'smooth' });
     history.replaceState(history.state, '', url.hash === '#inicio' ? url.pathname : url.hash);
@@ -235,18 +236,20 @@ function mostrarVisible() {
 }
 
 /**
- * La captura y el nombre del proyecto viajan entre la lista (o el enlace al siguiente) y su página. Solo
- * se nombra el proyecto implicado: el que se abre o, al volver, aquel de cuya página se viene.
+ * La captura y el nombre del proyecto viajan entre la escena (o el enlace al siguiente) y su página. Solo se
+ * nombra el proyecto implicado: el que se abre o, al volver, aquel de cuya página se viene.
  */
 const proyectoDe = (url: URL) => url.pathname.match(/\/(?:trabajo|work)\/([^/]+)/)?.[1];
 let desdeProyecto: string | undefined;
 function nombrar(slug?: string) {
   let viaja = false;
   document.querySelectorAll<HTMLElement>('[data-proyecto]').forEach((el) => {
-    const r = el.getBoundingClientRect();
-    const suyo = el.dataset.proyecto === slug && r.top < innerHeight && r.bottom > 0;
+    const mini = el.querySelector<HTMLElement>('.mini')!;
+    // Cada proyecto está dos veces en la escena, como fila y como captura: cuenta la que se ve.
+    const r = mini.getBoundingClientRect();
+    const suyo = el.dataset.proyecto === slug && r.height > 0 && r.top < innerHeight && r.bottom > 0;
     viaja ||= suyo;
-    el.querySelector<HTMLElement>('.mini')!.style.viewTransitionName = suyo ? 'pantalla' : '';
+    mini.style.viewTransitionName = suyo ? 'pantalla' : '';
     el.querySelector<HTMLElement>('[data-nombre]')!.style.viewTransitionName = suyo ? `titulo-${slug}` : '';
   });
   // En la página de un proyecto, al pasar al siguiente viaja su captura y no la demo actual.
@@ -254,12 +257,23 @@ function nombrar(slug?: string) {
   if (demo) demo.style.viewTransitionName = viaja ? 'none' : '';
 }
 
+/** Un ancla dentro de la escena (#proyectos, #proyecto-fincore) no es un sitio de la página, sino un scroll. */
+function irAlAncla() {
+  const top = destino(document.getElementById(decodeURIComponent(location.hash.slice(1))));
+  if (top !== null) scrollTo({ top, behavior: 'instant' });
+}
+
 // Al hacer clic en un enlace: se congela el scroll suave para que la página no se mueva durante la salida.
 document.addEventListener('astro:before-preparation', (e) => {
   lenis?.stop();
   const ev = e as Event & { from: URL; to: URL };
   desdeProyecto = proyectoDe(ev.from);
-  nombrar(proyectoDe(ev.to));
+  const hacia = proyectoDe(ev.to);
+  // Si se abre un proyecto desde una fila que no es la marcada, la escena pasa a esa captura.
+  const fila = hacia && document.getElementById(`proyecto-${hacia}`);
+  const escena = document.querySelector<HTMLElement>('[data-escena]');
+  if (fila && escena && hitoActual(escena) >= 0) colocar(Number(fila.dataset.n));
+  nombrar(hacia);
 });
 
 document.addEventListener('astro:before-swap', () => {
@@ -273,8 +287,10 @@ document.addEventListener('astro:before-swap', () => {
 
 // Astro ya colocó la página nueva (arriba, en el ancla o donde estaba al volver atrás).
 document.addEventListener('astro:after-swap', () => {
-  mostrarVisible();
   document.documentElement.classList.toggle('motion', !reducedMotion());
+  irAlAncla();
+  colocar();
+  mostrarVisible();
   nombrar(desdeProyecto);
 });
 
@@ -286,9 +302,11 @@ document.addEventListener('astro:after-swap', () => {
  * se arranca con astro:page-load, como siempre.
  */
 let booted = false;
+let primera = true;
 function boot() {
   booted = true;
   document.documentElement.classList.toggle('motion', !reducedMotion());
+  if (primera) irAlAncla();
   smooth();
   cleanups.push(pasos(), cabecera());
   // Los renglones dependen del ancho de la letra: se cortan con la fuente ya cargada.
@@ -305,6 +323,7 @@ function boot() {
   const t = window.setTimeout(() => cleanups.push(mockups()), 300);
   cleanups.push(() => window.clearTimeout(t));
   document.fonts?.ready.then(() => ScrollTrigger.refresh());
+  primera = false;
 }
 
 document.addEventListener('astro:after-swap', () => {
@@ -318,4 +337,12 @@ document.addEventListener('astro:page-load', () => {
 // Si ya pasó, astro:page-load (con `load`) hace el arranque.
 document.addEventListener('DOMContentLoaded', () => booted || boot(), { once: true });
 // Las imágenes que llegan tarde cambian alturas: se recalculan los disparadores del scroll.
-addEventListener('load', () => ScrollTrigger.refresh(), { once: true });
+// El navegador repite su propio salto al ancla cuando termina de cargar: se corrige después.
+addEventListener(
+  'load',
+  () => {
+    ScrollTrigger.refresh();
+    irAlAncla();
+  },
+  { once: true },
+);

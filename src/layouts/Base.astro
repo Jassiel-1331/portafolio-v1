@@ -61,7 +61,7 @@ const ogAltLocale = locale === 'es' ? useT('en').meta.ogLocale : useT('es').meta
     <meta name="twitter:image" content={ogImage} />
     <meta name="twitter:image:alt" content={t.meta.ogAlt} />
 
-    <meta name="theme-color" content="#0b131c" />
+    <meta name="theme-color" content="#0a1628" />
     {jsonLd && <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')} />}
     <ClientRouter fallback="swap" />
     {/* Antes de pintar: lo que va a entrar animado no se muestra un instante y luego se esconde. */}

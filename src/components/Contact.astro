@@ -20,8 +20,8 @@ const linkedin = import.meta.env.PUBLIC_LINKEDIN_URL;
 const year = new Date().getFullYear();
 ---
 
-<section id="contacto" class="seccion contacto" aria-labelledby="contacto-titulo">
-  <Campo arriba={150} />
+<section id="contacto" class="seccion hoja contacto" aria-labelledby="contacto-titulo">
+  <div class="fondo"><Campo arriba={150} /></div>
   <div class="panel">
     <span class="trazo" aria-hidden="true" data-paso></span>
     <div class="cols">
@@ -83,6 +83,12 @@ const year = new Date().getFullYear();
 <style>
   .contacto {
     padding: clamp(150px, 26vh, 240px) var(--marco) var(--marco);
+  }
+  .fondo {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    overflow: clip;
   }
   .panel {
     position: relative;

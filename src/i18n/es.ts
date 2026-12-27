@@ -38,78 +38,69 @@ export const es = {
     ],
   },
   about: {
-    eyebrow: 'Sobre mí',
     titleLines: ['Cómo llegué', 'hasta aquí'],
-    sheet: 'Trayectoria',
+    sheet: 'Trayectoria y proyectos',
     sheetSpan: '2023 → hoy',
+    available: 'Disponible',
     bio: 'Desarrollo software web y móvil, del frontend al backend, para sistemas empresariales como ERP y CRM. Acompaño cada cambio desde la conversación con el usuario hasta que corre en producción.',
     hitos: [
-      { lane: 0, when: '2023', t: 'Empiezo la licenciatura', org: 'UTP', d: 'Gestión y Desarrollo de Software.' },
-      { lane: 1, when: 'En la carrera', t: 'Panamá Económico', d: 'Datos públicos, ML y un asistente RAG.', slug: 'panama-economico' },
-      { lane: 0, when: 'Feb 2026', t: 'Desarrollador full-stack', org: 'CPT-SOFT', d: 'ERP en producción: operaciones, CRM y finanzas, en web y móvil.' },
-      { lane: 1, when: 'Ago 2026', t: 'Runescope', d: 'Proyecto propio de observabilidad.', slug: 'runescope' },
-      { lane: 1, when: 'Nov 2026', t: 'FinCore', d: 'Sistema contable desplegado en Azure.', slug: 'fincore' },
-      { lane: 1, when: 'Dic 2026', t: 'Mission Control', d: 'Agentes de IA que programan; una persona decide.', slug: 'mission-control' },
-      { lane: 0, when: 'Hoy', t: 'En titulación', d: 'Disponible para nuevas oportunidades.', now: true },
+      { when: '2023', t: 'Empiezo la licenciatura', org: 'UTP', d: 'Gestión y Desarrollo de Software.' },
+      { when: 'En la carrera', t: 'Panamá Económico', d: 'Datos públicos, ML y un asistente RAG.', slug: 'panama-economico' },
+      { when: 'Feb 2026', t: 'Desarrollador full-stack', org: 'CPT-SOFT', d: 'ERP en producción: operaciones, CRM y finanzas, en web y móvil.', slug: 'erp' },
+      { when: 'Ago 2026', t: 'Runescope', d: 'Proyecto propio de observabilidad.', slug: 'runescope' },
+      { when: 'Nov 2026', t: 'FinCore', d: 'Sistema contable desplegado en Azure.', slug: 'fincore' },
+      { when: 'Dic 2026', t: 'Mission Control', d: 'Agentes de IA que programan; una persona decide.', slug: 'mission-control' },
+      { when: 'Hoy', t: 'En titulación', d: 'Disponible para nuevas oportunidades.', now: true },
     ] as Hito[],
   },
   services: {
-    eyebrow: 'Servicios',
     title: 'Qué aporto a tu empresa',
     lead: 'Software que tu equipo usa a diario, conectado con lo que ya tienes y acompañado hasta que funciona.',
-    doWith: 'Lo hago con',
-    items: [
-      {
+    items: {
+      systems: {
         title: 'Sistemas a la medida de tu operación',
         value: 'Pedidos, inventario, clientes y finanzas en un solo lugar, en vez de hojas de cálculo sueltas.',
-        items: ['Módulos de ERP y CRM', 'Reportes y estados financieros', 'Permisos por rol y auditoría'],
       },
-      {
+      mobile: {
         title: 'Apps móviles para tu equipo en campo',
         value: 'Tu gente registra desde el teléfono, aunque no tenga señal, y todo llega al sistema central.',
-        items: ['Escaneo de códigos QR y de barras', 'Trabajo sin conexión y sincronización', 'Android e iOS con una sola base'],
       },
-      {
+      integration: {
         title: 'Integración con lo que ya usas',
         value: 'Trabajo sobre tu sistema actual y lo conecto con lo nuevo, sin obligarte a empezar de cero.',
-        items: ['APIs REST', 'Bases Oracle, MySQL y PostgreSQL', 'Importación desde Excel y consultas optimizadas'],
       },
-      {
+      ai: {
         title: 'Chatbots e IA aplicada',
         value: 'Asistentes que responden con los datos de tu empresa, con modelos locales para que la información no salga.',
-        items: ['Chatbot integrado a un ERP', 'Búsqueda con fuentes (RAG)', 'Agentes que automatizan tareas'],
       },
-      {
+      web: {
         title: 'Webs rápidas y fáciles de encontrar',
         value: 'Sitios que cargan rápido, se ven bien en el teléfono y aparecen en Google.',
-        items: ['SEO técnico y datos estructurados', 'Rendimiento y accesibilidad', 'Analítica para medir resultados'],
       },
-      {
+      process: {
         title: 'Del requerimiento a producción',
         value: 'Entiendo cómo trabaja tu negocio antes de programar y me quedo hasta que el cambio funciona en el servidor.',
-        items: ['Levantamiento con las áreas de negocio', 'Kanban y avances visibles', 'Pruebas y despliegue en AWS o Azure'],
       },
-    ],
+    },
     howTitle: 'Cómo trabajamos',
     steps: ['Escucho', 'Propongo', 'Construyo y muestro avances', 'Entrego y acompaño'],
-    stepsText: [
-      'Cómo trabaja tu equipo y qué duele hoy.',
-      'Alcance, tiempos y lo que se entrega primero.',
-      'Versiones que puedes probar cada semana.',
-      'Despliegue, capacitación y soporte.',
-    ],
-    cta: 'Cuéntame tu proyecto',
+    // Muestras de las tarjetas
+    chat: {
+      ask: '¿Cuántas cajas quedan en la bodega norte?',
+      answer: 'Quedan 128, y 40 están apartadas para pedidos de hoy.',
+      source: 'Fuente: inventario',
+    },
+    sources: ['Oracle', 'Excel', 'API REST'],
+    hub: 'Tu sistema',
+    search: { query: 'proveedor de empaques cerca', title: 'Tu empresa · Productos y pedidos', url: 'www.tuempresa.com' },
   },
+
   projects: {
-    eyebrow: 'Proyectos',
-    title: 'Sistemas reales, en funcionamiento.',
-    lead: 'Abre un proyecto para ver cómo funciona, cómo se construyó y por qué se hizo.',
     tech: 'Tecnologías',
     viewCase: 'Ver proyecto',
     live: 'Ver en vivo',
-    code: 'Código',
-    open: 'Abrir',
   },
+
   contact: {
     eyebrow: 'Contacto',
     title: 'Hablemos.',
@@ -166,7 +157,6 @@ export const es = {
 };
 
 export interface Hito {
-  lane: 0 | 1;
   when: string;
   t: string;
   d: string;

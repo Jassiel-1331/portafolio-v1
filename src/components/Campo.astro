@@ -1,7 +1,7 @@
 ---
 /**
- * Campo de luz hecho con puntos (src/lib/campo.ts), para fondos. Se abre desde el centro la primera vez
- * que aparece en pantalla. `arriba` y `abajo` son el alto, en px, de las zonas donde se disuelve.
+ * Campo de luz hecho con puntos (src/lib/campo.ts), para fondos. La luz sube la primera vez que aparece
+ * en pantalla. `arriba` y `abajo` son el alto, en px, de las zonas donde se disuelve.
  */
 interface Props {
   arriba?: number;
@@ -24,10 +24,13 @@ const { arriba = 0, abajo = 0 } = Astro.props;
 
     document.querySelectorAll<HTMLCanvasElement>('[data-campo]').forEach((canvas) => {
       const caja = canvas.parentElement!;
+      // Un campo que esta pantalla no muestra no se crea.
+      if (!caja.getClientRects().length) return;
       const luces = campo(canvas, {
         fondo: color('--fondo'),
         medio: color('--medio'),
         luz: color('--luz'),
+        brillo: color('--hueso'),
         arriba: Number(canvas.dataset.arriba),
         abajo: Number(canvas.dataset.abajo),
         quieto,
@@ -67,7 +70,7 @@ const { arriba = 0, abajo = 0 } = Astro.props;
   }
   /* Sin WebGL queda un degradado quieto con los mismos colores. */
   .fijo {
-    background: linear-gradient(90deg, var(--luz), var(--fondo) 28%, var(--medio) 50%, var(--fondo) 72%, var(--luz));
+    background: linear-gradient(118deg, var(--fondo) 12%, var(--medio) 34%, var(--luz) 48%, var(--hueso) 54%, var(--luz) 60%, var(--medio) 74%, var(--fondo) 92%);
     mask-image: linear-gradient(transparent, #000 25%, #000 75%, transparent);
   }
   .fijo canvas {

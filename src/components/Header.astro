@@ -10,9 +10,9 @@ const { locale, alt } = Astro.props;
 const t = useT(locale).header;
 const cv = import.meta.env.PUBLIC_CV_URL;
 const links = [
-  { href: localizePath('/#proyectos', locale), label: t.projects },
-  { href: localizePath('/#sobre-mi', locale), label: t.about },
   { href: localizePath('/#servicios', locale), label: t.services },
+  { href: localizePath('/#sobre-mi', locale), label: t.about },
+  { href: localizePath('/#proyectos', locale), label: t.projects },
 ];
 const langs: Array<{ code: Locale; label: string; name: string }> = [
   { code: 'es', label: 'ES', name: 'Español' },
@@ -142,7 +142,7 @@ const langs: Array<{ code: Locale; label: string; name: string }> = [
     transform: scale(0.97);
   }
   .cta:hover {
-    background: #dcf0fc;
+    background: var(--hueso);
   }
   .lang {
     display: flex;

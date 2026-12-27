@@ -1,9 +1,10 @@
 /**
- * Fondo de la presentación y del cierre: franjas de luz celeste dibujadas con puntos (semitono) sobre el azul noche.
+ * Fondo de la presentación y del cierre: una escalera de luz dibujada con puntos (semitono) sobre azul marino.
  *
- * - Cada franja es una fila de altura fija. Todas comparten el mismo dibujo, pero cada una va corrida
- *   respecto a la anterior: de ahí el escalonado. Cada franja se desliza por turnos a una posición nueva
- *   y frena con suavidad, así que el dibujo se arma y se desarma sin repetirse.
+ * - Cada franja es un peldaño: el mismo dibujo, corrido un tramo fijo respecto a la franja de abajo, de modo
+ *   que la luz sube de izquierda a derecha. Cada peldaño se desliza por turnos a una posición nueva y frena
+ *   con suavidad, así que la escalera nunca se repite.
+ * - La luz va del cobalto al celeste y, en el centro del peldaño, al hueso, con una segunda trama de puntos.
  * - El puntero empuja la franja que tiene debajo, y algo menos a sus vecinas, y enciende los puntos cercanos.
  * - En los bordes que se pidan, los puntos se achican hasta desaparecer: así el campo se disuelve en la
  *   sección vecina.
@@ -26,7 +27,7 @@ uniform float uEscala;   // px del dispositivo por px CSS
 uniform float uCelda;    // lado de la celda de un punto, en px CSS
 uniform float uFranja;   // alto de una franja, en px CSS
 uniform float uTiempo;
-uniform float uEntrada;  // 0 a 1: las franjas se abren desde el centro
+uniform float uEntrada;  // 0 a 1: la luz sube por los peldaños
 uniform float uBajada;   // scroll, en px CSS
 uniform vec2 uDisuelve;  // alto de las zonas de arriba y de abajo donde los puntos desaparecen, en px CSS
 uniform vec3 uPuntero;   // x, y en px CSS y fuerza
@@ -34,6 +35,7 @@ uniform float uEmpuje[${FRANJAS}];
 uniform vec3 uFondo;
 uniform vec3 uMedio;
 uniform vec3 uLuz;
+uniform vec3 uBrillo;
 out vec4 color;
 
 const float TAU = 6.2831853;
@@ -60,21 +62,20 @@ void main() {
 
   float fila = floor((c.y + uBajada * 0.35) / uFranja);
   int i = int(clamp(floor(c.y / uFranja), 0.0, ${FRANJAS - 1}.0));
-  float a = abs((c.x - tam.x * 0.5) / (tam.x * 0.5) + uEmpuje[i]);
+  float x = c.x / tam.x;
 
-  // Corrimiento de cada franja: su propio recorrido más una ondulación lenta que las relaciona.
-  float salto = recorrido(fila) * 0.15 + sin(fila * 0.7 - uTiempo * 0.23) * 0.08;
-  float vaiven = sin(uTiempo * 0.19) * 0.12;
-  // Luz plena en los costados, sombra entre medio y, en el centro, lo que toque según el vaivén.
-  float onda = a * 0.86 + 0.16 + vaiven + salto;
+  // Corrimiento de cada peldaño: su sitio en la escalera, su propio recorrido y una ondulación lenta común.
+  float salto = recorrido(fila) * 0.12 + sin(fila * 0.7 - uTiempo * 0.23) * 0.05;
+  float vaiven = sin(uTiempo * 0.17) * 0.14;
+  float onda = x * 1.12 + fila * 0.085 + uEmpuje[i] * 0.5 + vaiven + salto - 0.12;
   float plena = smoothstep(-0.3, 0.74, cos(TAU * onda));
   // En las sombras aparece una segunda luz, más tenue: solo puntos, que crecen y se achican.
   float tenue = 0.52 * pow(0.5 + 0.5 * cos(TAU * (onda * 1.25 - 0.62 + salto * 0.6)), 2.2);
   float v = max(plena, tenue);
 
-  // Entrada: del centro hacia los lados, cada franja con un poco de retraso.
-  float turno = clamp(uEntrada * 1.7 - fract(fila * 0.37 + 0.11) * 0.7, 0.0, 1.0);
-  v *= smoothstep(0.0, 0.5, turno * 1.75 - a * 1.2);
+  // Entrada: la luz sube peldaño a peldaño, de abajo a la izquierda hacia arriba a la derecha.
+  float turno = clamp(uEntrada * 1.7 - (1.0 - c.y / tam.y) * 0.7, 0.0, 1.0);
+  v *= smoothstep(0.0, 0.5, turno * 1.75 - x * 1.2);
 
   vec2 d = c - uPuntero.xy;
   v += uPuntero.z * 0.42 * exp(-dot(d, d) / 16000.0) * (1.0 - v);
@@ -89,10 +90,14 @@ void main() {
   punto = mix(punto, 1.0, smoothstep(0.93, 0.99, v)) * smoothstep(0.012, 0.05, v);
 
   vec3 tinta = mix(uMedio * (0.45 + 0.9 * min(v * 1.8, 0.62)), uLuz, smoothstep(0.42, 0.8, v));
+  // Centro del peldaño: los puntos de hueso crecen sobre el celeste.
+  float nucleo = 0.92 * smoothstep(0.55, 1.0, cos(TAU * onda)) * smoothstep(0.8, 1.0, v);
+  float grano = smoothstep(1.0 - nucleo - borde, 1.0 - nucleo + borde, trama) * smoothstep(0.02, 0.06, nucleo);
+  tinta = mix(tinta, uBrillo, mix(grano, 1.0, smoothstep(0.93, 0.99, nucleo)));
   color = vec4(mix(uFondo, tinta, punto), 1.0);
 }`;
 
-const rgb = (hex: string) => {
+export const rgb = (hex: string) => {
   const n = parseInt(hex.trim().replace('#', ''), 16);
   return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
 };
@@ -101,6 +106,7 @@ interface Opciones {
   fondo: string;
   medio: string;
   luz: string;
+  brillo: string;
   /** Alto de las zonas donde el campo se disuelve, en px. */
   arriba?: number;
   abajo?: number;
@@ -109,19 +115,21 @@ interface Opciones {
 }
 
 /** Dibuja el campo en el lienzo. Devuelve `null` si el navegador no tiene WebGL 2. */
-export function campo(canvas: HTMLCanvasElement, { fondo, medio, luz, arriba = 0, abajo = 0, quieto = false }: Opciones) {
+export function campo(canvas: HTMLCanvasElement, { fondo, medio, luz, brillo, arriba = 0, abajo = 0, quieto = false }: Opciones) {
   const caja = canvas.parentElement!;
   let renderer: Renderer;
   try {
-    renderer = new Renderer({ canvas, dpr: Math.min(devicePixelRatio, 1.75), alpha: false, webgl: 2 });
+    // Con `alpha: false`, Chrome da el lienzo por opaco y a veces deja de pintar lo que hay alrededor.
+    renderer = new Renderer({ canvas, dpr: Math.min(devicePixelRatio, 1.75), alpha: true, webgl: 2 });
   } catch {
     return null;
   }
   const { gl } = renderer;
   if (!gl || !(gl instanceof WebGL2RenderingContext)) return null;
 
-  const empuje = new Float32Array(FRANJAS);
-  const velocidad = new Float32Array(FRANJAS);
+  // OGL solo reconoce arreglos normales como uniformes de varias posiciones.
+  const empuje: number[] = new Array(FRANJAS).fill(0);
+  const velocidad: number[] = new Array(FRANJAS).fill(0);
   const u = {
     uTam: { value: [1, 1] },
     uEscala: { value: renderer.dpr },
@@ -136,6 +144,7 @@ export function campo(canvas: HTMLCanvasElement, { fondo, medio, luz, arriba = 0
     uFondo: { value: rgb(fondo) },
     uMedio: { value: rgb(medio) },
     uLuz: { value: rgb(luz) },
+    uBrillo: { value: rgb(brillo) },
   };
   const malla = new Mesh(gl, {
     geometry: new Triangle(gl),

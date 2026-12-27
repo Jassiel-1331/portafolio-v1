@@ -40,77 +40,66 @@ export const en: Dict = {
     ],
   },
   about: {
-    eyebrow: 'About',
     titleLines: ['How I got', 'where I am'],
-    sheet: 'Timeline',
+    sheet: 'Timeline and projects',
     sheetSpan: '2023 → today',
+    available: 'Available',
     bio: 'I build web and mobile software, front end to back end, for business systems such as ERP and CRM. I follow every change from the first conversation with the user until it runs in production.',
     hitos: [
-      { lane: 0, when: '2023', t: 'Start my degree', org: 'UTP', d: 'Software Development and Management.' },
-      { lane: 1, when: 'During my degree', t: 'Panamá Económico', d: 'Public data, ML and a RAG assistant.', slug: 'panama-economico' },
-      { lane: 0, when: 'Feb 2026', t: 'Full-stack developer', org: 'CPT-SOFT', d: 'ERP in production: operations, CRM and finance, on web and mobile.' },
-      { lane: 1, when: 'Aug 2026', t: 'Runescope', d: 'Personal observability project.', slug: 'runescope' },
-      { lane: 1, when: 'Nov 2026', t: 'FinCore', d: 'Accounting system deployed on Azure.', slug: 'fincore' },
-      { lane: 1, when: 'Dec 2026', t: 'Mission Control', d: 'AI agents that write code; a person decides.', slug: 'mission-control' },
-      { lane: 0, when: 'Today', t: 'Finishing my degree', d: 'Open to new opportunities.', now: true },
+      { when: '2023', t: 'Start my degree', org: 'UTP', d: 'Software Development and Management.' },
+      { when: 'During my degree', t: 'Panamá Económico', d: 'Public data, ML and a RAG assistant.', slug: 'panama-economico' },
+      { when: 'Feb 2026', t: 'Full-stack developer', org: 'CPT-SOFT', d: 'ERP in production: operations, CRM and finance, on web and mobile.', slug: 'erp' },
+      { when: 'Aug 2026', t: 'Runescope', d: 'Personal observability project.', slug: 'runescope' },
+      { when: 'Nov 2026', t: 'FinCore', d: 'Accounting system deployed on Azure.', slug: 'fincore' },
+      { when: 'Dec 2026', t: 'Mission Control', d: 'AI agents that write code; a person decides.', slug: 'mission-control' },
+      { when: 'Today', t: 'Finishing my degree', d: 'Open to new opportunities.', now: true },
     ],
   },
   services: {
-    eyebrow: 'Services',
     title: 'What I bring to your company',
     lead: 'Software your team uses every day, connected to what you already have, with support until it works.',
-    doWith: 'Built with',
-    items: [
-      {
+    items: {
+      systems: {
         title: 'Systems built around your operation',
         value: 'Orders, inventory, customers and finance in one place, instead of scattered spreadsheets.',
-        items: ['ERP and CRM modules', 'Reports and financial statements', 'Role-based permissions and audit trail'],
       },
-      {
+      mobile: {
         title: 'Mobile apps for your field team',
         value: 'Your people record work from their phones, even without signal, and it all reaches the central system.',
-        items: ['QR and barcode scanning', 'Offline work and sync', 'Android and iOS from one codebase'],
       },
-      {
+      integration: {
         title: 'Integration with what you already use',
         value: 'I build on top of your current system and connect it to the new one, so you don’t start from scratch.',
-        items: ['REST APIs', 'Oracle, MySQL and PostgreSQL databases', 'Excel imports and optimized queries'],
       },
-      {
+      ai: {
         title: 'Chatbots and applied AI',
         value: 'Assistants that answer with your company’s data, using local models so the information stays in-house.',
-        items: ['Chatbot built into an ERP', 'Search with sources (RAG)', 'Agents that automate tasks'],
       },
-      {
+      web: {
         title: 'Fast websites people can find',
         value: 'Sites that load quickly, look good on phones and show up on Google.',
-        items: ['Technical SEO and structured data', 'Performance and accessibility', 'Analytics to measure results'],
       },
-      {
+      process: {
         title: 'From requirements to production',
         value: 'I understand how your business works before writing code, and I stay until the change works on the server.',
-        items: ['Requirements gathering with business teams', 'Kanban and visible progress', 'Testing and deployment on AWS or Azure'],
       },
-    ],
+    },
     howTitle: 'How we work',
     steps: ['I listen', 'I propose', 'I build and show progress', 'I deliver and support'],
-    stepsText: [
-      'How your team works and what hurts today.',
-      'Scope, timeline and what ships first.',
-      'Versions you can try every week.',
-      'Deployment, training and support.',
-    ],
-    cta: 'Tell me about your project',
+    // Card samples
+    chat: {
+      ask: 'How many boxes are left in the north warehouse?',
+      answer: '128 left, and 40 are set aside for today’s orders.',
+      source: 'Source: inventory',
+    },
+    sources: ['Oracle', 'Excel', 'REST API'],
+    hub: 'Your system',
+    search: { query: 'packaging supplier near me', title: 'Your company · Products and orders', url: 'www.yourcompany.com' },
   },
   projects: {
-    eyebrow: 'Projects',
-    title: 'Real systems, up and running.',
-    lead: 'Open a project to see how it works, how it was built and why.',
     tech: 'Technologies',
     viewCase: 'View project',
     live: 'See it live',
-    code: 'Code',
-    open: 'Open',
   },
   contact: {
     eyebrow: 'Contact',

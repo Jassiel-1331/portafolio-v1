@@ -1,7 +1,7 @@
 ---
 /**
  * Página de un caso. La usan /trabajo/[slug] (español) y /en/work/[slug] (inglés).
- * Se llega desde la lista del inicio: la captura crece hasta ser la demo viva y el nombre, en el título.
+ * Se llega desde la escena de proyectos del inicio: la captura crece hasta ser la demo viva y el nombre, en el título.
  */
 import Base from '../layouts/Base.astro';
 import RuntimeMap from './mockups/RuntimeMap.svelte';
@@ -71,7 +71,7 @@ const mini = await getImage({ src: pantalla(slugOf(next)), width: 480, format: '
     <section class="portada">
       <div class="wrap cols">
         <div class="txt">
-          <a class="volver enlace" href={localizePath('/#proyectos', locale)}>{t.back}</a>
+          <a class="volver enlace" href={localizePath(`/#proyecto-${slugOf(caso)}`, locale)}>{t.back}</a>
           <p class="etiqueta">{d.kicker}</p>
           <h1><span style={`view-transition-name: titulo-${slugOf(caso)}`}>{d.title}</span></h1>
           <p class="entrada">{d.lead}</p>
