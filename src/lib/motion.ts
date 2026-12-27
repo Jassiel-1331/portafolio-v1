@@ -9,9 +9,10 @@
  */
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { SplitText } from 'gsap/SplitText';
 import Lenis from 'lenis';
 
-gsap.registerPlugin(ScrollTrigger);
+gsap.registerPlugin(ScrollTrigger, SplitText);
 
 let lenis: Lenis | null = null;
 const raf = (t: number) => lenis?.raf(t * 1000);
@@ -99,6 +100,37 @@ function pasos() {
   return () => {
     porElemento.disconnect();
     porSeccion.disconnect();
+  };
+}
+
+/**
+ * Titulares [data-lineas]: cada renglón sube desde su línea base. El corte en renglones solo vive durante
+ * la entrada; al terminar, el titular vuelve a ser texto normal y se acomoda si cambia la ventana.
+ */
+function lineas() {
+  if (reducedMotion()) return () => {};
+  const cortes: SplitText[] = [];
+  const relojes: number[] = [];
+  document.querySelectorAll<HTMLElement>('[data-lineas]:not(.visto)').forEach((el) => {
+    const corte = SplitText.create(el, { type: 'lines', mask: 'lines', linesClass: 'renglon' });
+    corte.lines.forEach((l, i) => (l as HTMLElement).style.setProperty('--l', String(i)));
+    el.classList.add('cortado');
+    cortes.push(corte);
+    const mo = new MutationObserver(() => {
+      if (!el.classList.contains('visto')) return;
+      mo.disconnect();
+      relojes.push(
+        window.setTimeout(() => {
+          corte.revert();
+          el.classList.remove('cortado');
+        }, 2600),
+      );
+    });
+    mo.observe(el, { attributeFilter: ['class'] });
+  });
+  return () => {
+    relojes.forEach((r) => window.clearTimeout(r));
+    cortes.forEach((c) => c.revert());
   };
 }
 
@@ -203,17 +235,23 @@ function mostrarVisible() {
 }
 
 /**
- * La captura y el nombre del proyecto viajan entre la lista y su página. Solo se nombra el proyecto
- * implicado: el que se abre o, al volver, aquel de cuya página se viene.
+ * La captura y el nombre del proyecto viajan entre la lista (o el enlace al siguiente) y su página. Solo
+ * se nombra el proyecto implicado: el que se abre o, al volver, aquel de cuya página se viene.
  */
 const proyectoDe = (url: URL) => url.pathname.match(/\/(?:trabajo|work)\/([^/]+)/)?.[1];
 let desdeProyecto: string | undefined;
 function nombrar(slug?: string) {
-  document.querySelectorAll<HTMLElement>('#proyectos li[data-slug]').forEach((li) => {
-    const suyo = li.dataset.slug === slug;
-    li.querySelector<HTMLElement>('.mini')!.style.viewTransitionName = suyo ? 'pantalla' : '';
-    li.querySelector<HTMLElement>('.abrir')!.style.viewTransitionName = suyo ? `titulo-${slug}` : '';
+  let viaja = false;
+  document.querySelectorAll<HTMLElement>('[data-proyecto]').forEach((el) => {
+    const r = el.getBoundingClientRect();
+    const suyo = el.dataset.proyecto === slug && r.top < innerHeight && r.bottom > 0;
+    viaja ||= suyo;
+    el.querySelector<HTMLElement>('.mini')!.style.viewTransitionName = suyo ? 'pantalla' : '';
+    el.querySelector<HTMLElement>('[data-nombre]')!.style.viewTransitionName = suyo ? `titulo-${slug}` : '';
   });
+  // En la página de un proyecto, al pasar al siguiente viaja su captura y no la demo actual.
+  const demo = document.querySelector<HTMLElement>('.demo');
+  if (demo) demo.style.viewTransitionName = viaja ? 'none' : '';
 }
 
 // Al hacer clic en un enlace: se congela el scroll suave para que la página no se mueva durante la salida.
@@ -253,6 +291,10 @@ function boot() {
   document.documentElement.classList.toggle('motion', !reducedMotion());
   smooth();
   cleanups.push(pasos(), cabecera());
+  // Los renglones dependen del ancho de la letra: se cortan con la fuente ya cargada.
+  let salio = false;
+  cleanups.push(() => (salio = true));
+  document.fonts?.ready.then(() => salio || cleanups.push(lineas()));
   ctx = gsap.context(() => {
     setups.forEach((fn) => {
       const done = fn();

@@ -12,6 +12,8 @@ import DataStory from './mockups/DataStory.svelte';
 import FinCore from './mockups/FinCore.svelte';
 import { caseHref, localizePath, useT, type Locale } from '../i18n';
 import { slugOf, type Caso } from '../i18n/casos';
+import { getImage } from 'astro:assets';
+import { pantalla } from '../lib/pantallas';
 
 interface Props {
   caso: Caso;
@@ -61,6 +63,7 @@ const blocks = [
 ];
 
 const erp = d.mockup === 'erp';
+const mini = await getImage({ src: pantalla(slugOf(next)), width: 480, format: 'webp' });
 ---
 
 <Base title={`${d.title} · Einer Mosquera`} description={d.lead} type="article" jsonLd={jsonLd}>
@@ -69,7 +72,7 @@ const erp = d.mockup === 'erp';
       <div class="wrap cols">
         <div class="txt">
           <a class="volver enlace" href={localizePath('/#proyectos', locale)}>{t.back}</a>
-          <p class="tipo">{d.kicker}</p>
+          <p class="etiqueta">{d.kicker}</p>
           <h1><span style={`view-transition-name: titulo-${slugOf(caso)}`}>{d.title}</span></h1>
           <p class="entrada">{d.lead}</p>
           <ul class="puntos">
@@ -115,13 +118,13 @@ const erp = d.mockup === 'erp';
       </div>
     </section>
 
-    <section class="seccion alta" aria-label={t.detail}>
+    <section class="seccion hoja alta" aria-label={t.detail}>
       <div class="wrap">
         <dl class="ficha" aria-label={t.sheet}>
           {
             d.ficha.map((f) => (
               <div data-paso>
-                <dt>{f.label}</dt>
+                <dt class="etiqueta">{f.label}</dt>
                 <dd>{f.value}</dd>
               </div>
             ))
@@ -154,15 +157,15 @@ const erp = d.mockup === 'erp';
                   <h3>{a.title}</h3>
                   <dl class="adr">
                     <div>
-                      <dt>{t.context}</dt>
+                      <dt class="etiqueta">{t.context}</dt>
                       <dd>{a.contexto}</dd>
                     </div>
                     <div>
-                      <dt>{t.decision}</dt>
+                      <dt class="etiqueta">{t.decision}</dt>
                       <dd>{a.decision}</dd>
                     </div>
                     <div>
-                      <dt>{t.cost}</dt>
+                      <dt class="etiqueta">{t.cost}</dt>
                       <dd>{a.costo}</dd>
                     </div>
                   </dl>
@@ -175,10 +178,14 @@ const erp = d.mockup === 'erp';
       </div>
     </section>
 
-    <a class="siguiente" href={caseHref(slugOf(next), locale)}>
+    <a class="siguiente hoja" href={caseHref(slugOf(next), locale)} data-proyecto={slugOf(next)}>
       <span class="wrap">
-        <span class="tipo">{t.next}</span>
-        <span class="nombre">{next.data.title} <span aria-hidden="true">→</span></span>
+        <img class="mini" src={mini.src} width="480" height="305" alt="" loading="lazy" decoding="async" />
+        <span class="datos">
+          <span class="etiqueta">{t.next}</span>
+          <span class="nombre"><span data-nombre>{next.data.title}</span></span>
+        </span>
+        <span class="flecha" aria-hidden="true">→</span>
       </span>
     </a>
   </article>
@@ -206,11 +213,6 @@ const erp = d.mockup === 'erp';
     font-size: 15px;
     color: var(--suave);
     text-decoration-color: transparent;
-  }
-  .tipo {
-    margin: 0;
-    font-size: 15px;
-    color: var(--suave);
   }
   h1 {
     margin: 6px 0 0;
@@ -278,12 +280,8 @@ const erp = d.mockup === 'erp';
     gap: 20px clamp(20px, 2.6vw, 48px);
     margin: 0 0 clamp(40px, 8vh, 80px);
   }
-  dt {
-    font-size: 15px;
-    color: var(--suave);
-  }
   dd {
-    margin: 2px 0 0;
+    margin: 4px 0 0;
   }
   .bloque {
     display: grid;
@@ -326,31 +324,46 @@ const erp = d.mockup === 'erp';
     color: var(--suave);
   }
   .siguiente {
+    position: relative;
     display: block;
-    padding: clamp(56px, 10vh, 96px) 0;
+    padding: clamp(40px, 7vh, 64px) 0;
     text-decoration: none;
   }
   .siguiente .wrap {
     display: grid;
+    grid-template-columns: clamp(120px, 18vw, 240px) minmax(0, 1fr) auto;
+    align-items: center;
+    gap: clamp(18px, 3vw, 48px);
+  }
+  .mini {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 8px;
+    box-shadow: 0 0 0 1px var(--linea);
+  }
+  .datos {
+    display: grid;
+    justify-items: start;
     gap: 6px;
   }
   .nombre {
-    font-size: clamp(26px, 2.8vw, 40px);
+    font-size: clamp(24px, 3.4vw, 50px);
     font-weight: 500;
     font-stretch: 108%;
-    line-height: 1.15;
-    letter-spacing: -0.022em;
-    transition: color 0.3s;
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+    transition: color 0.2s;
   }
   .nombre span {
     display: inline-block;
-    transition: transform 0.5s var(--ease-out);
+  }
+  .flecha {
+    font-size: clamp(24px, 3vw, 44px);
+    color: var(--celeste);
   }
   .siguiente:hover .nombre {
     color: var(--celeste);
-  }
-  .siguiente:hover .nombre span {
-    transform: translateX(8px);
   }
   @media (max-width: 1080px) {
     .portada {

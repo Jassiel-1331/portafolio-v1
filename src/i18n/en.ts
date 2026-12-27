@@ -41,14 +41,10 @@ export const en: Dict = {
   },
   about: {
     eyebrow: 'About',
-    title: 'How I got here',
+    titleLines: ['How I got', 'where I am'],
+    sheet: 'Timeline',
+    sheetSpan: '2023 → today',
     bio: 'I build web and mobile software, front end to back end, for business systems such as ERP and CRM. I follow every change from the first conversation with the user until it runs in production.',
-    traits: [
-      { b: 'I talk to the business', rest: ' and turn it into clear requirements.' },
-      { b: 'I fix issues', rest: ' by finding the cause, not by patching.' },
-      { b: 'I learn fast', rest: ': from an Oracle ERP to AI agents.' },
-      { b: 'I validate every change', rest: ' before releasing it.' },
-    ],
     hitos: [
       { lane: 0, when: '2023', t: 'Start my degree', org: 'UTP', d: 'Software Development and Management.' },
       { lane: 1, when: 'During my degree', t: 'Panamá Económico', d: 'Public data, ML and a RAG assistant.', slug: 'panama-economico' },

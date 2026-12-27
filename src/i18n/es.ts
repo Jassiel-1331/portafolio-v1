@@ -39,14 +39,10 @@ export const es = {
   },
   about: {
     eyebrow: 'Sobre mí',
-    title: 'Cómo llegué hasta aquí',
+    titleLines: ['Cómo llegué', 'hasta aquí'],
+    sheet: 'Trayectoria',
+    sheetSpan: '2023 → hoy',
     bio: 'Desarrollo software web y móvil, del frontend al backend, para sistemas empresariales como ERP y CRM. Acompaño cada cambio desde la conversación con el usuario hasta que corre en producción.',
-    traits: [
-      { b: 'Hablo con el negocio', rest: ' y lo traduzco a requisitos claros.' },
-      { b: 'Resuelvo incidencias', rest: ' con diagnóstico, no con parches.' },
-      { b: 'Aprendo rápido', rest: ': del ERP en Oracle a agentes de IA.' },
-      { b: 'Valido cada cambio', rest: ' antes de liberarlo.' },
-    ],
     hitos: [
       { lane: 0, when: '2023', t: 'Empiezo la licenciatura', org: 'UTP', d: 'Gestión y Desarrollo de Software.' },
       { lane: 1, when: 'En la carrera', t: 'Panamá Económico', d: 'Datos públicos, ML y un asistente RAG.', slug: 'panama-economico' },

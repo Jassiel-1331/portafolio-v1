@@ -1,5 +1,8 @@
 ---
-/** Servicios: textos planos separados por líneas y, al final, los cuatro pasos con los que trabajo. */
+/**
+ * Servicios: el título se queda a la izquierda y la lista se despliega a la derecha, uno a la vez.
+ * Al final, los cuatro pasos con los que trabajo.
+ */
 import { useT, type Locale } from '../i18n';
 
 interface Props {
@@ -9,108 +12,191 @@ const { locale } = Astro.props;
 const t = useT(locale).services;
 ---
 
-<section id="servicios" class="seccion" aria-labelledby="servicios-titulo">
+<section id="servicios" class="seccion hoja" aria-labelledby="servicios-titulo">
   <div class="wrap">
-    <h2 id="servicios-titulo" class="h2" data-paso>{t.title}</h2>
-    <p class="lead" data-paso>{t.lead}</p>
-    <ul class="lista">
+    <span class="trazo" aria-hidden="true" data-paso></span>
+    <div class="cols">
+      <div class="lado">
+        <h2 id="servicios-titulo" class="h2" data-paso data-lineas>{t.title}</h2>
+        <p class="lead" data-paso>{t.lead}</p>
+      </div>
+      <div class="lista">
+        {
+          t.items.map((s, i) => (
+            <details name="servicios" open={i === 0} data-paso>
+              <summary>
+                <h3>{s.title}</h3>
+                <span class="signo" aria-hidden="true" />
+              </summary>
+              <div class="cuerpo">
+                <p>{s.value}</p>
+                <ul>
+                  {s.items.map((it) => (
+                    <li>{it}</li>
+                  ))}
+                </ul>
+              </div>
+            </details>
+          ))
+        }
+      </div>
+    </div>
+
+    <h3 class="etiqueta como" data-paso>{t.howTitle}</h3>
+    <ol>
       {
-        t.items.map((s) => (
+        t.steps.map((st, i) => (
           <li data-paso>
-            <h3>{s.title}</h3>
-            <p>{s.value}</p>
-            <ul>
-              {s.items.map((it) => (
-                <li>{it}</li>
-              ))}
-            </ul>
+            <span class="etiqueta">0{i + 1}</span>
+            <b>{st}</b>
+            {t.stepsText[i]}
           </li>
         ))
       }
-    </ul>
-
-    <div class="como">
-      <h3 data-paso>{t.howTitle}</h3>
-      <ol>
-        {
-          t.steps.map((st, i) => (
-            <li data-paso>
-              <b>{st}</b>
-              {t.stepsText[i]}
-            </li>
-          ))
-        }
-      </ol>
-    </div>
+    </ol>
   </div>
 </section>
 
 <style>
-  .lista {
+  .cols {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0 clamp(28px, 3.4vw, 60px);
-    margin: clamp(32px, 6vh, 56px) 0 0;
-    padding: 0;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: clamp(28px, 4vw, 72px);
+    margin-top: clamp(24px, 4vh, 36px);
+  }
+  .lado {
+    position: sticky;
+    top: 116px;
+    align-self: start;
+  }
+  .h2 {
+    max-width: 9em;
+  }
+  .lead {
+    max-width: 24em;
+  }
+
+  details {
+    border-bottom: 1px solid var(--linea);
+    interpolate-size: allow-keywords;
+  }
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 17px 0;
     list-style: none;
+    cursor: pointer;
   }
-  .lista > li {
-    padding: 22px 0 clamp(28px, 5vh, 44px);
-    border-top: 1px solid var(--linea);
+  .lista details:first-child summary {
+    padding-top: 0;
   }
-  .lista h3 {
-    font-size: 21px;
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary h3 {
+    font-size: clamp(19px, 1.75vw, 25px);
     line-height: 1.25;
+    transition: color 0.2s;
   }
-  .lista p {
-    margin: 10px 0 14px;
-    font-size: 16px;
-    line-height: 1.5;
+  summary:hover h3 {
+    color: var(--celeste);
   }
-  .lista ul {
+  .signo {
+    position: relative;
+    flex: none;
+    width: 15px;
+    height: 15px;
+  }
+  .signo::before,
+  .signo::after {
+    content: '';
+    position: absolute;
+    inset: 7px 0 auto;
+    height: 1px;
+    background: var(--celeste);
+    transition: transform 0.45s var(--ease-out);
+  }
+  .signo::after {
+    transform: rotate(90deg);
+  }
+  details[open] .signo::after {
+    transform: none;
+  }
+  /* La altura se anima donde el navegador lo permite; en los demás se abre de una vez. */
+  details::details-content {
+    block-size: 0;
+    overflow: clip;
+    opacity: 0;
+    transition:
+      block-size 0.5s var(--ease-out),
+      opacity 0.35s,
+      content-visibility 0.5s allow-discrete;
+  }
+  details[open]::details-content {
+    block-size: auto;
+    opacity: 1;
+  }
+  .cuerpo {
+    padding: 0 48px 24px 0;
+  }
+  .cuerpo p {
     margin: 0;
+    max-width: 34em;
+    color: var(--suave);
+  }
+  .cuerpo ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 28px;
+    margin: 14px 0 0;
     padding: 0;
     list-style: none;
     font-size: 15px;
-    line-height: 1.6;
-    color: var(--suave);
   }
+
   .como {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 4fr);
-    gap: 24px clamp(28px, 3.4vw, 60px);
-    padding-top: 24px;
-    border-top: 1px solid var(--linea);
+    margin: clamp(56px, 10vh, 88px) 0 18px;
   }
-  .como h3 {
-    font-size: 21px;
-  }
-  .como ol {
+  ol {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 20px clamp(20px, 2.4vw, 40px);
+    gap: 28px clamp(20px, 2.4vw, 40px);
     margin: 0;
     padding: 0;
     list-style: none;
     font-size: 15px;
     line-height: 1.5;
     color: var(--suave);
+  }
+  ol li {
+    padding-top: 16px;
+    border-top: 1px solid var(--linea);
+  }
+  ol .etiqueta {
+    color: var(--celeste);
   }
   b {
     display: block;
-    font-size: 16px;
+    margin: 8px 0 4px;
+    font-size: 18px;
     font-weight: 500;
+    line-height: 1.3;
     color: var(--tinta);
   }
   @media (max-width: 899px) {
-    .lista {
-      grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
-    }
-    .como {
+    .cols {
       grid-template-columns: 1fr;
     }
-    .como ol {
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    .lado {
+      position: static;
+    }
+    .cuerpo {
+      padding-right: 0;
+    }
+    ol {
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
     }
   }
 </style>

@@ -1,5 +1,9 @@
 ---
-/** Contacto: a la izquierda cómo encontrarme, a la derecha el formulario. */
+/**
+ * Contacto y cierre. Vuelve el campo de puntos de la presentación y, delante, un panel con el formulario
+ * y el pie de la página.
+ */
+import Campo from './Campo.astro';
 import ContactForm from './ContactForm.svelte';
 import { useT, type Locale } from '../i18n';
 
@@ -16,17 +20,19 @@ const linkedin = import.meta.env.PUBLIC_LINKEDIN_URL;
 const year = new Date().getFullYear();
 ---
 
-<section id="contacto" class="seccion alta contacto" aria-labelledby="contacto-titulo">
-  <div class="wrap">
+<section id="contacto" class="seccion contacto" aria-labelledby="contacto-titulo">
+  <Campo arriba={150} />
+  <div class="panel">
+    <span class="trazo" aria-hidden="true" data-paso></span>
     <div class="cols">
       <div>
-        <h2 id="contacto-titulo" data-paso>{t.title}</h2>
+        <h2 id="contacto-titulo" data-paso data-lineas>{t.title}</h2>
         <p class="lead" data-paso>{t.lead}</p>
         <dl data-paso>
           {
             email && (
               <div>
-                <dt>{t.email}</dt>
+                <dt class="etiqueta">{t.email}</dt>
                 <dd>
                   <a class="enlace" href={`mailto:${email}`}>{email}</a>
                 </dd>
@@ -36,7 +42,7 @@ const year = new Date().getFullYear();
           {
             dict.hero.github.map((g) => (
               <div>
-                <dt>{g.label}</dt>
+                <dt class="etiqueta">{g.label}</dt>
                 <dd>
                   <a class="enlace" href={`https://github.com/${g.user}`} rel="me noopener" target="_blank">
                     {g.user}
@@ -48,7 +54,7 @@ const year = new Date().getFullYear();
           {
             linkedin && (
               <div>
-                <dt>{t.linkedin}</dt>
+                <dt class="etiqueta">{t.linkedin}</dt>
                 <dd>
                   <a class="enlace" href={linkedin} rel="me noopener" target="_blank">
                     {t.linkedinCta}
@@ -58,7 +64,7 @@ const year = new Date().getFullYear();
             )
           }
           <div>
-            <dt>{t.from}</dt>
+            <dt class="etiqueta">{t.from}</dt>
             <dd>{t.fromValue}</dd>
           </div>
         </dl>
@@ -76,15 +82,24 @@ const year = new Date().getFullYear();
 
 <style>
   .contacto {
-    padding-bottom: 32px;
+    padding: clamp(150px, 26vh, 240px) var(--marco) var(--marco);
+  }
+  .panel {
+    position: relative;
+    padding: clamp(28px, 5vh, 44px) var(--sangria) 24px;
+    border-radius: 16px;
+    background: var(--fondo);
   }
   .cols {
     display: grid;
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
     gap: clamp(32px, 4.4vw, 84px);
+    margin-top: clamp(24px, 4vh, 36px);
   }
   h2 {
-    font-size: clamp(40px, 4.6vw, 64px);
+    font-size: clamp(40px, 5vw, 72px);
+    line-height: 1;
+    letter-spacing: -0.035em;
   }
   .lead {
     font-size: 18px;
@@ -94,13 +109,11 @@ const year = new Date().getFullYear();
   }
   dl > div {
     display: grid;
-    grid-template-columns: 9em minmax(0, 1fr);
+    grid-template-columns: 9.5em minmax(0, 1fr);
+    align-items: baseline;
     gap: 16px;
     padding: 11px 0;
     border-top: 1px solid var(--linea);
-  }
-  dt {
-    color: var(--suave);
   }
   dd {
     margin: 0;
@@ -110,7 +123,9 @@ const year = new Date().getFullYear();
     flex-wrap: wrap;
     justify-content: space-between;
     gap: 12px;
-    margin-top: clamp(48px, 10vh, 104px);
+    margin-top: clamp(28px, 5vh, 48px);
+    padding-top: 18px;
+    border-top: 1px solid var(--linea);
     font-size: 15px;
     color: var(--suave);
   }

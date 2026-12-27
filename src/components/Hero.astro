@@ -1,9 +1,9 @@
 ---
 /**
- * Presentación. Un campo de luz hecho con puntos que se mueve despacio y responde al puntero
- * (src/lib/campo.ts) y, delante, un panel con lo mínimo: a qué me dedico y a dónde ir.
- * El campo sigue un poco más allá del borde inferior y se disuelve sobre la sección siguiente.
+ * Presentación. Un campo de luz hecho con puntos y, delante, un panel con lo mínimo: a qué me dedico y a
+ * dónde ir. El campo sigue un poco más allá del borde inferior y se disuelve sobre la sección siguiente.
  */
+import Campo from './Campo.astro';
 import { useT, type Locale } from '../i18n';
 
 interface Props {
@@ -12,43 +12,23 @@ interface Props {
 const t = useT(Astro.props.locale).hero;
 ---
 
-<section id="inicio" class="hero">
-  <div class="campo" aria-hidden="true"><canvas data-campo></canvas></div>
+<section id="inicio" class="hero" data-hero>
+  <div class="fondo"><Campo abajo={190} /></div>
   <div class="panel">
-    <p class="quien" data-paso>{t.who}</p>
+    <p class="etiqueta" data-paso>{t.who}</p>
     <span class="linea" aria-hidden="true"></span>
-    <h1 data-paso>{t.headline}</h1>
+    <h1 data-paso data-lineas>{t.headline}</h1>
     <a class="btn" href="#proyectos" data-paso>{t.ctaProjects}</a>
   </div>
 </section>
 
 <script>
-  import { gsap, onPage, reducedMotion } from '../lib/motion';
-  import { campo } from '../lib/campo';
+  import { onPage } from '../lib/motion';
 
+  // Primero el campo de luz, después sube el panel y, ya en su sitio, aparece el texto.
   onPage(() => {
-    const canvas = document.querySelector<HTMLCanvasElement>('[data-campo]');
-    if (!canvas) return;
-    // Primero el campo de luz, después sube el panel y, ya en su sitio, aparece el texto.
-    requestAnimationFrame(() => canvas.closest('.hero')!.classList.add('abierto'));
-    const css = getComputedStyle(document.documentElement);
-    const color = (n: string) => css.getPropertyValue(n);
-    const luces = campo(canvas, {
-      fondo: color('--fondo'),
-      medio: color('--medio'),
-      luz: color('--luz'),
-      disuelve: 190,
-      quieto: reducedMotion(),
-    });
-    if (!luces) {
-      canvas.parentElement!.classList.add('fijo');
-      return;
-    }
-    if (reducedMotion()) return () => luces.destroy();
-    // Al llegar arriba se abre con calma; si la página ya venía más abajo, el campo aparece abierto.
-    if (scrollY > innerHeight * 0.5) luces.entrada = 1;
-    else gsap.to(luces, { entrada: 1, duration: 1.9, ease: 'power2.out' });
-    return () => luces.destroy();
+    const hero = document.querySelector('[data-hero]');
+    requestAnimationFrame(() => hero?.classList.add('abierto'));
   });
 </script>
 
@@ -60,23 +40,10 @@ const t = useT(Astro.props.locale).hero;
     min-height: 100svh;
     padding: 0 var(--marco) var(--marco);
   }
-  .campo {
+  .fondo {
     position: absolute;
     inset: 0 0 -96px;
     pointer-events: none;
-  }
-  canvas {
-    display: block;
-    width: 100%;
-    height: 100%;
-  }
-  /* Sin WebGL queda un degradado quieto con los mismos colores. */
-  .fijo {
-    background: linear-gradient(90deg, var(--luz), var(--fondo) 28%, var(--medio) 50%, var(--fondo) 72%, var(--luz));
-    mask-image: linear-gradient(#000 70%, transparent);
-  }
-  .fijo canvas {
-    display: none;
   }
   .panel {
     position: relative;
@@ -98,6 +65,9 @@ const t = useT(Astro.props.locale).hero;
   :global(html.motion) .panel [data-paso].visto {
     transition-delay: calc(0.6s + var(--i, 0) * 130ms);
   }
+  :global(html.motion) h1.visto :global(.renglon) {
+    transition-delay: calc(0.75s + var(--l, 0) * 120ms);
+  }
   /* La línea se traza de izquierda a derecha y el texto entra después. */
   .linea {
     grid-column: 1 / -1;
@@ -111,10 +81,9 @@ const t = useT(Astro.props.locale).hero;
   :global(html.motion) .abierto .linea {
     transition: transform 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.7s;
   }
-  .quien {
+  .etiqueta {
     grid-column: 1 / -1;
     margin: 0 0 calc(-1 * clamp(4px, 0.8vh, 8px));
-    color: var(--suave);
   }
   h1 {
     max-width: 19em;

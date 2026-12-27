@@ -1,11 +1,12 @@
 /**
- * Fondo del inicio: franjas de luz celeste dibujadas con puntos (semitono) sobre el azul noche.
+ * Fondo de la presentación y del cierre: franjas de luz celeste dibujadas con puntos (semitono) sobre el azul noche.
  *
  * - Cada franja es una fila de altura fija. Todas comparten el mismo dibujo, pero cada una va corrida
  *   respecto a la anterior: de ahí el escalonado. Cada franja se desliza por turnos a una posición nueva
  *   y frena con suavidad, así que el dibujo se arma y se desarma sin repetirse.
  * - El puntero empuja la franja que tiene debajo, y algo menos a sus vecinas, y enciende los puntos cercanos.
- * - Hacia abajo los puntos se achican hasta desaparecer: el inicio se disuelve en la sección siguiente.
+ * - En los bordes que se pidan, los puntos se achican hasta desaparecer: así el campo se disuelve en la
+ *   sección vecina.
  *
  * La trama es la clásica de imprenta: en lo oscuro, puntos de luz; en lo claro, puntos de sombra.
  */
@@ -27,7 +28,7 @@ uniform float uFranja;   // alto de una franja, en px CSS
 uniform float uTiempo;
 uniform float uEntrada;  // 0 a 1: las franjas se abren desde el centro
 uniform float uBajada;   // scroll, en px CSS
-uniform float uDisuelve; // alto de la zona inferior donde los puntos desaparecen, en px CSS
+uniform vec2 uDisuelve;  // alto de las zonas de arriba y de abajo donde los puntos desaparecen, en px CSS
 uniform vec3 uPuntero;   // x, y en px CSS y fuerza
 uniform float uEmpuje[${FRANJAS}];
 uniform vec3 uFondo;
@@ -62,7 +63,7 @@ void main() {
   float a = abs((c.x - tam.x * 0.5) / (tam.x * 0.5) + uEmpuje[i]);
 
   // Corrimiento de cada franja: su propio recorrido más una ondulación lenta que las relaciona.
-  float salto = recorrido(fila) * 0.13 + sin(fila * 0.7 - uTiempo * 0.23) * 0.08;
+  float salto = recorrido(fila) * 0.15 + sin(fila * 0.7 - uTiempo * 0.23) * 0.08;
   float vaiven = sin(uTiempo * 0.19) * 0.12;
   // Luz plena en los costados, sombra entre medio y, en el centro, lo que toque según el vaivén.
   float onda = a * 0.86 + 0.16 + vaiven + salto;
@@ -77,7 +78,8 @@ void main() {
 
   vec2 d = c - uPuntero.xy;
   v += uPuntero.z * 0.42 * exp(-dot(d, d) / 16000.0) * (1.0 - v);
-  v *= smoothstep(0.0, uDisuelve, tam.y - c.y);
+  if (uDisuelve.x > 0.0) v *= smoothstep(0.0, uDisuelve.x, c.y);
+  if (uDisuelve.y > 0.0) v *= smoothstep(0.0, uDisuelve.y, tam.y - c.y);
 
   vec2 q = (p - origen) / uCelda;
   float trama = 0.5 - 0.25 * (cos(TAU * q.x) + cos(TAU * q.y)); // 1 en el centro del punto
@@ -99,14 +101,15 @@ interface Opciones {
   fondo: string;
   medio: string;
   luz: string;
-  /** Alto de la zona inferior donde el campo se disuelve, en px. */
-  disuelve: number;
+  /** Alto de las zonas donde el campo se disuelve, en px. */
+  arriba?: number;
+  abajo?: number;
   /** Con movimiento reducido se dibuja un solo cuadro. */
   quieto?: boolean;
 }
 
 /** Dibuja el campo en el lienzo. Devuelve `null` si el navegador no tiene WebGL 2. */
-export function campo(canvas: HTMLCanvasElement, { fondo, medio, luz, disuelve, quieto = false }: Opciones) {
+export function campo(canvas: HTMLCanvasElement, { fondo, medio, luz, arriba = 0, abajo = 0, quieto = false }: Opciones) {
   const caja = canvas.parentElement!;
   let renderer: Renderer;
   try {
@@ -127,7 +130,7 @@ export function campo(canvas: HTMLCanvasElement, { fondo, medio, luz, disuelve, 
     uTiempo: { value: 4 },
     uEntrada: { value: quieto ? 1 : 0 },
     uBajada: { value: 0 },
-    uDisuelve: { value: disuelve },
+    uDisuelve: { value: [arriba, abajo] },
     uPuntero: { value: [0, 0, 0] },
     uEmpuje: { value: empuje },
     uFondo: { value: rgb(fondo) },
@@ -154,10 +157,13 @@ export function campo(canvas: HTMLCanvasElement, { fondo, medio, luz, disuelve, 
   ro.observe(caja);
   medir();
 
+  let cuadro = 0;
+  let ultimo = 0;
+
   // Puntero: posición suavizada y velocidad horizontal que empuja las franjas.
   const raton = { x: 0, y: 0, antes: 0, fuerza: 0, dentro: false };
   const mover = (e: PointerEvent) => {
-    if (e.pointerType !== 'mouse') return;
+    if (e.pointerType !== 'mouse' || !cuadro) return;
     const r = caja.getBoundingClientRect();
     raton.x = e.clientX - r.left;
     raton.y = e.clientY - r.top;
@@ -170,8 +176,6 @@ export function campo(canvas: HTMLCanvasElement, { fondo, medio, luz, disuelve, 
   };
   const salir = () => (raton.dentro = false);
 
-  let cuadro = 0;
-  let ultimo = 0;
   const paso = (ahora: number) => {
     cuadro = requestAnimationFrame(paso);
     const dt = Math.min((ahora - ultimo) / 1000, 0.05);

@@ -17,8 +17,9 @@
   --medio: #4d9ccb;
 
   --sans: 'Archivo Variable', system-ui, sans-serif;
+  --mono: 'Geist Mono Variable', ui-monospace, monospace;
   --edge: clamp(20px, 4vw, 64px);
-  --max: 1320px;
+  --max: 1560px;
   /* Paneles flotantes (cabecera y presentación): margen con la ventana, esquinas y sangría interior,
      que deja su contenido en la misma línea que el resto de la página. */
   --marco: clamp(8px, 1.3vw, 18px);
@@ -80,7 +81,18 @@ h3 {
 }
 
 .h2 {
-  font-size: clamp(28px, 3vw, 42px);
+  font-size: clamp(30px, 3.7vw, 54px);
+  line-height: 1.06;
+  letter-spacing: -0.03em;
+}
+
+/* Etiquetas, fechas y datos cortos. */
+.etiqueta {
+  margin: 0;
+  font: 500 12px/1.5 var(--mono);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--suave);
 }
 
 .wrap {
@@ -97,8 +109,44 @@ h3 {
   position: relative;
   padding: clamp(88px, 15vh, 150px) 0;
 }
-.seccion.alta {
+/* Hoja: la sección sube sobre la anterior con las esquinas redondeadas. */
+.hoja {
+  margin-top: -24px;
+  border-radius: 24px 24px 0 0;
+  background: var(--fondo);
+}
+.hoja.alta {
   background: var(--fondo-2);
+}
+.hoja.clara {
+  --tinta: #0b1722;
+  --suave: #36596e;
+  --celeste: #0b5f8c;
+  --linea: rgb(11 23 34 / 0.2);
+  padding-bottom: calc(clamp(56px, 10vh, 100px) + 24px);
+  background: var(--luz) radial-gradient(rgb(77 156 203 / 0.34) 1px, transparent 1.3px) 0 0 / 9px 9px;
+  color: var(--tinta);
+}
+
+/* Encabezado de sección: línea, título a la izquierda y una frase a la derecha. */
+.cabeza {
+  display: grid;
+  grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+  gap: clamp(20px, 3.4vh, 30px) clamp(24px, 3.4vw, 64px);
+}
+.cabeza .lead {
+  margin: 0.35em 0 0;
+}
+.trazo {
+  display: block;
+  grid-column: 1 / -1;
+  height: 1px;
+  background: color-mix(in srgb, var(--tinta) 34%, transparent);
+}
+@media (max-width: 760px) {
+  .cabeza {
+    grid-template-columns: 1fr;
+  }
 }
 .lead {
   margin: 14px 0 0;
@@ -116,7 +164,9 @@ h3 {
   border-radius: 8px;
   background: var(--celeste);
   color: var(--sobre-celeste);
-  font-weight: 500;
+  font: 500 13.5px/1.2 var(--mono);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
   text-decoration: none;
   transition:
     background-color 0.3s,
@@ -199,6 +249,32 @@ html.motion [data-paso].visto {
   transition:
     opacity 0.7s ease-out calc(var(--i, 0) * 80ms),
     transform 1s var(--ease-out) calc(var(--i, 0) * 80ms);
+}
+/* Titulares: cada renglón sube desde su línea base (src/lib/motion.ts los corta). */
+html.motion [data-lineas].cortado {
+  opacity: 1;
+  transform: none;
+}
+.renglon-mask {
+  margin-bottom: -0.16em;
+  padding-bottom: 0.16em;
+}
+.renglon {
+  transform: translate3d(0, 125%, 0);
+}
+.visto .renglon {
+  transform: none;
+  transition: transform 0.95s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--i, 0) * 80ms + var(--l, 0) * 110ms + 80ms);
+}
+/* Las líneas no aparecen: se trazan. */
+html.motion .trazo[data-paso] {
+  opacity: 1;
+  transform: scaleX(0);
+  transform-origin: left;
+}
+html.motion .trazo[data-paso].visto {
+  transform: none;
+  transition: transform 1s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .sr-only {

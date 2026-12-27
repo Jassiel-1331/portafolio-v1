@@ -1,5 +1,14 @@
 ---
-/** Quién soy, en una pantalla: presentación, datos que busca quien contrata y trayectoria. */
+/**
+ * Quién soy, sobre un fondo celeste.
+ *
+ * 1. Una frase que me presenta.
+ * 2. La trayectoria, en una escena fija: el título pasa por detrás y por delante de una ficha y, después,
+ *    la ficha marca cada hito mientras el detalle aparece a la izquierda.
+ * 3. Los datos que busca quien contrata.
+ *
+ * En pantallas pequeñas y con movimiento reducido la escena es una lista normal, con el detalle dentro.
+ */
 import { caseHref, useT, type Locale } from '../i18n';
 
 interface Props {
@@ -8,26 +17,47 @@ interface Props {
 const { locale } = Astro.props;
 const dict = useT(locale);
 const t = dict.about;
+const pad = (n: number) => String(n).padStart(2, '0');
 ---
 
-<section id="sobre-mi" class="seccion alta" aria-labelledby="sobre-mi-titulo">
-  <div class="wrap">
-    <div class="cols">
-      <div>
-        <h2 id="sobre-mi-titulo" class="h2" data-paso>{t.title}</h2>
-        <p class="bio" data-paso>{t.bio}</p>
-        <ul class="rasgos">
-          {t.traits.map((tr) => <li data-paso><b>{tr.b}</b>{tr.rest}</li>)}
-        </ul>
-      </div>
-      <div class="linea" data-linea>
-        <span class="riel" aria-hidden="true" data-paso><span data-avance></span></span>
-        <ol>
+<section id="sobre-mi" class="seccion hoja clara" aria-labelledby="sobre-mi-titulo">
+  <div class="wrap frase">
+    <span class="trazo" aria-hidden="true" data-paso></span>
+    <p class="etiqueta" data-paso>{t.eyebrow}</p>
+    <p class="bio" data-paso>{t.bio}</p>
+  </div>
+
+  <div class="escena" data-escena>
+    <div class="fija">
+      <h2 id="sobre-mi-titulo" class="titulo" data-titulo>
+        {t.titleLines.map((l) => <span>{l} </span>)}
+      </h2>
+      <div class="wrap marco">
+        <div class="detalles" aria-hidden="true">
           {
-            t.hitos.map((h) => (
-              <li data-paso data-hito>
-                <span class="cuando">{h.when}</span>
-                <div>
+            t.hitos.map((h, i) => (
+              <div class="detalle" data-detalle>
+                <p class="etiqueta">{h.when}</p>
+                <p class="que">{h.t}</p>
+                <p class="mas">{h.d}</p>
+                <p class="etiqueta">
+                  {pad(i + 1)} / {pad(t.hitos.length)}
+                </p>
+              </div>
+            ))
+          }
+        </div>
+        <div class="ficha">
+          <p class="etiqueta tope" aria-hidden="true">
+            <span>{t.sheet}</span>
+            <span>{t.sheetSpan}</span>
+          </p>
+          <ol>
+            <li class="lente" aria-hidden="true" data-lente></li>
+            {
+              t.hitos.map((h, i) => (
+                <li data-hito style={`--f:${i + 1}`}>
+                  <span class="etiqueta">{h.when}</span>
                   <h3>
                     {h.slug ? (
                       <a class="enlace" href={caseHref(h.slug, locale)}>
@@ -36,21 +66,27 @@ const t = dict.about;
                     ) : (
                       h.t
                     )}
-                    {h.org && <span>{h.org}</span>}
                   </h3>
+                  {h.org && <span class="etiqueta org">{h.org}</span>}
                   <p>{h.d}</p>
-                </div>
-              </li>
-            ))
-          }
-        </ol>
+                </li>
+              ))
+            }
+          </ol>
+        </div>
       </div>
+      <p class="titulo delante" aria-hidden="true" data-titulo>
+        {t.titleLines.map((l) => <span>{l} </span>)}
+      </p>
     </div>
+  </div>
+
+  <div class="wrap">
     <dl aria-label={dict.hero.factsLabel}>
       {
         dict.hero.facts.map((f) => (
           <div data-paso>
-            <dt>{f.k}</dt>
+            <dt class="etiqueta">{f.k}</dt>
             <dd>{f.v}</dd>
           </div>
         ))
@@ -60,131 +96,136 @@ const t = dict.about;
 </section>
 
 <script>
-  import { gsap, onPage, reducedMotion } from '../lib/motion';
+  import { gsap, onPage, ScrollTrigger } from '../lib/motion';
 
-  // La línea se llena con el scroll y cada hito se enciende cuando lo alcanza.
   onPage(() => {
-    const caja = document.querySelector<HTMLElement>('[data-linea]');
-    if (!caja) return;
-    const hitos = [...caja.querySelectorAll<HTMLElement>('[data-hito]')];
-    if (reducedMotion()) {
-      hitos.forEach((h) => h.classList.add('on'));
-      return;
-    }
-    gsap.fromTo(
-      caja.querySelector('[data-avance]'),
-      { scaleY: 0 },
-      {
-        scaleY: 1,
-        ease: 'none',
-        scrollTrigger: {
-          trigger: caja,
-          start: 'top 66%',
-          end: 'bottom 66%',
-          scrub: true,
-          onUpdate: (s) => {
-            const y = s.progress * caja.offsetHeight;
-            hitos.forEach((h) => h.classList.toggle('on', h.offsetTop <= y + 2));
+    const escena = document.querySelector<HTMLElement>('[data-escena]');
+    if (!escena) return;
+    const titulos = escena.querySelectorAll('[data-titulo]');
+    const hitos = [...escena.querySelectorAll<HTMLElement>('[data-hito]')];
+    const detalles = [...escena.querySelectorAll<HTMLElement>('[data-detalle]')];
+    const lente = escena.querySelector<HTMLElement>('[data-lente]')!;
+
+    // Las mismas condiciones que activan la escena fija en el CSS.
+    gsap.matchMedia().add('(min-width: 960px) and (min-height: 560px) and (prefers-reduced-motion: no-preference)', () => {
+      gsap.fromTo(
+        titulos,
+        { y: () => innerHeight * 0.72 },
+        {
+          y: () => -innerHeight * 0.62,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: escena,
+            start: 'top 45%',
+            end: () => `+=${innerHeight * 1.3}`,
+            scrub: true,
+            invalidateOnRefresh: true,
           },
         },
-      },
-    );
+      );
+
+      // El título termina de pasar y entonces empieza el recorrido por los hitos.
+      let activo = -1;
+      const marcar = (i: number) => {
+        if (i === activo) return;
+        activo = i;
+        detalles.forEach((d, n) => {
+          d.classList.toggle('on', n === i);
+          d.classList.toggle('antes', n < i);
+        });
+        hitos.forEach((h, n) => h.classList.toggle('on', n === i));
+        lente.classList.toggle('on', i >= 0);
+        if (i >= 0) lente.style.setProperty('--n', String(i));
+      };
+      // La ficha llega en blanco; sus filas aparecen en orden cuando el título ya está saliendo.
+      ScrollTrigger.create({
+        trigger: escena,
+        start: () => `top+=${innerHeight * 0.4} top`,
+        end: 'max',
+        toggleClass: { targets: escena, className: 'llena' },
+      });
+      ScrollTrigger.create({
+        trigger: escena,
+        start: () => `top+=${innerHeight * 0.62} top`,
+        end: 'bottom bottom',
+        onUpdate: (s) => marcar(s.progress <= 0 ? -1 : Math.min(hitos.length - 1, Math.floor(s.progress * hitos.length))),
+        onLeaveBack: () => marcar(-1),
+      });
+      return () => marcar(-1);
+    });
   });
 </script>
 
 <style>
-  .cols {
+  .frase {
     display: grid;
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    gap: clamp(32px, 4.4vw, 84px);
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    gap: clamp(20px, 3.4vh, 30px) clamp(24px, 3.4vw, 64px);
   }
   .bio {
-    margin: 18px 0 0;
-    max-width: 34em;
-    font-size: 18px;
-    line-height: 1.6;
-  }
-  .rasgos {
-    display: grid;
-    gap: 8px;
-    margin: 24px 0 0;
-    padding: 0;
-    list-style: none;
-    color: var(--suave);
-  }
-  b {
-    font-weight: 500;
-    color: var(--tinta);
+    margin: 0;
+    max-width: 27em;
+    font-size: clamp(22px, 2.35vw, 36px);
+    font-weight: 450;
+    font-stretch: 104%;
+    line-height: 1.24;
+    letter-spacing: -0.018em;
+    text-wrap: pretty;
   }
 
-  .linea {
+  .fija {
     position: relative;
+    padding: clamp(64px, 12vh, 110px) 0 0;
   }
-  .riel {
-    position: absolute;
-    left: 6px;
-    top: 12px;
-    bottom: 24px;
-    width: 1px;
-    background: var(--linea);
+  .titulo {
+    padding: 0 var(--edge);
+    font-size: clamp(38px, 11vw, 72px);
   }
-  .riel span {
-    display: block;
-    height: 100%;
-    background: var(--celeste);
-    transform-origin: top;
+  .delante,
+  .detalles,
+  .lente {
+    display: none;
+  }
+  .ficha {
+    position: relative;
+    margin-top: 32px;
+    border-radius: 14px;
+    background: #f7fcff;
+    box-shadow: 0 30px 60px -30px rgb(24 74 104 / 0.45);
+  }
+  .tope {
+    display: flex;
+    justify-content: space-between;
+    margin: 0;
+    padding: 14px 22px 12px;
+    border-bottom: 1px solid var(--linea);
   }
   ol {
+    position: relative;
     margin: 0;
-    padding: 0;
+    padding: 8px 0;
     list-style: none;
   }
-  .linea li {
+  li[data-hito] {
     position: relative;
     display: grid;
-    grid-template-columns: 7.2em minmax(0, 1fr);
-    gap: 16px;
-    padding: 0 0 clamp(14px, 2.5vh, 22px) 34px;
+    grid-template-columns: 1fr auto;
+    gap: 2px 16px;
+    padding: 12px 22px;
   }
-  .linea li:last-child {
-    padding-bottom: 0;
-  }
-  .linea li::before {
-    content: '';
-    position: absolute;
-    left: 2px;
-    top: 9px;
-    width: 9px;
-    height: 9px;
-    border-radius: 50%;
-    background: var(--fondo-2);
-    box-shadow: inset 0 0 0 1.5px var(--suave);
-    transition:
-      background-color 0.4s,
-      box-shadow 0.4s;
-  }
-  .linea li.on::before {
-    background: var(--celeste);
-    box-shadow:
-      inset 0 0 0 1.5px var(--celeste),
-      0 0 0 4px rgb(181 222 245 / 0.14);
-  }
-  .cuando {
-    font-size: 15px;
-    line-height: 1.7;
-    color: var(--suave);
+  li[data-hito] > .etiqueta:first-child {
+    grid-column: 1 / -1;
   }
   h3 {
     font-size: 18px;
-    line-height: 1.4;
+    line-height: 1.3;
     letter-spacing: -0.012em;
   }
-  h3 span {
-    margin-left: 8px;
-    font-weight: 400;
-    color: var(--suave);
+  .org {
+    align-self: center;
   }
-  .linea p {
+  li p {
+    grid-column: 1 / -1;
     margin: 0;
     font-size: 15px;
     line-height: 1.45;
@@ -193,35 +234,164 @@ const t = dict.about;
 
   dl {
     display: grid;
-    grid-template-columns: 1.15fr 1.25fr 1.2fr 0.8fr 0.9fr;
-    gap: 20px clamp(20px, 2.4vw, 40px);
-    margin: clamp(40px, 7vh, 72px) 0 0;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 22px clamp(20px, 2.4vw, 40px);
+    margin: clamp(56px, 10vh, 90px) 0 0;
     padding-top: 22px;
     border-top: 1px solid var(--linea);
   }
-  dt {
-    font-size: 15px;
-    color: var(--suave);
-  }
   dd {
-    margin: 2px 0 0;
-    font-size: 16px;
+    margin: 6px 0 0;
     line-height: 1.4;
   }
 
-  @media (max-width: 899px) {
-    .cols {
+  @media (max-width: 760px) {
+    .frase {
       grid-template-columns: 1fr;
-      gap: 56px;
-    }
-    dl {
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
     }
   }
-  @media (max-width: 560px) {
-    .linea li {
-      grid-template-columns: 1fr;
-      gap: 0;
+
+  @media (min-width: 960px) and (min-height: 560px) {
+    dl {
+      grid-template-columns: 1.15fr 1.25fr 1.2fr 0.8fr 0.9fr;
+      margin-top: 0;
+    }
+    :global(html:not(.motion)) dl {
+      margin-top: 72px;
+    }
+  }
+  @media (min-width: 960px) and (min-height: 560px) and (prefers-reduced-motion: no-preference) {
+    :global(html.motion) .escena {
+      height: 300vh;
+    }
+    :global(html.motion) .fija {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      padding: 84px 0 0;
+      overflow: clip;
+    }
+    /* Dos copias del título en el mismo sitio: una detrás de la ficha y otra delante, que solo deja ver
+       su segunda línea. La ficha queda en medio. */
+    :global(html.motion) .titulo {
+      display: block;
+      position: absolute;
+      inset: 0 0 auto;
+      z-index: 1;
+      margin: 0;
+      padding: 0 max(var(--edge), calc((100vw - var(--max)) / 2));
+      font-size: clamp(88px, 10.6vw, 176px);
+      font-weight: 500;
+      font-stretch: 108%;
+      line-height: 0.98;
+      letter-spacing: -0.045em;
+      white-space: nowrap;
+      pointer-events: none;
+      transform: translate3d(0, 72vh, 0);
+    }
+    :global(html.motion) .titulo span {
+      display: block;
+    }
+    :global(html.motion) .titulo span:last-child {
+      margin-left: 26%;
+    }
+    :global(html.motion) .delante {
+      z-index: 3;
+    }
+    :global(html.motion) .delante span:first-child {
+      visibility: hidden;
+    }
+    :global(html.motion) .marco {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: clamp(28px, 4vw, 72px);
+      align-items: center;
+      height: 100%;
+    }
+    :global(html.motion) .ficha {
+      margin: 0;
+    }
+    :global(html.motion) li[data-hito] {
+      grid-template-columns: 8.6em minmax(0, 1fr) auto;
+      align-items: center;
+      height: clamp(46px, 7.6vh, 64px);
+      padding: 0 22px;
+    }
+    :global(html.motion) li[data-hito] > .etiqueta:first-child {
+      grid-column: auto;
+    }
+    :global(html.motion) li p {
+      display: none;
+    }
+    :global(html.motion) :is(li[data-hito], .tope) {
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+    :global(html.motion) .llena :is(li[data-hito], .tope) {
+      opacity: 1;
+      transition: opacity 0.45s calc(var(--f, 0) * 55ms);
+    }
+    :global(html.motion) .lente {
+      display: block;
+      position: absolute;
+      inset: 8px -14px auto;
+      height: clamp(46px, 7.6vh, 64px);
+      border-radius: 8px;
+      background: var(--luz);
+      box-shadow:
+        inset 0 0 0 1px rgb(77 156 203 / 0.4),
+        0 14px 30px -14px rgb(24 74 104 / 0.55);
+      opacity: 0;
+      transform: translate3d(0, calc(var(--n, 0) * 100%), 0);
+      transition:
+        transform 0.6s var(--ease-out),
+        opacity 0.4s;
+    }
+    :global(html.motion) .lente.on {
+      opacity: 1;
+    }
+    :global(html.motion) .detalles {
+      display: grid;
+      align-items: start;
+    }
+    .detalle {
+      grid-area: 1 / 1;
+      opacity: 0;
+      transform: translate3d(0, 26px, 0);
+      transition:
+        opacity 0.25s,
+        transform 0.6s var(--ease-out);
+    }
+    .detalle.antes {
+      transform: translate3d(0, -26px, 0);
+    }
+    .detalle.on {
+      opacity: 1;
+      transform: none;
+      transition:
+        opacity 0.45s 0.12s,
+        transform 0.7s var(--ease-out) 0.08s;
+    }
+    .detalle p {
+      margin: 0;
+    }
+    .detalle .que {
+      margin-top: 14px;
+      font-size: clamp(32px, 3.5vw, 56px);
+      font-weight: 500;
+      font-stretch: 108%;
+      line-height: 1.06;
+      letter-spacing: -0.03em;
+      text-wrap: balance;
+    }
+    .detalle .mas {
+      margin: 14px 0 26px;
+      max-width: 24em;
+      font-size: 18px;
+      line-height: 1.45;
+      color: var(--suave);
     }
   }
 </style>
