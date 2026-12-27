@@ -4,9 +4,9 @@
  *
  * 1. Presentación: nombre, titular, descripción y ficha del perfil sobre una trama de semitono
  *    que reacciona al puntero.
- * 2. Al bajar, la presentación se retira y aparece una frase grande. La tarjeta de un cambio que va
- *    del requerimiento a producción sube y cruza la frase: unas palabras le quedan detrás y otras
- *    pasan por delante (la frase está dos veces; la copia de delante solo muestra las palabras `over`).
+ * 2. Al bajar, la presentación se retira y entra la tarjeta de un cambio que va del requerimiento a
+ *    producción. Una frase grande recorre la pantalla y pasa por ella: unas palabras van por detrás y
+ *    otras por delante (la frase está dos veces; la copia de delante solo muestra las palabras `over`).
  *    Los pasos de la tarjeta se encienden con el mismo scroll.
  *
  * En pantallas pequeñas o con movimiento reducido no hay escenario: todo se apila y la tarjeta avanza sola.
@@ -172,8 +172,6 @@ const lines = t.stage.map((line) => line.map((w) => ({ ...w, i: n++ })));
     // Escena con scroll, solo donde cabe.
     const mm = gsap.matchMedia();
     mm.add(hero.dataset.scene!, () => {
-      const words = (i: number) => hero.querySelectorAll(`[data-w="${i}"]`);
-      const count = hero.querySelectorAll('.back [data-w]').length;
       const send = (p: number) => window.dispatchEvent(new CustomEvent('hero:progress', { detail: p }));
 
       gsap.set(card, { xPercent: -50, yPercent: -50 });
@@ -184,29 +182,37 @@ const lines = t.stage.map((line) => line.map((w) => ({ ...w, i: n++ })));
           start: 'top top',
           end: 'bottom bottom',
           scrub: 0.7,
-          // Los pasos de la tarjeta avanzan entre el 25 % y el 88 % del recorrido.
-          onUpdate: (st) => send(gsap.utils.clamp(0, 1, (st.progress - 0.25) / 0.63)),
+          invalidateOnRefresh: true,
+          // Los pasos de la tarjeta avanzan entre el 20 % y el 90 % del recorrido.
+          onUpdate: (st) => send(gsap.utils.clamp(0, 1, (st.progress - 0.2) / 0.7)),
         },
       });
 
-      tl.to('#inicio [data-intro]', { y: -70, autoAlpha: 0, duration: 0.16, ease: 'power1.in' }, 0);
-      if (dots) tl.to(dots, { fade: 0.28, spread: 1, duration: 0.5 }, 0);
-      for (let i = 0; i < count; i++) {
-        tl.fromTo(
-          words(i),
-          { yPercent: 70, autoAlpha: 0 },
-          { yPercent: 0, autoAlpha: 1, duration: 0.14, ease: 'power2.out' },
-          0.08 + i * 0.025,
-        );
-      }
-      // La tarjeta sube y cruza la frase; después la frase se va y la tarjeta queda legible mientras termina.
-      tl.fromTo(card, { y: () => innerHeight * 0.85, rotationX: 22 }, { y: 0, rotationX: 0, duration: 0.4, ease: 'power1.out' }, 0.16)
-        .to('#inicio .words', { y: () => -innerHeight * 0.4, opacity: 0, duration: 0.24, ease: 'power1.in' }, 0.6)
-        // Pausa al final: la tarjeta completa se queda quieta antes de que siga la página.
-        .to({}, { duration: 0.16 }, 0.84);
+      tl.to('#inicio [data-intro]', { y: -70, autoAlpha: 0, duration: 0.13, ease: 'power1.in' }, 0);
+      if (dots) tl.to(dots, { fade: 0.28, spread: 1, duration: 0.4 }, 0);
+
+      // La tarjeta entra desde abajo, se queda a media altura y cruza despacio de derecha a izquierda.
+      tl.fromTo(card, { y: () => innerHeight * 0.95, rotationX: 22 }, { y: 0, rotationX: 0, duration: 0.24, ease: 'power2.out' }, 0.08);
+      tl.fromTo(card, { x: () => innerWidth * 0.14 }, { x: () => innerWidth * -0.12, duration: 0.72 }, 0.08);
+
+      // La frase recorre la pantalla de abajo arriba y pasa por la tarjeta. Las dos copias se mueven igual.
+      // No animar aquí `visibility` ni `autoAlpha`: anularía el CSS que oculta en la copia de delante
+      // las palabras que van detrás.
+      tl.fromTo('#inicio .words', { y: () => innerHeight }, { y: () => -innerHeight * 1.25, duration: 0.66 }, 0.2);
+      // Las palabras de cada línea se separan hacia los lados mientras suben.
+      hero.querySelectorAll<HTMLElement>('[data-w]').forEach((w) => {
+        const dir = Number(w.dataset.w) % 2 ? 1 : -1;
+        tl.fromTo(w, { x: 0 }, { x: () => innerWidth * 0.06 * dir, duration: 0.66 }, 0.2);
+      });
+      // Pausa al final: la tarjeta completa se queda sola antes de que siga la página.
+      tl.to({}, { duration: 0.14 }, 0.86);
 
       send(0);
-      return () => send(1);
+      hero.classList.add('ready');
+      return () => {
+        hero.classList.remove('ready');
+        send(1);
+      };
     });
     cleanups.push(() => mm.revert());
 
@@ -217,7 +223,7 @@ const lines = t.stage.map((line) => line.map((w) => ({ ...w, i: n++ })));
 <style>
   .hero {
     position: relative;
-    height: 290svh;
+    height: 340svh;
   }
   .stage {
     position: sticky;
@@ -372,7 +378,7 @@ const lines = t.stage.map((line) => line.map((w) => ({ ...w, i: n++ })));
     position: absolute;
     left: var(--edge);
     right: var(--edge);
-    top: 15vh;
+    top: 0;
     margin: 0;
     display: flex;
     flex-direction: column;
@@ -408,15 +414,13 @@ const lines = t.stage.map((line) => line.map((w) => ({ ...w, i: n++ })));
   }
   .w {
     display: inline-block;
-    visibility: hidden;
   }
   .card {
     position: absolute;
     z-index: 2;
-    left: 57%;
-    top: 52%;
+    left: 50%;
+    top: 53%;
     width: min(380px, 32vw);
-    visibility: hidden;
     pointer-events: auto;
   }
   .tilt {
@@ -436,13 +440,10 @@ const lines = t.stage.map((line) => line.map((w) => ({ ...w, i: n++ })));
     opacity: 1;
   }
 
-  /* Escena activa (JS): las palabras y la tarjeta las muestra el scroll. */
+  /* Hasta que el JS coloca la escena, no se ve: si no, la frase saldría un instante sobre la presentación. */
   @media (min-width: 861px) and (min-height: 521px) and (prefers-reduced-motion: no-preference) {
-    .card {
-      visibility: visible;
-    }
-    .w {
-      visibility: inherit;
+    .hero:not(.ready) .scene {
+      visibility: hidden;
     }
   }
 
@@ -476,7 +477,6 @@ const lines = t.stage.map((line) => line.map((w) => ({ ...w, i: n++ })));
       top: auto;
       width: 100%;
       max-width: 420px;
-      visibility: visible;
     }
   }
 
