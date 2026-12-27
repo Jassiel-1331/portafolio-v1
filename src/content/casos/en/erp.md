@@ -1,6 +1,5 @@
 ---
 title: Operations, CRM and finance ERP
-nombre: ['ERP ', 'and CRM']
 order: 4
 kicker: CPT-SOFT · Current role
 headline: The system a company runs on every day.

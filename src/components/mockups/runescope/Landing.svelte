@@ -175,7 +175,18 @@
   }
   @container rs (max-width: 560px) {
     .steps {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      flex: 1;
+      grid-template-columns: 1fr;
+    }
+    .steps li {
+      gap: 12px;
+      padding: 10px 18px;
+      font-size: 15px;
+    }
+    .steps b {
+      width: 24px;
+      height: 24px;
+      font-size: 12px;
     }
     .shot {
       flex: none;

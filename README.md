@@ -4,13 +4,12 @@ Sitio personal hecho con **Astro 7**, islas de **Svelte 5**, **GSAP + ScrollTrig
 
 ## Cómo está pensado
 
-Cuatro fondos planos (celeste, vino, bermellón y claro) que se relevan al bajar. Cada sección llega precedida
-por columnas de puntos de su color, y una sola tipografía, Science Gothic, cambia de ancho según lo que hace.
+Fondo azul noche, un solo acento celeste claro y una sola tipografía, Archivo. La página es corta: quién es,
+sus proyectos, su trayectoria, lo que aporta y el contacto.
 
-- **Inicio:** una pantalla real del ERP dibujada con puntos (WebGL, `src/lib/trama.ts`). El puntero los abre y deja ver la captura; el scroll los abre todos.
-- **Proyectos:** uno por pantalla. El nombre llena siempre el renglón (`src/lib/ajuste.ts`) y cruza la demo viva, mitad por detrás y mitad por delante.
-- **Trayectoria:** cada hito es una columna que sube; la última escalera se convierte en la sección siguiente.
-- **Cambio de página:** las mismas columnas cubren y despejan la pantalla (`src/lib/cortina.ts`).
+- **Inicio y proyectos:** la lista de proyectos va a la izquierda y una ventana fija a la derecha muestra el que se señala. Al entrar, la ventana es una captura del ERP dibujada con puntos (WebGL, `src/lib/trama.ts`) que el puntero abre; al llegar a la lista se abre entera.
+- **Entrada por pasos:** cada sección llega primero y su contenido aparece después, en orden (`pasos()` en `src/lib/motion.ts` y `[data-paso]` en `global.css`).
+- **Cambio de página:** la ventana del inicio crece hasta ser la demo del caso y el título viaja con ella (View Transitions).
 - Páginas de caso generadas desde `src/content/casos/*.md`.
 - Formulario de contacto con validación, que envía JSON a un servicio como Formspree.
 - Respeta `prefers-reduced-motion`: sin animaciones y con todo visible.
@@ -31,11 +30,12 @@ src/
   components/        Secciones (.astro) y mockups interactivos (mockups/*.svelte)
   content/casos/     Un .md por caso: ficha, pasos, decisiones y texto
   layouts/Base.astro Fuentes, metadatos y cabecera
-  lib/motion.ts      Lenis, ScrollTrigger, secciones y ciclo de vida de animaciones por página
-  lib/columnas.ts    Pintor de las columnas de puntos
+  lib/motion.ts      Lenis, ScrollTrigger, entrada por pasos y ciclo de vida de animaciones por página
+  lib/trama.ts       Ventana del inicio dibujada con puntos
+  lib/pantallas.ts   Captura de cada proyecto (assets/pantallas/)
   pages/             Inicio, casos y 404
 ```
 
 Para agregar un caso, crea un `.md` en `src/content/casos/` con el esquema de `src/content.config.ts`
-y, si su demo es nueva, dale un color en `src/lib/proyectos.ts`.
+y su captura en `src/assets/pantallas/<slug>.webp` (1600 × 1018).
 Las pantallas del ERP son una recreación con datos ficticios; no contienen código ni datos de la empresa.

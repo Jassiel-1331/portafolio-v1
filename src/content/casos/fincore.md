@@ -1,6 +1,5 @@
 ---
 title: FinCore
-nombre: ['Fin', 'Core']
 order: 2
 kicker: Proyecto propio · Desplegado en Azure
 headline: Contabilidad y análisis financiero, en producción.

@@ -1,6 +1,5 @@
 ---
 title: Mission Control
-nombre: ['Mission ', 'Control']
 order: 3
 kicker: Personal project · Desktop app with AI agents
 headline: A team of agents that writes code. You have the final say.

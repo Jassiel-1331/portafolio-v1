@@ -1,6 +1,6 @@
 ---
 import { ClientRouter } from 'astro:transitions';
-import '@fontsource-variable/science-gothic/wdth.css';
+import '@fontsource-variable/archivo/wdth.css';
 import '@fontsource-variable/geist';
 import '@fontsource-variable/geist-mono';
 import '../styles/global.css';
@@ -14,13 +14,11 @@ interface Props {
   type?: 'website' | 'article';
   /** Datos estructurados (JSON-LD) de la página. */
   jsonLd?: Record<string, unknown>;
-  /** Color de fondo con el que abre la página; la cabecera lo toma. */
-  fondo?: 'celeste' | 'vino' | 'bermellon' | 'claro';
   /** Para páginas como el 404: sin canonical ni alternativas, y fuera del índice. */
   noindex?: boolean;
 }
 
-const { title, description, type = 'website', jsonLd, fondo = 'claro', noindex = false } = Astro.props;
+const { title, description, type = 'website', jsonLd, noindex = false } = Astro.props;
 const locale = getLocale(Astro.currentLocale);
 const t = useT(locale);
 const site = Astro.site!;
@@ -63,13 +61,13 @@ const ogAltLocale = locale === 'es' ? useT('en').meta.ogLocale : useT('es').meta
     <meta name="twitter:image" content={ogImage} />
     <meta name="twitter:image:alt" content={t.meta.ogAlt} />
 
-    <meta name="theme-color" content={{ celeste: '#b9dcf2', vino: '#2a0a1b', bermellon: '#ff5436', claro: '#f4f9fc' }[fondo]} />
+    <meta name="theme-color" content="#0b131c" />
     {jsonLd && <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')} />}
     <ClientRouter fallback="swap" />
   </head>
   <body>
     <a class="skip" href="#contenido">{t.base.skip}</a>
-    <Header locale={locale} alt={alt} fondo={fondo} />
+    <Header locale={locale} alt={alt} />
     <main id="contenido">
       <slot />
     </main>
@@ -87,8 +85,8 @@ const ogAltLocale = locale === 'es' ? useT('en').meta.ogLocale : useT('es').meta
     z-index: 100;
     padding: 10px 14px;
     border-radius: 8px;
-    background: var(--vino);
-    color: var(--claro);
+    background: var(--celeste);
+    color: var(--sobre-celeste);
   }
   .skip:focus {
     top: 12px;

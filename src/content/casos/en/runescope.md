@@ -1,6 +1,5 @@
 ---
 title: Runescope
-nombre: ['Rune', 'scope']
 order: 1
 kicker: Personal project · Observability
 headline: Paste a repository. Runescope shows you how it runs.

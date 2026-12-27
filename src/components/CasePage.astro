@@ -1,15 +1,17 @@
 ---
 /**
  * Página de un caso. La usan /trabajo/[slug] (español) y /en/work/[slug] (inglés).
- * Sigue el sistema del inicio: el proyecto sobre su color, el detalle sobre un fondo tranquilo y, al
- * final, el nombre del siguiente proyecto sobre el suyo.
+ * Se llega desde la lista del inicio: la ventana se convierte en la demo viva y el nombre, en el título.
  */
 import Base from '../layouts/Base.astro';
-import Demo from './Demo.astro';
-import Subida from './Subida.astro';
+import RuntimeMap from './mockups/RuntimeMap.svelte';
+import MissionLanes from './mockups/MissionLanes.svelte';
+import ErpSuite from './mockups/ErpSuite.svelte';
+import MobileTomas from './mockups/MobileTomas.svelte';
+import DataStory from './mockups/DataStory.svelte';
+import FinCore from './mockups/FinCore.svelte';
 import { caseHref, localizePath, useT, type Locale } from '../i18n';
 import { slugOf, type Caso } from '../i18n/casos';
-import { fondoDe } from '../lib/proyectos';
 
 interface Props {
   caso: Caso;
@@ -58,56 +60,67 @@ const blocks = [
   { k: t.result, v: d.resultado },
 ];
 
-const fondo = fondoDe(caso);
-const fondoSiguiente = fondoDe(next);
-const fondoDetalle = (['claro', 'celeste', 'vino'] as const).find((f) => f !== fondo && f !== fondoSiguiente)!;
+const erp = d.mockup === 'erp';
 ---
 
-<Base title={`${d.title} · Einer Mosquera`} description={d.lead} type="article" jsonLd={jsonLd} fondo={fondo}>
+<Base title={`${d.title} · Einer Mosquera`} description={d.lead} type="article" jsonLd={jsonLd}>
   <article>
-    <section class={`seccion f-${fondo} portada`}>
-      <div class="fijo">
-        <a class="enlace volver" href={localizePath(`/#${slugOf(caso)}`, locale)}>{t.back}</a>
-        <h1 data-llenar>
-          <span aria-hidden="true">{d.nombre.join('')}</span>
-          <span class="sr-only">{d.title}</span>
-        </h1>
-        <div class="cuerpo">
-          <div class="txt">
-            <p class="tipo">{d.kicker}</p>
-            <p class="lead">{d.lead}</p>
-            <ul class="puntos">
-              {d.puntos.map((p) => <li>{p}</li>)}
-            </ul>
-            {
-              (d.demo || d.repo) && (
-                <div class="acciones">
-                  {d.demo && (
-                    <a class="btn" href={d.demo} target="_blank" rel="noopener">
-                      {t.live} <span aria-hidden="true">↗</span>
-                    </a>
-                  )}
-                  {d.repo && (
-                    <a class:list={['btn', { ghost: d.demo }]} href={d.repo} target="_blank" rel="noopener">
-                      {t.repo} <span aria-hidden="true">↗</span>
-                    </a>
-                  )}
+    <section class="portada">
+      <div class="wrap cols">
+        <div class="txt">
+          <a class="volver enlace" href={localizePath('/#proyectos', locale)}>{t.back}</a>
+          <p class="tipo">{d.kicker}</p>
+          <h1><span style={`view-transition-name: titulo-${slugOf(caso)}`}>{d.title}</span></h1>
+          <p class="entrada">{d.lead}</p>
+          <ul class="puntos">
+            {d.puntos.map((p) => <li>{p}</li>)}
+          </ul>
+          <ul class="tags" aria-label={useT(locale).projects.tech}>{d.tags.map((tg) => <li>{tg}</li>)}</ul>
+          {
+            (d.demo || d.repo) && (
+              <div class="acciones">
+                {d.demo && (
+                  <a class="btn" href={d.demo} target="_blank" rel="noopener">
+                    {t.live} <span aria-hidden="true">↗</span>
+                  </a>
+                )}
+                {d.repo && (
+                  <a class:list={['btn', { ghost: d.demo }]} href={d.repo} target="_blank" rel="noopener">
+                    {t.repo} <span aria-hidden="true">↗</span>
+                  </a>
+                )}
+              </div>
+            )
+          }
+        </div>
+        <div class="demo">
+          {
+            erp ? (
+              <div class="mock-font dueto">
+                <ErpSuite client:load at={0.2499} />
+                <div class="telefono">
+                  <MobileTomas client:load at={0.3999} caption="" width="100%" />
                 </div>
-              )
-            }
-          </div>
-          <div class="demo"><Demo tipo={d.mockup} /></div>
+              </div>
+            ) : (
+              <div data-mockup={d.mockup} data-duration="20">
+                {d.mockup === 'runescope' && <RuntimeMap client:load />}
+                {d.mockup === 'mission' && <MissionLanes client:load />}
+                {d.mockup === 'datos' && <DataStory client:load />}
+                {d.mockup === 'fincore' && <FinCore client:load />}
+              </div>
+            )
+          }
         </div>
       </div>
     </section>
 
-    <section class={`seccion f-${fondoDetalle} detalle`} aria-label={t.detail}>
-      <Subida semilla={21} />
-      <div class="fijo">
+    <section class="seccion alta" aria-label={t.detail}>
+      <div class="wrap">
         <dl class="ficha" aria-label={t.sheet}>
           {
             d.ficha.map((f) => (
-              <div>
+              <div data-paso>
                 <dt>{f.label}</dt>
                 <dd>{f.value}</dd>
               </div>
@@ -116,7 +129,7 @@ const fondoDetalle = (['claro', 'celeste', 'vino'] as const).find((f) => f !== f
         </dl>
         {
           blocks.map((b) => (
-            <div class="bloque">
+            <div class="bloque" data-paso>
               <h2>{b.k}</h2>
               {b.steps ? (
                 <ol>
@@ -133,9 +146,11 @@ const fondoDetalle = (['claro', 'celeste', 'vino'] as const).find((f) => f !== f
         {
           d.decisiones.length > 0 && (
             <>
-              <h2 class="titulo-adr">{t.adrs}</h2>
+              <h2 class="h2 adrs" data-paso>
+                {t.adrs}
+              </h2>
               {d.decisiones.map((a) => (
-                <div class="bloque">
+                <div class="bloque" data-paso>
                   <h3>{a.title}</h3>
                   <dl class="adr">
                     <div>
@@ -156,217 +171,201 @@ const fondoDetalle = (['claro', 'celeste', 'vino'] as const).find((f) => f !== f
             </>
           )
         }
-        {d.nota && <p class="nota">{d.nota}</p>}
+        {d.nota && <p class="nota" data-paso>{d.nota}</p>}
       </div>
     </section>
 
-    <section class={`seccion f-${fondoSiguiente} siguiente`}>
-      <Subida semilla={22} />
-      <a class="fijo" href={caseHref(slugOf(next), locale)}>
+    <a class="siguiente" href={caseHref(slugOf(next), locale)}>
+      <span class="wrap">
         <span class="tipo">{t.next}</span>
-        <span class="grande" data-llenar><span>{next.data.nombre.join('')}</span></span>
-        <span class="frase">{next.data.headline}</span>
-      </a>
-    </section>
+        <span class="nombre">{next.data.title} <span aria-hidden="true">→</span></span>
+      </span>
+    </a>
   </article>
 </Base>
 
-<script>
-  import { ESCENA, onPage } from '../lib/motion';
-  import { ajuste } from '../lib/ajuste';
-  import { amplia, encajar, soltar } from '../lib/encaje';
-
-  // Los nombres llenan el renglón, igual que en el inicio.
-  onPage(() => {
-    const demo = document.querySelector<HTMLElement>('.portada .demo');
-    if (!demo) return;
-    const llenar = () => {
-      document.querySelectorAll<HTMLElement>('[data-llenar]').forEach((el) => {
-        const aj = ajuste(el);
-        const ancho = el.clientWidth;
-        const ideal = matchMedia(ESCENA).matches ? Math.min(innerWidth * 0.084, innerHeight * 0.135) : innerWidth * 0.13;
-        const px = Math.min(Math.max(ideal, aj.cuerpo(ancho, 200)), ideal * 1.28);
-        el.style.fontSize = `${px}px`;
-        el.style.fontStretch = `${aj.letra(ancho, px)}%`;
-      });
-      const cuerpo = demo.parentElement!;
-      if (amplia()) encajar(demo, cuerpo.clientWidth * 0.58, Math.max(380, innerHeight - cuerpo.offsetTop - 36));
-      else soltar(demo);
-    };
-    llenar();
-    document.fonts.ready.then(llenar);
-    const ro = new ResizeObserver(llenar);
-    ro.observe(document.documentElement);
-    ro.observe(demo.firstElementChild!);
-    return () => ro.disconnect();
-  });
-</script>
-
 <style>
   .portada {
-    --pausa: 30svh;
+    display: flex;
+    align-items: center;
+    min-height: 100svh;
+    padding: 88px 0 48px;
   }
-  .detalle {
-    --pausa: 20svh;
+  .portada > .wrap {
+    width: 100%;
   }
-  .fijo {
-    padding-left: var(--edge);
-    padding-right: var(--edge);
-  }
-  .portada .fijo {
-    --aire: 76px;
+  .cols {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    gap: clamp(28px, 3.4vw, 64px);
+    align-items: center;
   }
   .volver {
-    position: relative;
-    z-index: 1;
+    display: inline-block;
+    margin-bottom: clamp(14px, 3vh, 28px);
     font-size: 15px;
+    color: var(--suave);
     text-decoration-color: transparent;
   }
-  h1,
-  .grande {
-    display: block;
-    margin: 6px 0 0;
-    font-size: 13vw;
-    font-weight: 500;
-    line-height: 0.95;
-    letter-spacing: -0.04em;
-    white-space: nowrap;
-  }
-  .cuerpo {
-    display: grid;
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    gap: clamp(32px, 4vw, 80px);
-    align-items: start;
-    margin-top: clamp(18px, 3.4vh, 40px);
-  }
   .tipo {
-    margin: 0 0 12px;
+    margin: 0;
+    font-size: 15px;
     color: var(--suave);
   }
-  .lead {
-    margin: 0;
-    font-size: clamp(20px, min(1.75vw, 3.2vh), 32px);
-    font-weight: 500;
-    line-height: 1.28;
-    letter-spacing: -0.02em;
-    text-wrap: pretty;
+  h1 {
+    margin: 6px 0 0;
+    font-size: clamp(28px, 2.9vw, 44px);
+  }
+  h1 span {
+    display: inline-block;
+  }
+  .entrada {
+    margin: 14px 0 0;
+    font-size: 17px;
+    line-height: 1.55;
   }
   .puntos {
-    margin: 20px 0 0;
+    margin: 18px 0 0;
     padding: 0;
     list-style: none;
+    font-size: 15px;
+    line-height: 1.45;
   }
   .puntos li {
     padding: 8px 0;
     border-top: 1px solid var(--linea);
   }
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    margin: 0;
+    padding: 10px 0 0;
+    list-style: none;
+    border-top: 1px solid var(--linea);
+    font-size: 15px;
+    color: var(--suave);
+  }
+  .tags li:not(:last-child)::after {
+    content: ',';
+    margin-right: 0.35em;
+  }
   .acciones {
     display: flex;
     flex-wrap: wrap;
-    gap: 10px;
-    margin-top: 20px;
+    gap: 12px;
+    margin-top: 22px;
   }
   .demo {
     width: 100%;
+    max-width: calc((100svh - 130px) * 1.5);
     justify-self: end;
+    view-transition-name: pantalla;
+  }
+  .dueto {
+    position: relative;
+    padding-right: 12%;
+  }
+  .telefono {
+    position: absolute;
+    right: 0;
+    bottom: -4%;
+    width: 27%;
   }
 
   .ficha {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
     gap: 20px clamp(20px, 2.6vw, 48px);
-    margin: 0 0 clamp(48px, 9vh, 96px);
+    margin: 0 0 clamp(40px, 8vh, 80px);
   }
   dt {
+    font-size: 15px;
     color: var(--suave);
   }
   dd {
     margin: 2px 0 0;
   }
-  .ficha dd {
-    font-size: 18px;
-    font-weight: 500;
-    line-height: 1.35;
-  }
   .bloque {
     display: grid;
-    grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
-    gap: clamp(12px, 4vw, 72px);
-    padding: clamp(24px, 4vh, 40px) 0;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    gap: clamp(12px, 3.4vw, 64px);
+    padding: clamp(24px, 4vh, 38px) 0;
     border-top: 1px solid var(--linea);
   }
   .bloque :is(h2, h3) {
-    font-size: clamp(22px, 2.2vw, 36px);
-    font-stretch: 104%;
-    line-height: 1.12;
+    font-size: clamp(20px, 1.8vw, 26px);
+    line-height: 1.25;
   }
   .bloque p,
   .bloque ol {
     margin: 0;
-    max-width: 38em;
-    font-size: 18px;
-    line-height: 1.6;
+    max-width: 40em;
+    line-height: 1.65;
   }
   .bloque ol {
-    padding-left: 1.4em;
+    padding-left: 1.3em;
   }
   .bloque ol li {
     padding: 3px 0 3px 6px;
   }
   .bloque ol li::marker {
-    font-weight: 500;
+    color: var(--celeste);
   }
-  .titulo-adr {
-    margin: clamp(48px, 9vh, 96px) 0 24px;
-    font-size: clamp(30px, 3.6vw, 60px);
+  .adrs {
+    margin: clamp(48px, 9vh, 88px) 0 24px;
   }
   .adr {
     display: grid;
-    gap: 16px;
-    max-width: 38em;
+    gap: 14px;
+    max-width: 40em;
     margin: 0;
   }
-  .adr dd {
-    font-size: 18px;
-    line-height: 1.55;
-  }
   .nota {
-    margin: 32px 0 0;
+    margin: 28px 0 0;
+    font-size: 15px;
     color: var(--suave);
   }
-
-  .siguiente .fijo {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
+  .siguiente {
+    display: block;
+    padding: clamp(56px, 10vh, 96px) 0;
     text-decoration: none;
   }
-  .siguiente .fijo::before {
-    display: none;
+  .siguiente .wrap {
+    display: grid;
+    gap: 6px;
   }
-  .siguiente .tipo {
-    font-size: 18px;
-  }
-  .siguiente .frase {
-    max-width: 24em;
-    margin-top: 20px;
-    font-size: clamp(20px, 1.9vw, 32px);
+  .nombre {
+    font-size: clamp(26px, 2.8vw, 40px);
     font-weight: 500;
-    line-height: 1.25;
-    letter-spacing: -0.02em;
+    font-stretch: 108%;
+    line-height: 1.15;
+    letter-spacing: -0.022em;
+    transition: color 0.3s;
   }
-  @media (max-width: 899px) {
-    .cuerpo,
-    .bloque {
+  .nombre span {
+    display: inline-block;
+    transition: transform 0.5s var(--ease-out);
+  }
+  .siguiente:hover .nombre {
+    color: var(--celeste);
+  }
+  .siguiente:hover .nombre span {
+    transform: translateX(8px);
+  }
+  @media (max-width: 1080px) {
+    .portada {
+      min-height: 0;
+    }
+    .cols {
       grid-template-columns: 1fr;
     }
     .demo {
-      order: -1;
       max-width: none;
     }
-    .siguiente .fijo {
-      min-height: 80svh;
-      padding-bottom: 60px;
+  }
+  @media (max-width: 760px) {
+    .bloque {
+      grid-template-columns: 1fr;
     }
   }
 </style>

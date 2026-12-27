@@ -1,7 +1,6 @@
 ---
-/** Contacto: el titular llena el renglón como los nombres de los proyectos y debajo está el formulario. */
+/** Contacto: a la izquierda cómo encontrarme, a la derecha el formulario. */
 import ContactForm from './ContactForm.svelte';
-import Subida from './Subida.astro';
 import { useT, type Locale } from '../i18n';
 
 interface Props {
@@ -17,14 +16,13 @@ const linkedin = import.meta.env.PUBLIC_LINKEDIN_URL;
 const year = new Date().getFullYear();
 ---
 
-<section id="contacto" class="seccion f-bermellon contacto" aria-labelledby="contacto-titulo">
-  <Subida semilla={12} />
-  <div class="fijo">
-    <h2 id="contacto-titulo"><span>{t.title}</span></h2>
+<section id="contacto" class="seccion alta contacto" aria-labelledby="contacto-titulo">
+  <div class="wrap">
     <div class="cols">
       <div>
-        <p class="lead">{t.lead}</p>
-        <dl>
+        <h2 id="contacto-titulo" data-paso>{t.title}</h2>
+        <p class="lead" data-paso>{t.lead}</p>
+        <dl data-paso>
           {
             email && (
               <div>
@@ -65,7 +63,9 @@ const year = new Date().getFullYear();
           </div>
         </dl>
       </div>
-      <ContactForm client:visible endpoint={endpoint} t={dict.form} />
+      <div data-paso>
+        <ContactForm client:visible endpoint={endpoint} t={dict.form} />
+      </div>
     </div>
     <footer>
       <span>© {year} Einer Mosquera</span>
@@ -74,91 +74,29 @@ const year = new Date().getFullYear();
   </div>
 </section>
 
-<script>
-  import { ESCENA, gsap, onPage } from '../lib/motion';
-  import { ajuste, type Ajuste } from '../lib/ajuste';
-
-  onPage(() => {
-    const sec = document.querySelector<HTMLElement>('.contacto');
-    if (!sec) return;
-    const h = sec.querySelector<HTMLElement>('h2')!;
-    let aj: Ajuste;
-    let ancho = 0;
-    let base = 0;
-    const estado = { s: 1 };
-    const poner = () => {
-      const px = Math.min(base * estado.s, aj.cuerpo(ancho, 50));
-      h.style.fontSize = `${px}px`;
-      h.style.fontStretch = `${aj.letra(ancho, px)}%`;
-    };
-    const medir = () => {
-      const cs = getComputedStyle(h);
-      ancho = h.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-      aj = ajuste(h);
-      const ideal = matchMedia(ESCENA).matches ? innerHeight * 0.19 : innerWidth * 0.2;
-      base = Math.min(ideal, aj.cuerpo(ancho, 100));
-      poner();
-    };
-    medir();
-    document.fonts.ready.then(medir);
-    const ro = new ResizeObserver(medir);
-    ro.observe(sec);
-
-    const mm = gsap.matchMedia();
-    mm.add(ESCENA, () => {
-      gsap.fromTo(
-        estado,
-        { s: 2.4 },
-        { s: 1, ease: 'power1.out', onUpdate: poner, scrollTrigger: { trigger: sec, start: 'top 75%', end: 'top top', scrub: 0.4 } },
-      );
-      return () => {
-        estado.s = 1;
-        poner();
-      };
-    });
-    return () => {
-      mm.revert();
-      ro.disconnect();
-    };
-  });
-</script>
-
 <style>
-  .fijo {
-    --aire: 78px;
-    padding-bottom: 28px;
-    overflow: clip;
-  }
-  h2 {
-    padding: 0 var(--edge);
-    font-size: 17vw;
-    font-stretch: 100%;
-    line-height: 0.96;
-    letter-spacing: -0.045em;
-    white-space: nowrap;
+  .contacto {
+    padding-bottom: 32px;
   }
   .cols {
     display: grid;
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    gap: clamp(32px, 6vw, 112px);
-    margin-top: clamp(24px, 4.5vh, 56px);
-    padding: 0 var(--edge);
+    gap: clamp(32px, 4.4vw, 84px);
+  }
+  h2 {
+    font-size: clamp(40px, 4.6vw, 64px);
   }
   .lead {
-    margin: 0 0 clamp(20px, 4vh, 40px);
-    font-size: clamp(20px, 1.9vw, 30px);
-    font-weight: 500;
-    line-height: 1.25;
-    letter-spacing: -0.02em;
+    font-size: 18px;
   }
   dl {
-    margin: 0;
+    margin: clamp(24px, 5vh, 44px) 0 0;
   }
   dl > div {
     display: grid;
-    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    grid-template-columns: 9em minmax(0, 1fr);
     gap: 16px;
-    padding: 10px 0;
+    padding: 11px 0;
     border-top: 1px solid var(--linea);
   }
   dt {
@@ -166,20 +104,20 @@ const year = new Date().getFullYear();
   }
   dd {
     margin: 0;
-    font-weight: 500;
   }
   footer {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
     gap: 12px;
-    margin-top: clamp(32px, 6vh, 72px);
-    padding: 0 var(--edge);
+    margin-top: clamp(48px, 10vh, 104px);
     font-size: 15px;
+    color: var(--suave);
   }
   @media (max-width: 899px) {
     .cols {
       grid-template-columns: 1fr;
+      gap: 48px;
     }
   }
 </style>

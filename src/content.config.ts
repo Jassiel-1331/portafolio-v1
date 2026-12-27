@@ -6,8 +6,6 @@ const casos = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/casos' }),
   schema: z.object({
     title: z.string(),
-    /** Nombre corto en dos partes: en el inicio una pasa por detrás de la demo y la otra por delante. */
-    nombre: z.tuple([z.string(), z.string()]),
     order: z.number(),
     kicker: z.string(),
     headline: z.string(),

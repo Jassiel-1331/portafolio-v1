@@ -2,7 +2,7 @@
  * Movimiento del sitio.
  *
  * - Scroll suavizado con Lenis, sincronizado con ScrollTrigger (sin Lenis con movimiento reducido).
- * - Las secciones aparecen con un fundido corto al entrar en pantalla.
+ * - Cada sección entra con su fondo y, cuando ya está en pantalla, su contenido aparece en orden.
  * - Cada página registra su código con `onPage`; se limpia solo al navegar (ClientRouter de Astro).
  * - Los mockups avanzan solos y despacio cuando se ven, se pausan con el mouse encima
  *   y dejan de avanzar en cuanto el usuario hace clic en ellos.
@@ -10,8 +10,6 @@
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
-import { frentes } from './columnas';
-import './cortina';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -24,7 +22,7 @@ const raf = (t: number) => lenis?.raf(t * 1000);
  */
 function smooth() {
   if (lenis || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  lenis = new Lenis({ lerp: 0.085, wheelMultiplier: 0.9 });
+  lenis = new Lenis({ lerp: 0.11 });
   lenis.on('scroll', ScrollTrigger.update);
   gsap.ticker.add(raf);
   gsap.ticker.lagSmoothing(0);
@@ -40,9 +38,6 @@ export { gsap, ScrollTrigger };
 
 export const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/** Dónde se montan las escenas fijas con scroll. Fuera de aquí la página va seguida (mismo corte que en el CSS). */
-export const ESCENA = '(min-width: 900px) and (min-height: 560px) and (prefers-reduced-motion: no-preference)';
-
 type Cleanup = void | (() => void);
 const setups: Array<() => Cleanup> = [];
 let cleanups: Array<() => void> = [];
@@ -53,96 +48,66 @@ export function onPage(setup: () => Cleanup) {
   setups.push(setup);
 }
 
-/** Aparición leve: fundido y 16 px de desplazamiento, una sola vez. */
-function reveals() {
-  if (reducedMotion()) return;
-  gsap.utils.toArray<HTMLElement>('[data-reveal]:not([data-shown])').forEach((el) => {
-    gsap.fromTo(
-      el,
-      { y: 16, opacity: 0 },
-      {
-        y: 0,
-        opacity: 1,
-        duration: 0.7,
-        ease: 'power2.out',
-        delay: Number(el.dataset.delay ?? 0),
-        // Al terminar no deja estilos sueltos en el DOM; data-shown mantiene el elemento visible.
-        onStart: () => el.setAttribute('data-shown', ''),
-        clearProps: 'transform,opacity',
-        scrollTrigger: { trigger: el, start: 'top 90%', once: true },
-      },
-    );
-  });
+/**
+ * Contenido por pasos. Primero tiene que haber llegado la sección: hasta que su fondo no ocupa algo más
+ * de un cuarto de la pantalla, sus elementos [data-paso] esperan. Después aparecen en orden (--i es el
+ * turno), cada uno una sola vez, a medida que entran en pantalla.
+ */
+function pasos() {
+  if (reducedMotion()) return () => {};
+  const espera = new Set<HTMLElement>();
+  const llegadas = new WeakSet<Element>();
+  const seccionDe = (el: Element) => el.closest('.seccion');
+
+  const mostrar = (els: HTMLElement[]) =>
+    els
+      .sort((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1))
+      .forEach((el, i) => {
+        espera.delete(el);
+        porElemento.unobserve(el);
+        el.style.setProperty('--i', String(Math.min(i, 10)));
+        el.classList.add('visto');
+      });
+
+  const porElemento = new IntersectionObserver(
+    (entradas) => {
+      const listos: HTMLElement[] = [];
+      for (const e of entradas) {
+        const el = e.target as HTMLElement;
+        const sec = seccionDe(el);
+        if (!e.isIntersecting) espera.delete(el);
+        else if (!sec || llegadas.has(sec)) listos.push(el);
+        else espera.add(el);
+      }
+      mostrar(listos);
+    },
+    { rootMargin: '0px 0px -5% 0px' },
+  );
+  const porSeccion = new IntersectionObserver(
+    (entradas) => {
+      for (const e of entradas) {
+        if (!e.isIntersecting) continue;
+        llegadas.add(e.target);
+        porSeccion.unobserve(e.target);
+        mostrar([...espera].filter((el) => seccionDe(el) === e.target));
+      }
+    },
+    { rootMargin: '0px 0px -28% 0px' },
+  );
+  document.querySelectorAll('.seccion').forEach((s) => porSeccion.observe(s));
+  document.querySelectorAll<HTMLElement>('[data-paso]:not(.visto)').forEach((el) => porElemento.observe(el));
+  return () => {
+    porElemento.disconnect();
+    porSeccion.disconnect();
+  };
 }
 
-/**
- * Secciones del inicio (.seccion): se numeran para que cada una tape a la anterior, se calcula dónde
- * se queda quieta cada una (al ver su final) y la cabecera toma el color de la que tiene debajo.
- */
-function secciones() {
-  const lista = gsap.utils.toArray<HTMLElement>('.seccion');
-  if (!lista.length) return () => {};
-  const medir = () =>
-    lista.forEach((s) => {
-      const fijo = s.querySelector<HTMLElement>(':scope > .fijo');
-      if (fijo) s.style.setProperty('--tope', `${Math.min(0, innerHeight - fijo.offsetHeight)}px`);
-    });
-  lista.forEach((s, i) => s.style.setProperty('--z', String(i)));
-  medir();
-  ScrollTrigger.addEventListener('refreshInit', medir);
-
-  const FONDOS = ['f-celeste', 'f-vino', 'f-bermellon', 'f-claro'];
-  const fondo = (el: HTMLElement) => FONDOS.find((f) => el.classList.contains(f))!;
-  const poner = (el: HTMLElement, f: string) => {
-    if (el.classList.contains(f)) return;
-    el.classList.remove(...FONDOS);
-    el.classList.add(f);
-  };
-  // Cada elemento de la cabecera cambia de tinta cuando la columna de puntos que tiene debajo lo alcanza.
-  const vestir = () => {
-    cuadro = 0;
-    const cab = document.getElementById('cabecera');
-    if (!cab) return;
-    cab.classList.toggle('bajo', scrollY > innerHeight * 0.2);
-    const y = 30;
-    const debajo = (x?: number) => {
-      let f = lista[0];
-      for (const s of lista) {
-        const tope = (x !== undefined && frentes.get(s)?.(x)) || s.getBoundingClientRect().top;
-        if (tope <= y) f = s;
-      }
-      return fondo(f);
-    };
-    poner(cab, debajo());
-    const escena = matchMedia(ESCENA).matches;
-    cab.querySelectorAll<HTMLElement>('[data-tinta]').forEach((el) => {
-      const r = el.getBoundingClientRect();
-      poner(el, escena ? debajo(r.left + r.width / 2) : debajo());
-    });
-  };
-  let cuadro = 0;
-  const pedir = () => (cuadro ||= requestAnimationFrame(vestir));
-  // Las demos se cargan al acercarse y pueden cambiar el alto de la página: se recalculan las escenas.
-  let alto = document.body.offsetHeight;
-  let espera = 0;
-  const ro = new ResizeObserver(() => {
-    if (document.body.offsetHeight === alto) return;
-    alto = document.body.offsetHeight;
-    clearTimeout(espera);
-    espera = window.setTimeout(() => ScrollTrigger.refresh(), 200);
-  });
-  ro.observe(document.body);
-  gsap.delayedCall(0, vestir);
-  addEventListener('scroll', pedir, { passive: true });
-  ScrollTrigger.addEventListener('refresh', pedir);
-  return () => {
-    cancelAnimationFrame(cuadro);
-    clearTimeout(espera);
-    ro.disconnect();
-    ScrollTrigger.removeEventListener('refreshInit', medir);
-    ScrollTrigger.removeEventListener('refresh', pedir);
-    removeEventListener('scroll', pedir);
-  };
+/** La cabecera se separa del contenido con una línea en cuanto se baja. */
+function cabecera() {
+  const poner = () => document.getElementById('cabecera')?.classList.toggle('bajo', scrollY > innerHeight * 0.2);
+  poner();
+  addEventListener('scroll', poner, { passive: true });
+  return () => removeEventListener('scroll', poner);
 }
 
 /** Mockups en autoplay lento: [data-mockup="<id>"] publica `panel:progress` para su componente. */
@@ -203,13 +168,6 @@ function mockups() {
  * cambio de página de Astro, que con el scroll suave dejaba el desplazamiento a medias.
  */
 const HEADER = 72;
-/** Dónde parar para ver un ancla. Las escenas con `data-llegada` paran cuando su animación ya terminó. */
-function llegada(target: HTMLElement) {
-  if (target.id === 'inicio') return 0;
-  const top = target.getBoundingClientRect().top + scrollY;
-  if (!target.classList.contains('seccion')) return top - HEADER;
-  return top + (matchMedia(ESCENA).matches ? Number(target.dataset.llegada ?? 0) * innerHeight : 0);
-}
 window.addEventListener(
   'click',
   (e) => {
@@ -222,8 +180,9 @@ window.addEventListener(
     if (!target) return;
     e.preventDefault();
     e.stopPropagation();
-    const top = llegada(target);
-    if (lenis) lenis.scrollTo(top, { duration: 1.6 });
+    const aire = target.matches('section') ? 0 : HEADER;
+    const top = target.id === 'inicio' ? 0 : target.getBoundingClientRect().top + scrollY - aire;
+    if (lenis) lenis.scrollTo(top, { duration: 1.2 });
     else window.scrollTo({ top, behavior: reducedMotion() ? 'auto' : 'smooth' });
     history.replaceState(history.state, '', url.hash === '#inicio' ? url.pathname : url.hash);
   },
@@ -231,19 +190,38 @@ window.addEventListener(
 );
 
 /**
- * Lo que ya está en pantalla al llegar a una página se muestra tal cual, sin esperar al fundido:
- * así la transición entre páginas enseña el contenido final y no un hueco que luego se rellena.
+ * Lo que ya está en pantalla al llegar a una página se muestra tal cual: así la transición entre páginas
+ * enseña el contenido final y no un hueco que luego se rellena.
  */
-function showVisible() {
+function mostrarVisible() {
   const h = innerHeight;
-  document.querySelectorAll<HTMLElement>('[data-reveal]').forEach((el) => {
+  document.querySelectorAll<HTMLElement>('[data-paso]').forEach((el) => {
     const r = el.getBoundingClientRect();
-    if (r.top < h * 0.92 && r.bottom > 0) el.setAttribute('data-shown', '');
+    if (r.top < h && r.bottom > 0) el.classList.add('visto');
+  });
+}
+
+/**
+ * El nombre del proyecto viaja entre la lista y su página. Solo se nombra el proyecto implicado:
+ * el que se abre o, al volver, aquel de cuya página se viene.
+ */
+const proyectoDe = (url: URL) => url.pathname.match(/\/(?:trabajo|work)\/([^/]+)/)?.[1];
+let desdeProyecto: string | undefined;
+/** Proyecto de cuya página se viene, si es el caso. */
+export const vieneDe = () => desdeProyecto;
+function nombrar(slug?: string) {
+  document.querySelectorAll<HTMLElement>('#proyectos .abrir').forEach((a) => {
+    a.style.viewTransitionName = a.dataset.slug === slug ? `titulo-${slug}` : '';
   });
 }
 
 // Al hacer clic en un enlace: se congela el scroll suave para que la página no se mueva durante la salida.
-document.addEventListener('astro:before-preparation', () => lenis?.stop());
+document.addEventListener('astro:before-preparation', (e) => {
+  lenis?.stop();
+  const ev = e as Event & { from: URL; to: URL };
+  desdeProyecto = proyectoDe(ev.from);
+  nombrar(proyectoDe(ev.to));
+});
 
 document.addEventListener('astro:before-swap', () => {
   cleanups.forEach((fn) => fn());
@@ -255,7 +233,10 @@ document.addEventListener('astro:before-swap', () => {
 });
 
 // Astro ya colocó la página nueva (arriba, en el ancla o donde estaba al volver atrás).
-document.addEventListener('astro:after-swap', showVisible);
+document.addEventListener('astro:after-swap', () => {
+  mostrarVisible();
+  nombrar(desdeProyecto);
+});
 
 /**
  * Arranque de cada página. En la primera carga se hace en cuanto el HTML y los scripts están listos
@@ -268,17 +249,9 @@ let booted = false;
 function boot() {
   booted = true;
   document.documentElement.classList.toggle('motion', !reducedMotion());
-  showVisible();
   smooth();
-  cleanups.push(secciones());
-  // Se llega con un ancla desde otra página: la escena se muestra ya montada.
-  const ancla = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
-  if (ancla && ancla.dataset.llegada) {
-    if (lenis) lenis.scrollTo(llegada(ancla), { immediate: true, force: true });
-    else window.scrollTo(0, llegada(ancla));
-  }
+  cleanups.push(pasos(), cabecera());
   ctx = gsap.context(() => {
-    reveals();
     setups.forEach((fn) => {
       const done = fn();
       if (typeof done === 'function') cleanups.push(done);

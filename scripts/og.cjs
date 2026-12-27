@@ -10,6 +10,8 @@ const root = path.resolve(__dirname, '..');
 // La fuente va incrustada: una página creada con setContent no puede leer file://.
 const font = (p) => 'data:font/woff2;base64,' + fs.readFileSync(path.join(root, 'node_modules', p)).toString('base64');
 
+const img = 'data:image/webp;base64,' + fs.readFileSync(path.join(root, 'src/assets/pantallas/erp.webp')).toString('base64');
+
 const copy = {
   es: {
     file: 'og.png',
@@ -24,21 +26,22 @@ const copy = {
 };
 
 const html = (c) => `<!doctype html><html><head><meta charset="utf-8"><style>
-@font-face{font-family:SG;font-weight:100 900;font-stretch:50% 200%;src:url(${font('@fontsource-variable/science-gothic/files/science-gothic-latin-wdth-normal.woff2')})}
+@font-face{font-family:Archivo;font-weight:100 900;font-stretch:62% 125%;src:url(${font('@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2')})}
 *{box-sizing:border-box;margin:0}
-body{width:1200px;height:630px;overflow:hidden;background:#b9dcf2;color:#2a0a1b;font-family:SG,sans-serif;position:relative}
-canvas{position:absolute;left:0;bottom:0}
-.in{position:relative;padding:52px 60px}
-.quien{display:flex;align-items:baseline;gap:18px;font-size:24px}
-.quien b{font-size:32px;font-weight:600;font-stretch:125%;letter-spacing:-.02em}
-h1{margin-top:22px;max-width:1060px;font-weight:500;font-stretch:104%;font-size:78px;line-height:.99;letter-spacing:-.045em;text-wrap:balance}
-</style></head><body><canvas width="1200" height="206"></canvas><div class="in">
-<p class="quien"><b>Einer Mosquera</b>${c.role}</p>
-<h1>${c.line}</h1>
-</div><script>
-const x=document.querySelector('canvas').getContext('2d'),C=10,F=20.6,N=13;x.fillStyle='#2a0a1b';
-const h=[.42,.55,.5,.7,.62,.86,.74,1,.8,.92,.66,.78,.58];
-for(let c=0;c<120;c++){const a=h[Math.min(N-1,Math.floor(c/120*N))]*F;for(let f=0;f<21;f++){const v=Math.min(1,(a-f-.5)/12);if(v<=.02)continue;x.beginPath();x.arc(c*C+5,206-f*C-5,C*.74*Math.pow(v,.62),0,7);x.fill()}}
+body{width:1200px;height:630px;overflow:hidden;background:#0b131c;color:#e6f0f8;font-family:Archivo,sans-serif;position:relative}
+.txt{position:absolute;left:64px;top:0;bottom:0;width:500px;display:flex;flex-direction:column;justify-content:center}
+.quien{font-size:25px;font-weight:600;font-stretch:108%;color:#b5def5}
+.rol{margin-top:2px;font-size:20px;color:#9bb1c2}
+h1{margin-top:26px;font-weight:500;font-stretch:108%;font-size:47px;line-height:1.1;letter-spacing:-.025em;text-wrap:balance}
+canvas{position:absolute;left:620px;top:112px;width:640px;height:407px;border-radius:14px;box-shadow:0 0 0 1px rgb(181 222 245/.15)}
+</style></head><body><div class="txt"><p class="quien">Einer Mosquera</p><p class="rol">${c.role}</p><h1>${c.line}</h1></div>
+<canvas width="1280" height="814"></canvas><script>
+// La captura del ERP dibujada con puntos, igual que en el inicio del sitio.
+window.listo=new Promise((ok)=>{const im=new Image();im.onload=()=>{
+const C=10,W=128,H=81,m=document.createElement('canvas');m.width=W;m.height=H;const y=m.getContext('2d');y.imageSmoothingQuality='high';y.drawImage(im,0,0,W,H);
+const d=y.getImageData(0,0,W,H).data,x=document.querySelector('canvas').getContext('2d');x.fillStyle='#0e1823';x.fillRect(0,0,1280,814);x.fillStyle='#b5def5';
+for(let j=0;j<=H;j++)for(let i=0;i<W;i++){const k=(j*W+i)*4,r=d[k]/255,g=d[k+1]/255,b=d[k+2]/255,l=.299*r+.587*g+.114*b,cr=Math.max(r,g,b)-Math.min(r,g,b),t=.06+.8*Math.min(1,Math.max(0,(1-l)*1.25+cr*.9));
+x.globalAlpha=.45+.55*t;x.beginPath();x.arc(i*C+5,j*C+5,C*.6*Math.sqrt(t),0,7);x.fill()}ok()};im.src='${img}'});
 </script></body></html>`;
 
 (async () => {
@@ -46,7 +49,7 @@ for(let c=0;c<120;c++){const a=h[Math.min(N-1,Math.floor(c/120*N))]*F;for(let f=
   const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1 });
   for (const c of Object.values(copy)) {
     await page.setContent(html(c), { waitUntil: 'load' });
-    await page.evaluate(() => document.fonts.ready);
+    await page.evaluate(() => Promise.all([document.fonts.ready, window.listo]));
     await page.screenshot({ path: path.join(root, 'public', c.file), type: 'png' });
     console.log('public/' + c.file);
   }

@@ -113,78 +113,77 @@
 <style>
   form {
     display: grid;
-    gap: 4px;
-    align-content: start;
+    gap: 6px;
   }
   .seg {
-    display: flex;
+    display: inline-flex;
     flex-wrap: wrap;
-    gap: 6px 24px;
-    margin-bottom: 14px;
+    gap: 10px;
+    margin-bottom: 16px;
   }
   .seg button {
     min-height: 44px;
-    padding: 0;
-    border: 0;
+    padding: 0 18px;
+    border: 1px solid var(--linea);
+    border-radius: 8px;
     background: none;
     color: var(--suave);
-    font-size: clamp(19px, 1.6vw, 24px);
-    font-weight: 500;
-    font-stretch: 78%;
-    letter-spacing: -0.02em;
-    text-underline-offset: 7px;
-    text-decoration-thickness: 2px;
-    transition: font-stretch 0.45s var(--ease-out);
+    transition:
+      border-color 0.25s,
+      color 0.25s;
+  }
+  .seg button:hover {
+    color: var(--tinta);
   }
   .seg button[aria-pressed='true'] {
-    color: var(--tinta);
-    font-stretch: 108%;
-    text-decoration-line: underline;
+    border-color: var(--celeste);
+    color: var(--celeste);
   }
   .row {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: clamp(20px, 2.6vw, 40px);
+    gap: 20px;
   }
   label {
     display: grid;
+    gap: 6px;
     font-size: 15px;
     color: var(--suave);
   }
   input,
   textarea {
     width: 100%;
-    padding: 8px 0 10px;
-    border: 0;
-    border-bottom: 1.5px solid var(--tinta);
-    border-radius: 0;
-    background: none;
+    padding: 13px 14px;
+    border: 1px solid var(--linea);
+    border-radius: 8px;
+    background: rgb(11 19 28 / 0.6);
     color: var(--tinta);
     font: inherit;
-    font-size: 18px;
-    font-weight: 500;
+    font-size: 16px;
+    transition: border-color 0.25s;
   }
   textarea {
     resize: vertical;
-    min-height: 84px;
-    line-height: 1.4;
+    min-height: 120px;
+    line-height: 1.5;
   }
   textarea::placeholder {
     color: var(--suave);
-    font-weight: 360;
-    opacity: 1;
+    opacity: 0.85;
   }
   input:focus,
   textarea:focus {
     outline: none;
-    box-shadow: 0 2.5px 0 var(--tinta);
+    border-color: var(--celeste);
+  }
+  .bad input,
+  .bad textarea {
+    border-color: #ffb4a2;
   }
   small {
-    min-height: 1.6em;
-    padding-top: 3px;
+    min-height: 1.5em;
     font-size: 14px;
-    font-weight: 600;
-    color: var(--tinta);
+    color: #ffb4a2;
   }
   .trap {
     position: absolute;
@@ -195,24 +194,27 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 12px 20px;
+    margin-top: 6px;
   }
   .send p {
     margin: 0;
-    font-weight: 500;
   }
   button[disabled] {
     opacity: 0.6;
     cursor: progress;
   }
   @media (max-width: 640px) {
+    .seg {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+    .seg button {
+      padding: 0 8px;
+      font-size: 15px;
+    }
     .row {
       grid-template-columns: 1fr;
       gap: 0;
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .seg button {
-      transition: none;
     }
   }
 </style>

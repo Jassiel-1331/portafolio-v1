@@ -1,9 +1,5 @@
 ---
-/**
- * Servicios: un renglón por servicio, separados por líneas. Al pasar el mouse el renglón se llena con
- * puntos que crecen. Al final, los cuatro pasos con los que trabajo.
- */
-import Subida from './Subida.astro';
+/** Servicios: textos planos separados por líneas y, al final, los cuatro pasos con los que trabajo. */
 import { useT, type Locale } from '../i18n';
 
 interface Props {
@@ -13,17 +9,14 @@ const { locale } = Astro.props;
 const t = useT(locale).services;
 ---
 
-<section id="servicios" class="seccion f-claro servicios" aria-labelledby="servicios-titulo">
-  <Subida semilla={11} orden="derecha" columnas={7} />
-  <div class="fijo">
-    <header>
-      <h2 id="servicios-titulo" class="h2">{t.title}</h2>
-      <p>{t.lead}</p>
-    </header>
+<section id="servicios" class="seccion" aria-labelledby="servicios-titulo">
+  <div class="wrap">
+    <h2 id="servicios-titulo" class="h2" data-paso>{t.title}</h2>
+    <p class="lead" data-paso>{t.lead}</p>
     <ul class="lista">
       {
         t.items.map((s) => (
-          <li>
+          <li data-paso>
             <h3>{s.title}</h3>
             <p>{s.value}</p>
             <ul>
@@ -35,73 +28,67 @@ const t = useT(locale).services;
         ))
       }
     </ul>
+
     <div class="como">
-      <h3>{t.howTitle}</h3>
+      <h3 data-paso>{t.howTitle}</h3>
       <ol>
         {
           t.steps.map((st, i) => (
-            <li>
+            <li data-paso>
               <b>{st}</b>
               {t.stepsText[i]}
             </li>
           ))
         }
       </ol>
-      <a class="btn" href="#contacto">{t.cta}</a>
     </div>
   </div>
 </section>
 
 <style>
-  .servicios {
-    --pausa: 40svh;
-  }
-  header {
-    display: grid;
-    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-    gap: 20px clamp(32px, 6vw, 112px);
-    align-items: end;
-    padding: 0 var(--edge);
-  }
-  header p {
-    margin: 0;
-    font-size: 18px;
-  }
   .lista {
-    margin: clamp(32px, 6vh, 64px) 0 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0 clamp(28px, 3.4vw, 60px);
+    margin: clamp(32px, 6vh, 56px) 0 0;
     padding: 0;
     list-style: none;
   }
   .lista > li {
-    display: grid;
-    grid-template-columns: minmax(0, 5fr) minmax(0, 4fr) minmax(0, 3fr);
-    gap: 10px clamp(24px, 4vw, 72px);
-    align-items: start;
-    padding: clamp(16px, 2.6vh, 26px) var(--edge);
-    background-image:
-      linear-gradient(var(--linea), var(--linea)), radial-gradient(circle, var(--celeste) var(--punto), transparent calc(var(--punto) * 1.06));
-    background-size:
-      calc(100% - 2 * var(--edge)) 1px,
-      9px 9px;
-    background-position:
-      top center,
-      center;
-    background-repeat: no-repeat, repeat;
-    transition: --punto 0.6s var(--ease-out);
-  }
-  .lista > li:hover {
-    --punto: 106%;
+    padding: 22px 0 clamp(28px, 5vh, 44px);
+    border-top: 1px solid var(--linea);
   }
   .lista h3 {
-    font-size: clamp(21px, 2.1vw, 34px);
-    font-stretch: 100%;
-    line-height: 1.12;
+    font-size: 21px;
+    line-height: 1.25;
   }
   .lista p {
-    margin: 0;
-    line-height: 1.45;
+    margin: 10px 0 14px;
+    font-size: 16px;
+    line-height: 1.5;
   }
   .lista ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--suave);
+  }
+  .como {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 4fr);
+    gap: 24px clamp(28px, 3.4vw, 60px);
+    padding-top: 24px;
+    border-top: 1px solid var(--linea);
+  }
+  .como h3 {
+    font-size: 21px;
+  }
+  .como ol {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px clamp(20px, 2.4vw, 40px);
     margin: 0;
     padding: 0;
     list-style: none;
@@ -109,53 +96,21 @@ const t = useT(locale).services;
     line-height: 1.5;
     color: var(--suave);
   }
-  .como {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 28px;
-    align-items: center;
-    margin: 0 var(--edge);
-    padding-top: clamp(28px, 5vh, 52px);
-    border-top: 1px solid var(--linea);
-  }
-  .como h3 {
-    font-size: clamp(24px, 2.6vw, 42px);
-    font-stretch: 112%;
-  }
-  .como ol {
-    grid-column: 1 / -1;
-    grid-row: 2;
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 24px clamp(20px, 2.6vw, 48px);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    color: var(--suave);
-  }
-  .como b {
+  b {
     display: block;
-    margin-bottom: 4px;
-    font-size: 19px;
+    font-size: 16px;
     font-weight: 500;
-    font-stretch: 100%;
-    letter-spacing: -0.02em;
     color: var(--tinta);
   }
   @media (max-width: 899px) {
-    header,
-    .lista > li {
-      grid-template-columns: 1fr;
+    .lista {
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
     }
     .como {
       grid-template-columns: 1fr;
     }
     .como ol {
-      grid-row: auto;
       grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    }
-    .como .btn {
-      justify-self: start;
     }
   }
 </style>

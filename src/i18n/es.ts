@@ -42,12 +42,6 @@ export const es = {
       { k: 'Nube', v: 'AWS y Azure' },
       { k: 'Modalidad', v: 'Remoto o presencial' },
     ],
-    // Frase grande que cruza la captura al hacer scroll. `over`: la palabra pasa por delante.
-    stage: [
-      [{ t: 'Del' }, { t: 'modelo', over: true }],
-      [{ t: 'de' }, { t: 'datos' }],
-      [{ t: 'a' }, { t: 'producción.', over: true }],
-    ] as Array<Array<{ t: string; over?: boolean }>>,
     captura: 'Panel de inicio del ERP: sucursales, bodegas, pedidos por etapa, inventario y compras. Recreación con datos ficticios.',
   },
   about: {
@@ -122,8 +116,7 @@ export const es = {
     title: 'Sistemas reales, en funcionamiento.',
     lead: 'Abre un proyecto para ver cómo funciona, cómo se construyó y por qué se hizo.',
     tech: 'Tecnologías',
-    viewCase: 'Ver el proyecto',
-    index: 'Todos los proyectos',
+    viewCase: 'Ver proyecto',
     live: 'Ver en vivo',
     code: 'Código',
     open: 'Abrir',
@@ -155,7 +148,7 @@ export const es = {
     sending: 'Enviando…',
     send: 'Enviar mensaje',
     ok: 'Recibido. Te respondo a tu correo.',
-    err: 'No se pudo enviar. Inténtalo de nuevo o escríbeme por correo.',
+    err: 'No se pudo enviar. Inténtalo de nuevo en unos minutos.',
     jobTag: 'Vacante',
     projectTag: 'Proyecto',
     subject: 'Portafolio · {tipo} de {nombre}',

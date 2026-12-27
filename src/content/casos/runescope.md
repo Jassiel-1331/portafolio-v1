@@ -1,6 +1,5 @@
 ---
 title: Runescope
-nombre: ['Rune', 'scope']
 order: 1
 kicker: Proyecto propio · Observabilidad
 headline: Pegas un repositorio. Runescope te muestra cómo vive.
