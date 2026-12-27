@@ -1,9 +1,9 @@
 ---
 /**
- * Presentación. Un campo de luz hecho con puntos y, delante, un panel con lo mínimo: a qué me dedico y a
- * dónde ir. El campo sigue un poco más allá del borde inferior y se disuelve sobre la sección siguiente.
+ * Presentación. Una persiana de vidrio y, delante, un panel con lo mínimo: a qué me dedico y a
+ * dónde ir. Las puntas de las láminas asoman por debajo, sobre la sección siguiente.
  */
-import Campo from './Campo.astro';
+import Vidrio from './Vidrio.astro';
 import { useT, type Locale } from '../i18n';
 
 interface Props {
@@ -13,10 +13,10 @@ const t = useT(Astro.props.locale).hero;
 ---
 
 <section id="inicio" class="hero" data-hero>
-  <div class="fondo"><Campo abajo={190} /></div>
-  <div class="panel">
+  <div class="fondo"><Vidrio abajo={78} /></div>
+  <div class="panel" data-placa>
     <p class="etiqueta" data-paso>{t.who}</p>
-    <span class="linea" aria-hidden="true"></span>
+    <span class="raya" aria-hidden="true"></span>
     <h1 data-paso data-lineas>{t.headline}</h1>
     <a class="btn" href="#proyectos" data-paso>{t.ctaProjects}</a>
   </div>
@@ -25,7 +25,7 @@ const t = useT(Astro.props.locale).hero;
 <script>
   import { onPage } from '../lib/motion';
 
-  // Primero el campo de luz, después sube el panel y, ya en su sitio, aparece el texto.
+  // Primero se cierra la persiana, después sube el panel y, ya en su sitio, aparece el texto.
   onPage(() => {
     const hero = document.querySelector('[data-hero]');
     requestAnimationFrame(() => hero?.classList.add('abierto'));
@@ -42,7 +42,7 @@ const t = useT(Astro.props.locale).hero;
   }
   .fondo {
     position: absolute;
-    inset: 0 0 -96px;
+    inset: 0 0 -78px;
     pointer-events: none;
   }
   .panel {
@@ -55,6 +55,10 @@ const t = useT(Astro.props.locale).hero;
     padding: clamp(22px, 4vh, 36px) var(--sangria) clamp(28px, 5vh, 44px);
     border-radius: 16px;
     background: var(--fondo);
+  }
+  /* Detrás hay vidrio esmerilado: deja pasar un poco de su luz. */
+  .con-vidrio .panel {
+    background: rgb(10 22 40 / 0.8);
   }
   :global(html.motion) .hero:not(.abierto) .panel {
     transform: translate3d(0, calc(100% + var(--marco)), 0);
@@ -69,16 +73,16 @@ const t = useT(Astro.props.locale).hero;
     transition-delay: calc(0.75s + var(--l, 0) * 120ms);
   }
   /* La línea se traza de izquierda a derecha y el texto entra después. */
-  .linea {
+  .raya {
     grid-column: 1 / -1;
     height: 1px;
     background: rgb(230 240 248 / 0.32);
     transform-origin: left;
   }
-  :global(html.motion) .hero:not(.abierto) .linea {
+  :global(html.motion) .hero:not(.abierto) .raya {
     transform: scaleX(0);
   }
-  :global(html.motion) .abierto .linea {
+  :global(html.motion) .abierto .raya {
     transition: transform 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.7s;
   }
   .etiqueta {

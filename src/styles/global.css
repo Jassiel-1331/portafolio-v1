@@ -1,6 +1,6 @@
 /*
   Tokens del portafolio.
-  Azul marino de fondo y celeste claro como acento. El cobalto y el hueso completan la escalera de luz y
+  Azul marino de fondo y celeste claro como acento. El cobalto y el hueso completan la luz detrás del vidrio y
   distinguen algunas superficies. Los textos son del tono del fondo, nunca grises neutros.
 */
 :root {
@@ -11,7 +11,7 @@
   --linea: rgb(164 208 255 / 0.16);
   --celeste: #a4d0ff;
   --sobre-celeste: #0a1628;
-  /* Escalera de luz y superficies claras */
+  /* Luz detrás del vidrio y superficies claras */
   --luz: #a4d0ff;
   --medio: #3569d4;
   --cobalto: #2457c5;
@@ -130,20 +130,26 @@ h3 {
   clip-path: inset(0);
 }
 /*
-  La trama está fija en la ventana y la sección la recorta: al bajar pasa el contenido, no los puntos.
+  Las mismas láminas de vidrio de la presentación (src/lib/vidrio.ts), aquí apenas marcadas. Están fijas en la
+  ventana y la sección las recorta: al bajar pasa el contenido, no las láminas.
   El recorte es recto y las esquinas redondeadas son solo del color de fondo: recortar en redondo una capa fija
   congelaba el primer scroll hasta 0,4 s.
-  Es una imagen y no un radial-gradient a propósito: los degradados de CSS obligan a la tarjeta gráfica a preparar
+  Es una imagen y no un degradado a propósito: los degradados de CSS obligan a la tarjeta gráfica a preparar
   un programa la primera vez que aparecen, y eso congelaba el primer scroll más de medio segundo.
 */
 .hoja.clara::before {
   content: '';
   position: fixed;
   z-index: -1;
-  inset: 0;
+  inset: 0 24px; /* deja libres las esquinas redondeadas */
   height: 100lvh;
-  background: url('../assets/trama.png') 0 0 / 9px 9px;
+  background: url('../assets/laminas.png') 50% 0 / 72px 8px;
   pointer-events: none;
+}
+@media (max-width: 699px) {
+  .hoja.clara::before {
+    background-size: 44px 8px;
+  }
 }
 
 /* Encabezado de sección: línea, título a la izquierda y una frase a la derecha. */

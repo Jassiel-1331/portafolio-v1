@@ -4,7 +4,7 @@
  *
  * El título pasa por detrás y por delante de la ficha; la ficha se aparta y marca cada hito. Al lado se lee el
  * hito que toca y, si es un proyecto, una línea que lleva a su página: aquí no se muestran sus pantallas. Con el
- * primer proyecto el fondo pasa de celeste a azul marino con columnas de puntos (src/lib/telon.ts).
+ * primer proyecto el fondo pasa de celeste a azul marino como una persiana que se cierra (src/lib/telon.ts).
  *
  * En pantallas pequeñas y con movimiento reducido es una lista normal.
  */
@@ -152,8 +152,8 @@ const primero = hitos.findIndex((h) => h.proyecto);
         toggleClass: { targets: escena, className: 'llena' },
       });
 
-      const marino = getComputedStyle(document.documentElement).getPropertyValue('--fondo');
-      const fondo = telon(uno('[data-telon]'), marino);
+      const css = getComputedStyle(document.documentElement);
+      const fondo = telon(uno('[data-telon]'), css.getPropertyValue('--fondo'), css.getPropertyValue('--luz'));
       if (fondo) escena.classList.add('con-telon');
 
       let hito = hitoActual(escena);

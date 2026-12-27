@@ -1,9 +1,9 @@
 ---
 /**
- * Contacto y cierre. Vuelve el campo de puntos de la presentación y, delante, un panel con el formulario
+ * Contacto y cierre. Vuelve la persiana de vidrio de la presentación y, delante, un panel con el formulario
  * y el pie de la página.
  */
-import Campo from './Campo.astro';
+import Vidrio from './Vidrio.astro';
 import ContactForm from './ContactForm.svelte';
 import { useT, type Locale } from '../i18n';
 
@@ -21,8 +21,8 @@ const year = new Date().getFullYear();
 ---
 
 <section id="contacto" class="seccion hoja contacto" aria-labelledby="contacto-titulo">
-  <div class="fondo"><Campo arriba={150} /></div>
-  <div class="panel">
+  <div class="fondo"><Vidrio arriba={90} llega /></div>
+  <div class="panel" data-placa>
     <span class="trazo" aria-hidden="true" data-paso></span>
     <div class="cols">
       <div>
@@ -87,14 +87,15 @@ const year = new Date().getFullYear();
   .fondo {
     position: absolute;
     inset: 0;
-    /* Los puntos empiezan debajo de las esquinas redondeadas de la sección. */
-    --desde: 24px;
   }
   .panel {
     position: relative;
     padding: clamp(28px, 5vh, 44px) var(--sangria) 24px;
     border-radius: 16px;
     background: var(--fondo);
+  }
+  .con-vidrio .panel {
+    background: rgb(10 22 40 / 0.86);
   }
   .cols {
     display: grid;

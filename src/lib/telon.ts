@@ -1,11 +1,12 @@
 /**
- * Telón de puntos: un color que entra sobre el fondo con columnas de puntos que suben, cada una a su altura.
+ * Telón de láminas: un color que entra sobre el fondo como una persiana que se cierra. Usa las mismas láminas que
+ * el vidrio de la presentación (src/lib/vidrio.ts), en el mismo sitio de la ventana.
  *
  * `pos` va de 0 (transparente) a 1 (todo cubierto). Como el dibujo depende solo de ese número, el cambio se
  * puede interrumpir, acelerar o devolver en cualquier momento sin saltos.
  */
 import { Mesh, Program, Renderer, Triangle } from 'ogl';
-import { rgb } from './campo';
+import { anchoLamina, rgb } from './vidrio';
 
 const vertex = /* glsl */ `#version 300 es
 in vec2 position;
@@ -13,32 +14,40 @@ void main() { gl_Position = vec4(position, 0.0, 1.0); }`;
 
 const fragment = /* glsl */ `#version 300 es
 precision highp float;
-uniform vec2 uTam;      // lienzo, en px del dispositivo
+uniform vec2 uTam;      // lienzo, en px CSS
 uniform float uEscala;  // px del dispositivo por px CSS
-uniform float uCelda;   // lado de la celda de un punto, en px CSS
+uniform float uLamina;  // ancho de una lámina, en px CSS
 uniform float uPos;     // 0 a 1: avance del color
 uniform vec3 uColor;
+uniform vec3 uLuz;
 out vec4 color;
 
-const float COLUMNA = 9.0;   // ancho de una columna, en celdas
-const float DEGRADADO = 0.5; // tramo en que los puntos pasan de sueltos a cubrirlo todo
-const float DESFASE = 0.55;  // cuánto puede adelantarse una columna a otra
+const float DESFASE = 0.6; // cuánto tarda en empezar la última lámina respecto a la primera
+const float GRUESO = 5.0;  // canto, en px CSS
 
 void main() {
-  vec2 p = gl_FragCoord.xy / uEscala;
-  vec2 celda = floor(p / uCelda);
-  float turno = fract(sin(floor(celda.x / COLUMNA) * 127.1 + 11.7) * 43758.5453);
-  float frente = uPos * (1.0 + DEGRADADO + DESFASE) - turno * DESFASE;
-  float y = (celda.y + 0.5) * uCelda * uEscala / uTam.y;
-  float v = clamp((frente - y) / DEGRADADO, 0.0, 1.0);
-  float radio = 0.76 * pow(v, 0.62);
-  float borde = 0.75 / (uCelda * uEscala);
-  float punto = smoothstep(radio + borde, radio - borde, length(fract(p / uCelda) - 0.5)) * step(0.015, v);
-  color = vec4(uColor, 1.0) * punto;
+  vec2 p = vec2(gl_FragCoord.x / uEscala, uTam.y - gl_FragCoord.y / uEscala);
+  float n = floor((p.x - uTam.x * 0.5) / uLamina + 0.5);
+  float x = p.x - uTam.x * 0.5 - n * uLamina;
+  float lugar = clamp(0.5 + n * uLamina / uTam.x, 0.0, 1.0);
+
+  // Cada lámina pasa de canto (una línea) a frente (todo su ancho).
+  float a = clamp(uPos * (1.0 + DESFASE) - lugar * DESFASE, 0.0, 1.0);
+  float giro = (1.0 - a * a * (3.0 - 2.0 * a)) * 1.5708;
+  float s = sin(giro);
+  float canto = GRUESO * s * smoothstep(0.0, 0.12, a);
+  float cara = 0.5 * uLamina * cos(giro) + step(0.999, a);
+  float medio = cara + canto * 0.5;
+  float forma = smoothstep(0.5, -0.5, (abs(x) - medio) * uEscala);
+
+  float u = clamp((x + canto * 0.5) / max(cara, 0.001), -1.0, 1.0);
+  vec3 tinte = uColor + uLuz * s * (0.05 + 0.3 * exp(-pow((u + 0.8) / 0.16, 2.0)));
+  tinte = mix(tinte, uLuz, smoothstep(-0.5, 0.5, (x + canto * 0.5 - cara) * uEscala) * step(0.01, s));
+  color = vec4(tinte, 1.0) * forma;
 }`;
 
 /** Prepara el telón en el lienzo. Devuelve `null` si el navegador no tiene WebGL 2. */
-export function telon(canvas: HTMLCanvasElement, color: string, celda = 11) {
+export function telon(canvas: HTMLCanvasElement, color: string, luz: string) {
   const caja = canvas.parentElement!;
   let renderer: Renderer;
   try {
@@ -52,9 +61,10 @@ export function telon(canvas: HTMLCanvasElement, color: string, celda = 11) {
   const u = {
     uTam: { value: [1, 1] },
     uEscala: { value: renderer.dpr },
-    uCelda: { value: celda },
+    uLamina: { value: 72 },
     uPos: { value: 0 },
     uColor: { value: rgb(color) },
+    uLuz: { value: rgb(luz) },
   };
   const malla = new Mesh(gl, {
     geometry: new Triangle(gl),
@@ -67,7 +77,8 @@ export function telon(canvas: HTMLCanvasElement, color: string, celda = 11) {
     renderer.setSize(width, height);
     // OGL fija el tamaño en línea; aquí lo decide el CSS.
     canvas.style.width = canvas.style.height = '';
-    u.uTam.value = [gl.canvas.width, gl.canvas.height];
+    u.uTam.value = [width, height];
+    u.uLamina.value = anchoLamina(width);
     pintar();
   };
   const ro = new ResizeObserver(medir);
