@@ -167,7 +167,7 @@
     color: var(--tinta);
     font: var(--texto);
   }
-  /* El tono va en la caja: un área de texto con fondo propio se vuelve una capa aparte y corta el scroll al entrar. */
+  /* El tono va en la caja y no en el campo: con fondo propio, el formulario entraba con un tirón de 0,1 s en el scroll. */
   .caja {
     display: block;
     margin-top: 8px;
