@@ -1,6 +1,6 @@
 ---
 title: FinCore
-order: 2
+order: 3
 kicker: Personal project · Deployed on Azure
 headline: Accounting and financial analysis, in production.
 lead: A cloud accounting system that records double-entry journal entries and produces financial statements, cash flow, ratios, and horizontal and vertical analysis for a real company case.

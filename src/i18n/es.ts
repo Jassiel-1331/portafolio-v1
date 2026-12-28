@@ -14,110 +14,43 @@ export const es = {
   },
   header: {
     nav: 'Principal',
-    about: 'Sobre mí',
-    services: 'Servicios',
     projects: 'Proyectos',
+    path: 'Trayectoria',
     contact: 'Contactar',
     lang: 'Idioma',
   },
   hero: {
     headline: 'Desarrollo sistemas empresariales, del modelo de datos a producción.',
-    who: 'Desarrollador full-stack · Disponible',
+    lead: 'Soy Einer Mosquera, desarrollador full-stack con foco en backend. Ciudad de Panamá, remoto o presencial.',
     ctaProjects: 'Ver proyectos',
+    ctaContact: 'Contactar',
+    // Rótulos del dibujo: qué etapa se está mostrando.
+    stages: ['Datos', 'Modelo', 'Servicios', 'Producción'],
+  },
+  projects: {
+    title: 'Cinco sistemas, cinco maneras de resolver.',
+    tech: 'Tecnologías',
+  },
+  path: {
+    title: 'Cómo llegué hasta aquí',
+    steps: [
+      { when: '2023', what: 'Empiezo la licenciatura', tone: 'tinta' },
+      { when: 'En la carrera', what: 'Panamá Económico', tone: 'panama-economico' },
+      { when: 'Feb 2026', what: 'Entro a CPT-SOFT', tone: 'erp' },
+      { when: 'Ago 2026', what: 'Runescope', tone: 'runescope' },
+      { when: 'Nov 2026', what: 'FinCore', tone: 'fincore' },
+      { when: 'Dic 2026', what: 'Mission Control', tone: 'mission-control' },
+      { when: 'Hoy', what: 'En titulación y disponible', tone: 'tinta' },
+    ],
+  },
+  contact: {
+    title: 'Hablemos',
+    lead: '¿Tienes una vacante o un sistema por construir? Escríbeme y te respondo por correo.',
     github: [
       { label: 'GitHub personal', user: 'Jassiel-1331' },
       { label: 'GitHub laboral', user: 'emosquera-cmm' },
     ],
-    factsLabel: 'Perfil profesional',
-    facts: [
-      { k: 'Perfil', v: 'Full-stack, foco en backend' },
-      { k: 'Backend', v: 'Java, Spring Boot, NestJS y REST' },
-      { k: 'Datos', v: 'Oracle, PostgreSQL y MySQL' },
-      { k: 'Nube', v: 'AWS y Azure' },
-      { k: 'Modalidad', v: 'Remoto o presencial' },
-    ],
-  },
-  about: {
-    titleLines: ['Cómo llegué', 'hasta aquí'],
-    sheet: 'Trayectoria y proyectos',
-    sheetSpan: '2023 → hoy',
-    available: 'Disponible',
-    bio: 'Desarrollo software web y móvil, del frontend al backend, para sistemas empresariales como ERP y CRM. Acompaño cada cambio desde la conversación con el usuario hasta que corre en producción.',
-    hitos: [
-      { when: '2023', t: 'Empiezo la licenciatura', org: 'UTP', d: 'Gestión y Desarrollo de Software.' },
-      { when: 'En la carrera', t: 'Panamá Económico', d: 'Datos públicos, ML y un asistente RAG.', slug: 'panama-economico' },
-      { when: 'Feb 2026', t: 'Desarrollador full-stack', org: 'CPT-SOFT', d: 'ERP en producción: operaciones, CRM y finanzas, en web y móvil.', slug: 'erp' },
-      { when: 'Ago 2026', t: 'Runescope', d: 'Proyecto propio de observabilidad.', slug: 'runescope' },
-      { when: 'Nov 2026', t: 'FinCore', d: 'Sistema contable desplegado en Azure.', slug: 'fincore' },
-      { when: 'Dic 2026', t: 'Mission Control', d: 'Agentes de IA que programan; una persona decide.', slug: 'mission-control' },
-      { when: 'Hoy', t: 'En titulación', d: 'Disponible para nuevas oportunidades.', now: true },
-    ] as Hito[],
-  },
-  services: {
-    title: 'Qué aporto a tu empresa',
-    lead: 'Software que tu equipo usa a diario, conectado con lo que ya tienes y acompañado hasta que funciona.',
-    items: {
-      systems: {
-        title: 'Sistemas a la medida de tu operación',
-        value: 'Pedidos, inventario, clientes y finanzas en un solo lugar, en vez de hojas de cálculo sueltas.',
-      },
-      mobile: {
-        title: 'Apps móviles para tu equipo en campo',
-        value: 'Tu gente registra desde el teléfono, aunque no tenga señal, y todo llega al sistema central.',
-      },
-      integration: {
-        title: 'Integración con lo que ya usas',
-        value: 'Trabajo sobre tu sistema actual y lo conecto con lo nuevo, sin obligarte a empezar de cero.',
-      },
-      ai: {
-        title: 'Chatbots e IA aplicada',
-        value: 'Asistentes que responden con los datos de tu empresa, con modelos locales para que la información no salga.',
-      },
-      web: {
-        title: 'Webs rápidas y fáciles de encontrar',
-        value: 'Sitios que cargan rápido, se ven bien en el teléfono y aparecen en Google.',
-      },
-      process: {
-        title: 'Del requerimiento a producción',
-        value: 'Entiendo cómo trabaja tu negocio antes de programar y me quedo hasta que el cambio funciona en el servidor.',
-      },
-    },
-    howTitle: 'Cómo trabajamos',
-    steps: ['Escucho', 'Propongo', 'Construyo y muestro avances', 'Entrego y acompaño'],
-    // Muestras de las tarjetas
-    areas: ['Pedidos', 'Inventario', 'Clientes', 'Finanzas'],
-    sync: [
-      { t: 'Sin señal', h: '10:42' },
-      { t: 'Guardado en el teléfono', h: '10:42' },
-      { t: 'Enviado al sistema', h: '10:58' },
-    ],
-    chat: {
-      ask: '¿Cuántas cajas quedan en la bodega norte?',
-      answer: 'Quedan 128, y 40 están apartadas para pedidos de hoy.',
-      source: 'Fuente: inventario',
-    },
-    sources: ['Oracle', 'Excel', 'API REST'],
-    hub: 'Tu sistema',
-    search: { query: 'proveedor de empaques cerca', title: 'Tu empresa · Productos y pedidos', url: 'www.tuempresa.com' },
-  },
-
-  projects: {
-    tech: 'Tecnologías',
-    viewCase: 'Ver proyecto',
-    live: 'Ver en vivo',
-  },
-
-  contact: {
-    eyebrow: 'Contacto',
-    title: 'Hablemos.',
-    lead: '¿Tienes una vacante o un sistema por construir? Escríbeme y te respondo por correo.',
-    email: 'Correo',
-    code: 'Código',
-    linkedin: 'LinkedIn',
-    linkedinCta: 'Ver perfil',
-    from: 'Desde',
-    fromValue: 'Ciudad de Panamá · remoto o presencial',
-    top: 'Volver arriba ↑',
+    top: 'Volver arriba',
   },
   form: {
     reasonLabel: 'Motivo del mensaje',
@@ -140,9 +73,9 @@ export const es = {
     subject: 'Portafolio · {tipo} de {nombre}',
   },
   caso: {
-    back: '← Volver a proyectos',
+    back: 'Volver a proyectos',
     sheet: 'Ficha del proyecto',
-    detail: 'El proyecto',
+    points: 'Lo esencial',
     why: 'Por qué se hizo',
     how: 'Cómo funciona',
     built: 'Cómo se desarrolló',
@@ -162,14 +95,5 @@ export const es = {
     home: 'Volver al inicio',
   },
 };
-
-export interface Hito {
-  when: string;
-  t: string;
-  d: string;
-  org?: string;
-  slug?: string;
-  now?: boolean;
-}
 
 export type Dict = typeof es;

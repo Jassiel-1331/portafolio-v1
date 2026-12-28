@@ -1,6 +1,6 @@
 ---
 title: Runescope
-order: 1
+order: 2
 kicker: Proyecto propio · Observabilidad
 headline: Pegas un repositorio. Runescope te muestra cómo vive.
 lead: Una plataforma que toma cualquier repositorio, lo levanta aislado y dibuja cómo se comunican sus partes, sin tocar su código.

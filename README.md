@@ -1,18 +1,19 @@
 # Portafolio · Einer Mosquera
 
-Sitio personal hecho con **Astro 7**, islas de **Svelte 5**, **GSAP + ScrollTrigger** y **Lenis**.
+Sitio personal hecho con **Astro 7**, islas de **Svelte 5** y **Lenis**. Los dibujos y las luces son Canvas 2D propio, sin librerías.
 
 ## Cómo está pensado
 
-Azul marino con celeste claro, y cobalto y hueso como apoyo. Archivo para los textos y Geist Mono para etiquetas
-y botones. Las láminas de vidrio son el hilo conductor: la persiana del inicio y del contacto, y el cambio de fondo de la trayectoria.
+Fondo grafito casi vacío, letra clara y aire. El color no decora: cada proyecto tiene el suyo y aparece en el borde de su marco y en la luz que sale de detrás.
 
-- **Presentación:** una persiana de vidrio delante de un arco de luz (WebGL, `src/lib/vidrio.ts`). Cada lámina refracta la luz, se mece despacio y gira cuando pasa el puntero. Delante, un panel de vidrio esmerilado con una frase y un botón. Al bajar, las láminas se ponen de canto y dejan paso a la sección siguiente; en el contacto se cierran al llegar.
-- **Introducción y servicios:** quién soy y qué aporto, en tarjetas de distinto alto repartidas en columnas escalonadas (`Servicios.astro`).
-- **Trayectoria y proyectos:** una escena fija (`Trayectoria.astro`). El título pasa por detrás y por delante de una ficha; al seguir bajando, la ficha marca cada hito y, con el primer proyecto, el fondo pasa de celeste a azul marino como una persiana que se cierra (`src/lib/telon.ts`). Cada proyecto es solo una línea que abre su página; al volver la escena queda en ese mismo proyecto. En pantallas pequeñas y con movimiento reducido es una lista normal.
-- **Contacto:** vuelve la persiana de vidrio, con el formulario y el pie en un panel.
-- **Entrada por pasos:** cada sección llega primero y su contenido aparece después, en orden (`pasos()` en `src/lib/motion.ts` y `[data-paso]` en `global.css`). Los titulares con `[data-lineas]` suben renglón por renglón.
-- **Cambio de página:** lo anterior se apaga, el nombre del proyecto viaja hasta el título y luego aparece la página (View Transitions).
+- **Retícula:** la página mide 16 módulos de ancho (6 en el teléfono) y todo ocupa módulos enteros (`--n` y `--u` en `global.css`). Solo se ve donde le llega una luz, y nunca pasa por detrás de un texto.
+- **Letra:** cinco tamaños (`.portada`, `.titulo`, `.subtitulo`, `.texto`, `.nota`), dos pesos y dos tintas. Nada más.
+- **Marcos:** una luz recorre el borde, el borde queda trazado y luego aparece el contenido. Nada se rellena: todo es contorno (`src/lib/fondo/marco.ts`).
+- **Luces:** pocas, detrás de algunos marcos. Se dibujan una vez y después solo se mueven y cambian de opacidad (`src/lib/fondo/luces.ts`). Se ponen con `data-luz="x,y,radioX,radioY,giro,fuerza"`.
+- **Proyectos:** en el inicio solo hay un dibujo (`src/lib/dibujos.ts`), una línea de texto y sus tecnologías. El detalle está en la página de cada uno.
+- **Trayectoria:** una sola línea que sube en escalones al bajar por la página (`src/lib/fondo/escalera.ts`). En el teléfono es una lista.
+- **Contacto:** el borde del formulario se traza a medida que se completa.
+- **Cambio de página:** lo anterior se apaga, el nombre del proyecto viaja a su sitio y luego aparece la página (View Transitions).
 - **Mockups:** solo en la página de cada proyecto, nunca en el inicio. Llegan completos y quietos; cambian de pantalla con sus propios menús.
 - Páginas de caso generadas desde `src/content/casos/*.md`.
 - Formulario de contacto con validación, que envía JSON a un servicio como Formspree.
@@ -34,10 +35,10 @@ src/
   components/        Secciones (.astro) y mockups interactivos (mockups/*.svelte)
   content/casos/     Un .md por caso: ficha, pasos, decisiones y texto
   layouts/Base.astro Fuentes, metadatos y cabecera
-  lib/motion.ts      Lenis, ScrollTrigger, entrada por pasos y ciclo de vida de animaciones por página
-  lib/vidrio.ts      Persiana de vidrio de la presentación y del contacto (`Vidrio.astro` la monta)
-  lib/telon.ts       Color que entra sobre el fondo con las mismas láminas
-  lib/escena.ts      Posición de cada hito en la escena, para enlaces y para volver desde un proyecto
+  lib/motion.ts      Scroll suave, entrada del contenido, cabecera y ciclo de vida por página
+  lib/fondo/         Luces, marcos y escalera; index.ts los une
+  lib/dibujos.ts     Dibujo de la presentación y de cada proyecto
+  lib/trazo.ts       Utilidades de dibujo compartidas
   pages/             Inicio, casos y 404
 ```
 

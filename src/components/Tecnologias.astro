@@ -1,0 +1,40 @@
+---
+/** Logotipos de las tecnologías de un proyecto, en una fila discreta. */
+import { iconos, type Tecnologia } from '../lib/iconos';
+
+interface Props {
+  label: string;
+  lista: Tecnologia[];
+}
+const { label, lista } = Astro.props;
+---
+
+<ul aria-label={label}>
+  {
+    lista.map((n) => (
+      <li title={n}>
+        <svg viewBox="0 0 24 24" fill="currentColor" role="img" aria-label={n}>
+          <path d={iconos[n]} />
+        </svg>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    margin: 22px 0 0;
+    padding: 0;
+    list-style: none;
+    color: var(--suave);
+  }
+  li {
+    display: flex;
+  }
+  svg {
+    width: 22px;
+  }
+</style>

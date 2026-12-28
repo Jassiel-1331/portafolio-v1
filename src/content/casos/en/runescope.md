@@ -1,6 +1,6 @@
 ---
 title: Runescope
-order: 1
+order: 2
 kicker: Personal project · Observability
 headline: Paste a repository. Runescope shows you how it runs.
 lead: A platform that takes any repository, runs it in isolation and maps how its parts talk to each other, without touching its code.

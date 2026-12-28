@@ -1,10 +1,10 @@
 ---
 title: Operations, CRM and finance ERP
-order: 4
+order: 1
 kicker: CPT-SOFT · Current role
 headline: The system a company runs on every day.
 lead: I build modules for an ERP in production, on web and mobile, from gathering requirements with users to deployment.
-resumen: Operations, CRM and finance in a production ERP, on web and mobile.
+resumen: "My current job at CPT-SOFT: modules for an ERP in production, on web and mobile."
 puntos:
   - From user requirements to production.
   - Next.js, Angular and React Native on top of Spring Boot and NestJS.

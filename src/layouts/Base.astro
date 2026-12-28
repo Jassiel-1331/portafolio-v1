@@ -1,6 +1,6 @@
 ---
 import { ClientRouter } from 'astro:transitions';
-import '@fontsource-variable/archivo/wdth.css';
+import '@fontsource-variable/archivo';
 import '@fontsource-variable/geist';
 import '@fontsource-variable/geist-mono';
 import '../styles/global.css';
@@ -61,7 +61,7 @@ const ogAltLocale = locale === 'es' ? useT('en').meta.ogLocale : useT('es').meta
     <meta name="twitter:image" content={ogImage} />
     <meta name="twitter:image:alt" content={t.meta.ogAlt} />
 
-    <meta name="theme-color" content="#0a1628" />
+    <meta name="theme-color" content="#0b0b0d" />
     {jsonLd && <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')} />}
     <ClientRouter fallback="swap" />
     {/* Antes de pintar: lo que va a entrar animado no se muestra un instante y luego se esconde. */}
@@ -77,6 +77,7 @@ const ogAltLocale = locale === 'es' ? useT('en').meta.ogLocale : useT('es').meta
     </main>
     <script>
       import '../lib/motion';
+      import '../lib/fondo';
     </script>
   </body>
 </html>
@@ -88,9 +89,8 @@ const ogAltLocale = locale === 'es' ? useT('en').meta.ogLocale : useT('es').meta
     top: -60px;
     z-index: 100;
     padding: 10px 14px;
-    border-radius: 8px;
-    background: var(--celeste);
-    color: var(--sobre-celeste);
+    background: var(--tinta);
+    color: var(--fondo);
   }
   .skip:focus {
     top: 12px;

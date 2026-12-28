@@ -1,9 +1,8 @@
 ---
 /**
- * Presentación. Una persiana de vidrio y, delante, un panel con lo mínimo: a qué me dedico y a
- * dónde ir. Las puntas de las láminas asoman por debajo, sobre la sección siguiente.
+ * Presentación: quién soy y a dónde ir. El dibujo cuenta en qué consiste el trabajo: datos sueltos que pasan a ser
+ * modelo, servicios y, al final, un sistema en producción.
  */
-import Vidrio from './Vidrio.astro';
 import { useT, type Locale } from '../i18n';
 
 interface Props {
@@ -12,95 +11,72 @@ interface Props {
 const t = useT(Astro.props.locale).hero;
 ---
 
-<section id="inicio" class="hero" data-hero>
-  <div class="fondo"><Vidrio abajo={78} /></div>
-  <div class="panel" data-placa>
-    <p class="etiqueta" data-paso>{t.who}</p>
-    <span class="raya" aria-hidden="true"></span>
-    <h1 data-paso data-lineas>{t.headline}</h1>
-    <a class="btn" href="#proyectos" data-paso>{t.ctaProjects}</a>
+<section id="inicio" class="tela hero" aria-labelledby="presentacion">
+  <h1 id="presentacion" class="portada centro"><span data-texto data-paso>{t.headline}</span></h1>
+  <div class="datos">
+    <p class="texto suave" data-texto data-paso>{t.lead}</p>
+    <div class="acciones" data-texto data-paso>
+      <a class="boton" href="#proyectos">{t.ctaProjects}</a>
+      <a class="enlace" href="#contacto">{t.ctaContact}</a>
+    </div>
   </div>
+  <div class="marco" data-marco data-dibujo="portada" data-color="runescope" data-luz="0,1,7.4,3.5,-34,.36" aria-hidden="true"></div>
+  <p class="etapas nota" data-texto aria-hidden="true">
+    {t.stages.map((s) => <span data-etapa>{s}</span>)}
+  </p>
 </section>
-
-<script>
-  import { onPage } from '../lib/motion';
-
-  // Primero se cierra la persiana, después sube el panel y, ya en su sitio, aparece el texto.
-  onPage(() => {
-    const hero = document.querySelector('[data-hero]');
-    requestAnimationFrame(() => hero?.classList.add('abierto'));
-  });
-</script>
 
 <style>
   .hero {
-    position: relative;
-    display: flex;
-    align-items: flex-end;
-    min-height: 100svh;
-    padding: 0 var(--marco) var(--marco);
-  }
-  .fondo {
-    position: absolute;
-    inset: 0 0 -78px;
-    pointer-events: none;
-  }
-  .panel {
-    position: relative;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: end;
-    gap: clamp(20px, 3.6vh, 32px) 40px;
-    width: 100%;
-    padding: clamp(22px, 4vh, 36px) var(--sangria) clamp(28px, 5vh, 44px);
-    border-radius: 16px;
-    background: var(--fondo);
-  }
-  /* Detrás hay vidrio esmerilado: deja pasar un poco de su luz. */
-  .con-vidrio .panel {
-    background: rgb(10 22 40 / 0.8);
-  }
-  :global(html.motion) .hero:not(.abierto) .panel {
-    transform: translate3d(0, calc(100% + var(--marco)), 0);
-  }
-  :global(html.motion) .abierto .panel {
-    transition: transform 1.1s var(--ease-out) 0.3s;
-  }
-  :global(html.motion) .panel [data-paso].visto {
-    transition-delay: calc(0.6s + var(--i, 0) * 130ms);
-  }
-  :global(html.motion) h1.visto :global(.renglon) {
-    transition-delay: calc(0.75s + var(--l, 0) * 120ms);
-  }
-  /* La línea se traza de izquierda a derecha y el texto entra después. */
-  .raya {
-    grid-column: 1 / -1;
-    height: 1px;
-    background: rgb(230 240 248 / 0.32);
-    transform-origin: left;
-  }
-  :global(html.motion) .hero:not(.abierto) .raya {
-    transform: scaleX(0);
-  }
-  :global(html.motion) .abierto .raya {
-    transition: transform 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.7s;
-  }
-  .etiqueta {
-    grid-column: 1 / -1;
-    margin: 0 0 calc(-1 * clamp(4px, 0.8vh, 8px));
+    min-height: calc(9 * var(--u));
   }
   h1 {
-    max-width: 19em;
-    font-size: clamp(32px, 4.1vw, 64px);
-    line-height: 1.08;
-    letter-spacing: -0.03em;
+    --c: 2 / 10;
+    --f: 2 / 6;
   }
-  @media (max-width: 760px) {
-    .panel {
-      grid-template-columns: 1fr;
+  h1 span {
+    display: inline-block;
+  }
+  .datos {
+    --c: 2 / 9;
+    --f: 6 / 8;
+  }
+  .datos .texto {
+    max-width: 44ch;
+  }
+  .acciones {
+    width: fit-content;
+    margin-top: 20px;
+  }
+  .marco {
+    --c: 11 / 16;
+    --f: 2 / 7;
+  }
+  .etapas {
+    --c: 11 / 16;
+    --f: 7;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    align-self: start;
+    padding-top: 14px;
+    color: var(--suave);
+  }
+  .etapas span {
+    transition: color 0.3s;
+  }
+  .etapas .va {
+    color: var(--tinta);
+    font-weight: 600;
+  }
+  @media (max-width: 999px) {
+    .hero {
+      padding-top: 104px;
     }
-    .btn {
-      justify-self: start;
+    .datos {
+      padding-block: 20px 44px;
+    }
+    .marco {
+      height: calc(6 * var(--u));
     }
   }
 </style>

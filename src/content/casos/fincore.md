@@ -1,6 +1,6 @@
 ---
 title: FinCore
-order: 2
+order: 3
 kicker: Proyecto propio · Desplegado en Azure
 headline: Contabilidad y análisis financiero, en producción.
 lead: Un sistema contable en la nube que registra asientos por partida doble y genera estados financieros, flujo de efectivo, razones y análisis horizontal y vertical de un caso real de empresa.

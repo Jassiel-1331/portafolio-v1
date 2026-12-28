@@ -1,10 +1,11 @@
 ---
 /**
  * Página de un caso. La usan /trabajo/[slug] (español) y /en/work/[slug] (inglés).
- * Se llega desde la escena de proyectos del inicio, y el nombre del proyecto viaja hasta el título. La app de
- * muestra es el producto tal cual: completa, quieta y navegable con sus propios menús.
+ * Se llega desde la lista del inicio, y el nombre del proyecto viaja hasta aquí. La app de muestra es el producto tal
+ * cual: completa, quieta y navegable con sus propios menús.
  */
 import Base from '../layouts/Base.astro';
+import Flecha from './Flecha.astro';
 import RuntimeMap from './mockups/RuntimeMap.svelte';
 import MissionLanes from './mockups/MissionLanes.svelte';
 import ErpSuite from './mockups/ErpSuite.svelte';
@@ -54,305 +55,307 @@ const jsonLd: Record<string, unknown> = d.demo
       ...(d.repo ? { codeRepository: d.repo } : {}),
     };
 
-const blocks = [
-  { k: t.why, v: d.porque },
-  { k: t.how, steps: d.steps },
-  { k: t.built, v: d.como },
-  { k: t.result, v: d.resultado },
-];
-
+const slug = slugOf(caso);
+const siguiente = slugOf(next);
+const [origen] = d.kicker.split(' · ');
 const erp = d.mockup === 'erp';
 ---
 
 <Base title={`${d.title} · Einer Mosquera`} description={d.lead} type="article" jsonLd={jsonLd}>
   <article>
-    <section class="portada">
-      <div class="wrap cols">
-        <div class="txt">
-          <a class="volver enlace" href={localizePath(`/#proyecto-${slugOf(caso)}`, locale)}>{t.back}</a>
-          <p class="etiqueta">{d.kicker}</p>
-          <h1><span style={`view-transition-name: titulo-${slugOf(caso)}`}>{d.title}</span></h1>
-          <p class="entrada">{d.lead}</p>
-          <ul class="puntos">
-            {d.puntos.map((p) => <li>{p}</li>)}
-          </ul>
-          <ul class="tags" aria-label={useT(locale).projects.tech}>{d.tags.map((tg) => <li>{tg}</li>)}</ul>
-          {
-            (d.demo || d.repo) && (
-              <div class="acciones">
-                {d.demo && (
-                  <a class="btn" href={d.demo} target="_blank" rel="noopener">
-                    {t.live} <span aria-hidden="true">↗</span>
-                  </a>
-                )}
-                {d.repo && (
-                  <a class:list={['btn', { ghost: d.demo }]} href={d.repo} target="_blank" rel="noopener">
-                    {t.repo} <span aria-hidden="true">↗</span>
-                  </a>
-                )}
-              </div>
-            )
-          }
-        </div>
-        <div class="demo">
-          <div class:list={['mock-font', { dueto: erp }]}>
-            {d.mockup === 'runescope' && <RuntimeMap client:load />}
-            {d.mockup === 'mission' && <MissionLanes client:load />}
-            {d.mockup === 'datos' && <DataStory client:load />}
-            {d.mockup === 'fincore' && <FinCore client:load />}
-            {erp && <ErpSuite client:load />}
-            {erp && (
-              <div class="telefono">
-                <MobileTomas client:load inicial={1} caption="" width="100%" />
-              </div>
-            )}
-          </div>
-          <p class="etiqueta pista">{t.hint}</p>
+    <header class="tela cab">
+      <p class="volver nota"><a class="suave" href={localizePath(`/#proyecto-${slug}`, locale)} data-texto>{t.back}</a></p>
+      <div class="intro">
+        <p class="nota" data-texto data-paso>
+          <span class="nombre" style={`view-transition-name: titulo-${slug}`}>{d.title}</span>
+          <span class="suave">{origen}</span>
+        </p>
+        <h1 class="titulo" data-texto data-paso>{d.headline}</h1>
+        <p class="texto suave" data-texto data-paso>{d.lead}</p>
+        {
+          (d.demo || d.repo) && (
+            <p class="acciones" data-texto data-paso>
+              {d.demo && <a class="boton" href={d.demo} target="_blank" rel="noopener">{t.live}</a>}
+              {d.repo && <a class="enlace" href={d.repo} target="_blank" rel="noopener">{t.repo}</a>}
+            </p>
+          )
+        }
+      </div>
+    </header>
+
+    <div class="tela demo">
+      <div class="marco" data-marco data-color={slug} data-luz="1,.04,8,3.6,30,.32">
+        <div class:list={['mock-font', { dueto: erp }]} data-contenido>
+          {d.mockup === 'runescope' && <RuntimeMap client:load />}
+          {d.mockup === 'mission' && <MissionLanes client:load />}
+          {d.mockup === 'datos' && <DataStory client:load />}
+          {d.mockup === 'fincore' && <FinCore client:load />}
+          {erp && <ErpSuite client:load />}
+          {erp && (
+            <div class="telefono">
+              <MobileTomas client:load inicial={1} caption="" width="100%" />
+            </div>
+          )}
         </div>
       </div>
-    </section>
+      <p class="pista nota suave" data-texto>{t.hint}</p>
+    </div>
 
-    <section class="seccion hoja alta" aria-label={t.detail}>
-      <div class="wrap">
-        <dl class="ficha" aria-label={t.sheet}>
-          {
-            d.ficha.map((f) => (
-              <div data-paso>
-                <dt class="etiqueta">{f.label}</dt>
-                <dd>{f.value}</dd>
-              </div>
-            ))
-          }
-        </dl>
-        {
-          blocks.map((b) => (
-            <div class="bloque" data-paso>
-              <h2>{b.k}</h2>
-              {b.steps ? (
-                <ol>
-                  {b.steps.map((st) => (
-                    <li>{st}</li>
-                  ))}
-                </ol>
-              ) : (
-                <p>{b.v}</p>
-              )}
-            </div>
-          ))
-        }
-        {
-          d.decisiones.length > 0 && (
-            <>
-              <h2 class="h2 adrs" data-paso>
-                {t.adrs}
-              </h2>
+    <div class="tela lectura">
+      <section>
+        <h2 class="subtitulo" data-texto data-paso>{t.points}</h2>
+        <ul class="texto" data-texto data-paso>{d.puntos.map((p) => <li>{p}</li>)}</ul>
+      </section>
+      <section>
+        <h2 class="subtitulo" data-texto data-paso>{t.why}</h2>
+        <p class="texto" data-texto data-paso>{d.porque}</p>
+      </section>
+      <section>
+        <h2 class="subtitulo" data-texto data-paso>{t.how}</h2>
+        <ol class="texto" data-texto data-paso>{d.steps.map((p) => <li>{p}</li>)}</ol>
+      </section>
+      <section>
+        <h2 class="subtitulo" data-texto data-paso>{t.built}</h2>
+        <p class="texto" data-texto data-paso>{d.como}</p>
+      </section>
+      <section>
+        <h2 class="subtitulo" data-texto data-paso>{t.result}</h2>
+        <p class="texto" data-texto data-paso>{d.resultado}</p>
+      </section>
+      {
+        d.decisiones.length > 0 && (
+          <section class="decisiones">
+            <h2 class="subtitulo" data-texto data-paso>{t.adrs}</h2>
+            <div>
               {d.decisiones.map((a) => (
-                <div class="bloque" data-paso>
-                  <h3>{a.title}</h3>
-                  <dl class="adr">
-                    <div>
-                      <dt class="etiqueta">{t.context}</dt>
-                      <dd>{a.contexto}</dd>
-                    </div>
-                    <div>
-                      <dt class="etiqueta">{t.decision}</dt>
-                      <dd>{a.decision}</dd>
-                    </div>
-                    <div>
-                      <dt class="etiqueta">{t.cost}</dt>
-                      <dd>{a.costo}</dd>
-                    </div>
+                <div class="decision" data-texto data-paso>
+                  <h3 class="subtitulo">{a.title}</h3>
+                  <dl>
+                    <dt class="nota suave">{t.context}</dt>
+                    <dd class="texto">{a.contexto}</dd>
+                    <dt class="nota suave">{t.decision}</dt>
+                    <dd class="texto">{a.decision}</dd>
+                    <dt class="nota suave">{t.cost}</dt>
+                    <dd class="texto">{a.costo}</dd>
                   </dl>
                 </div>
               ))}
-            </>
-          )
-        }
-        {d.nota && <p class="nota" data-paso>{d.nota}</p>}
-      </div>
-    </section>
+            </div>
+          </section>
+        )
+      }
+      <section>
+        <h2 class="subtitulo" data-texto data-paso>{t.sheet}</h2>
+        <div data-texto data-paso>
+          <dl class="ficha">
+            {d.ficha.map((f) => (
+              <div>
+                <dt class="nota suave">{f.label}</dt>
+                <dd class="texto">{f.value}</dd>
+              </div>
+            ))}
+          </dl>
+          {d.nota && <p class="aviso nota suave">{d.nota}</p>}
+        </div>
+      </section>
+    </div>
 
-    <a class="siguiente hoja" href={caseHref(slugOf(next), locale)} data-proyecto={slugOf(next)}>
-      <span class="wrap">
-        <span class="nombre"><span data-nombre>{next.data.title}</span></span>
-        <span class="linea">{t.next}<i></i></span>
-      </span>
-    </a>
+    <nav class="tela siguiente" aria-label={t.next} data-proyecto={siguiente}>
+      <a class="marco" href={caseHref(siguiente, locale)} tabindex="-1" aria-hidden="true" data-marco data-dibujo={siguiente} data-color={siguiente} data-luz="0,1,6.4,3,-28,.3"></a>
+      <a class="destino centro" href={caseHref(siguiente, locale)}>
+        <span data-texto data-paso>
+          <span class="nota suave">{t.next}</span>
+          <span class="titulo"><span data-nombre>{next.data.title}</span><Flecha /></span>
+          <span class="texto suave">{next.data.resumen}</span>
+        </span>
+      </a>
+    </nav>
   </article>
 </Base>
 
 <style>
-  .portada {
-    display: flex;
-    align-items: center;
-    min-height: 100svh;
-    padding: 104px 0 40px;
-  }
-  .portada > .wrap {
-    width: 100%;
-  }
-  .cols {
-    display: grid;
-    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
-    gap: clamp(28px, 3.4vw, 64px);
-    align-items: center;
+  .cab {
+    grid-auto-rows: auto;
+    padding-top: calc(1.8 * var(--u));
   }
   .volver {
-    display: inline-block;
-    margin-bottom: clamp(14px, 3vh, 28px);
-    font-size: 15px;
-    color: var(--suave);
-    text-decoration-color: transparent;
-  }
-  h1 {
-    margin: 6px 0 0;
-    font-size: clamp(28px, 2.9vw, 44px);
-  }
-  h1 span {
-    display: inline-block;
-  }
-  .entrada {
-    margin: 14px 0 0;
-    font-size: 17px;
-    line-height: 1.55;
-  }
-  .puntos {
-    margin: 18px 0 0;
-    padding: 0;
-    list-style: none;
-    font-size: 15px;
-    line-height: 1.45;
-  }
-  .puntos li {
-    padding: 8px 0;
-    border-top: 1px solid var(--linea);
-  }
-  .tags {
-    display: flex;
-    flex-wrap: wrap;
+    --c: 2 / 6;
+    --f: 1;
     margin: 0;
-    padding: 10px 0 0;
-    list-style: none;
-    border-top: 1px solid var(--linea);
-    font-size: 15px;
-    color: var(--suave);
   }
-  .tags li:not(:last-child)::after {
-    content: ',';
-    margin-right: 0.35em;
+  .volver a {
+    display: inline-block;
+    padding-block: 2px 12px;
+    text-underline-offset: 0.32em;
+    text-decoration-thickness: 1px;
+  }
+  .volver a:hover {
+    color: var(--tinta);
+  }
+  .intro {
+    --c: 6 / 15;
+    --f: 1;
+  }
+  .intro > * {
+    width: fit-content;
+  }
+  .nombre {
+    display: inline-block;
+    margin-right: 10px;
+    font-weight: 600;
+  }
+  .intro .titulo {
+    max-width: 20ch;
+    margin: 8px 0 14px;
   }
   .acciones {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-    margin-top: 22px;
+    margin: 22px 0 0;
   }
+
+  /* La app se ve entera en una ventana normal: su alto es unos dos tercios del ancho. */
   .demo {
-    width: 100%;
-    max-width: calc((100svh - 130px) * 1.5);
-    justify-self: end;
+    grid-auto-rows: auto;
+    padding-top: calc(0.8 * var(--u));
+  }
+  .demo .marco {
+    --c: 4 / 14;
+    padding: calc(0.2 * var(--u));
   }
   .pista {
+    --c: 4 / 14;
+    width: fit-content;
     margin: 14px 0 0;
   }
   .dueto {
     position: relative;
-    padding-right: 12%;
+    padding: 0 12% 3% 0;
   }
   .telefono {
     position: absolute;
     right: 0;
-    bottom: -4%;
-    width: 27%;
+    bottom: 0;
+    width: 26%;
   }
 
-  .ficha {
+  .lectura {
+    grid-auto-rows: auto;
+    row-gap: 72px;
+    padding-block: calc(1.6 * var(--u)) calc(0.6 * var(--u));
+  }
+  .lectura section {
+    --c: 1 / -1;
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 20px clamp(20px, 2.6vw, 48px);
-    margin: 0 0 clamp(40px, 8vh, 80px);
+    grid-template-columns: subgrid;
   }
-  dd {
-    margin: 4px 0 0;
+  .lectura section > h2 {
+    grid-column: 2 / 6;
+    padding-right: 24px;
   }
-  .bloque {
-    display: grid;
-    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
-    gap: clamp(12px, 3.4vw, 64px);
-    padding: clamp(24px, 4vh, 38px) 0;
-    border-top: 1px solid var(--linea);
+  .lectura section > :not(h2) {
+    grid-column: 6 / 14;
   }
-  .bloque :is(h2, h3) {
-    font-size: clamp(20px, 1.8vw, 26px);
-    line-height: 1.25;
-  }
-  .bloque p,
-  .bloque ol {
+  ul,
+  ol,
+  dl {
     margin: 0;
-    max-width: 40em;
-    line-height: 1.65;
   }
-  .bloque ol {
+  ul {
+    padding: 0;
+    list-style: none;
+  }
+  ol {
     padding-left: 1.3em;
   }
-  .bloque ol li {
-    padding: 3px 0 3px 6px;
+  li + li {
+    margin-top: 8px;
   }
-  .bloque ol li::marker {
-    color: var(--celeste);
-  }
-  .adrs {
-    margin: clamp(48px, 9vh, 88px) 0 24px;
-  }
-  .adr {
-    display: grid;
-    gap: 14px;
-    max-width: 40em;
+  dd {
     margin: 0;
   }
-  .nota {
-    margin: 28px 0 0;
-    font-size: 15px;
-    color: var(--suave);
+  .decision + .decision {
+    margin-top: 48px;
   }
+  .decision dl {
+    margin-top: 12px;
+  }
+  .decision dt {
+    margin-top: 14px;
+  }
+  .ficha > div {
+    display: grid;
+    grid-template-columns: 1fr 2.4fr;
+    align-items: baseline;
+    gap: 24px;
+    padding-block: 14px;
+    border-top: 1px solid var(--linea);
+  }
+  .aviso {
+    margin-top: 14px;
+  }
+
   .siguiente {
-    position: relative;
-    display: block;
-    padding: clamp(40px, 7vh, 64px) 0;
+    min-height: calc(8 * var(--u));
+  }
+  .siguiente .marco {
+    --c: 9 / 16;
+    --f: 3 / 7;
+  }
+  .destino {
+    --c: 2 / 8;
+    --f: 3 / 7;
     text-decoration: none;
   }
-  .siguiente .wrap {
-    display: grid;
-    gap: clamp(16px, 3vh, 26px);
+  .destino > span {
+    display: block;
+    width: fit-content;
   }
-  .nombre {
-    font-size: clamp(24px, 3.4vw, 50px);
-    font-weight: 500;
-    font-stretch: 108%;
-    line-height: 1.08;
-    letter-spacing: -0.03em;
-    transition: color 0.2s;
+  .destino > span > span {
+    display: block;
   }
-  .nombre span {
-    display: inline-block;
+  .destino .titulo {
+    display: flex;
+    margin: 6px 0 10px;
   }
-  .siguiente:hover .nombre {
-    color: var(--celeste);
+  .destino .texto {
+    max-width: 40ch;
   }
-  @media (max-width: 1080px) {
-    .portada {
-      min-height: 0;
+
+  @media (max-width: 999px) {
+    .cab {
+      padding-top: 84px;
     }
-    .cols {
-      grid-template-columns: 1fr;
+    .volver {
+      margin-bottom: 20px;
     }
     .demo {
-      max-width: none;
+      padding-top: 36px;
     }
-  }
-  @media (max-width: 760px) {
-    .bloque {
+    .demo .marco {
+      padding: 12px;
+    }
+    .lectura {
+      row-gap: 48px;
+      padding-block: 72px 24px;
+    }
+    .lectura section {
+      display: block;
+    }
+    .lectura h2 {
+      margin-bottom: 12px;
+    }
+    .ficha > div {
       grid-template-columns: 1fr;
+      gap: 0;
+    }
+    .siguiente {
+      min-height: 0;
+      padding-block: 60px 40px;
+    }
+    .siguiente .marco {
+      height: calc(3.2 * var(--u));
+    }
+    .destino {
+      padding-block: 18px 48px;
     }
   }
 </style>

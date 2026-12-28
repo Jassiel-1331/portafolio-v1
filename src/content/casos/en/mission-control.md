@@ -1,6 +1,6 @@
 ---
 title: Mission Control
-order: 3
+order: 4
 kicker: Personal project · Desktop app with AI agents
 headline: A team of agents that writes code. You have the final say.
 lead: A desktop app that splits each task among agents that plan, code, test and review, and leaves the final decision to a person.

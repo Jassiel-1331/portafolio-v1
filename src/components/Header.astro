@@ -10,9 +10,8 @@ const { locale, alt } = Astro.props;
 const t = useT(locale).header;
 const cv = import.meta.env.PUBLIC_CV_URL;
 const links = [
-  { href: localizePath('/#servicios', locale), label: t.services },
-  { href: localizePath('/#sobre-mi', locale), label: t.about },
   { href: localizePath('/#proyectos', locale), label: t.projects },
+  { href: localizePath('/#trayectoria', locale), label: t.path },
 ];
 const langs: Array<{ code: Locale; label: string; name: string }> = [
   { code: 'es', label: 'ES', name: 'Español' },
@@ -21,6 +20,7 @@ const langs: Array<{ code: Locale; label: string; name: string }> = [
 ---
 
 <!--
+  Va suelta sobre la portada, se aparta al bajar y vuelve al subir (src/lib/motion.ts).
   Se conserva entre páginas del mismo idioma. El cambio de idioma es una carga completa
   (data-astro-reload): la página en el otro idioma arranca igual que en una visita directa, con su
   cabecera, su scroll suave y su fondo nuevos, sin arrastrar nada de la página anterior.
@@ -69,127 +69,85 @@ const langs: Array<{ code: Locale; label: string; name: string }> = [
 </script>
 
 <style>
-  /* Panel flotante, del mismo ancho que el de la presentación. */
   .top {
     position: fixed;
-    inset: var(--marco) var(--marco) auto;
+    inset: 0 0 auto;
     z-index: 50;
-    border-radius: var(--radio);
-    background: var(--fondo);
-    box-shadow: 0 0 0 1px transparent;
+    border-bottom: 1px solid transparent;
     transition:
-      background-color 0.4s,
-      box-shadow 0.4s;
+      translate 0.45s var(--salida),
+      background-color 0.3s,
+      border-color 0.3s;
   }
-  /* Fuera de la presentación el panel se distingue por un tono más claro y un borde. */
-  .bajo,
-  :global(body:not(:has(#inicio))) .top {
-    background: var(--fondo-2);
-    box-shadow: 0 0 0 1px var(--linea);
+  /* Los estados los pone el script: .oculta al bajar, .sobre cuando hay contenido detrás. */
+  .top:global(.oculta):not(:focus-within) {
+    translate: 0 -101%;
   }
+  .top:global(.sobre) {
+    border-color: var(--linea);
+    background: var(--fondo);
+  }
+  /* El margen es un módulo de la retícula: 1/16 del ancho. */
   .bar {
-    height: 68px;
-    padding: 0 var(--sangria);
     display: flex;
     align-items: center;
-    gap: clamp(16px, 4.6vw, 64px);
+    height: 72px;
+    padding-inline: 6.25%;
+    font: var(--nota);
+  }
+  a {
+    text-decoration: none;
+  }
+  a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.32em;
   }
   .name {
-    font-size: clamp(18px, 1.7vw, 22px);
+    padding: 12px 0;
     font-weight: 600;
-    font-stretch: 108%;
-    letter-spacing: -0.01em;
-    text-decoration: none;
     white-space: nowrap;
   }
-  nav {
-    display: flex;
-    flex: 1;
-    align-items: center;
-    justify-content: flex-end;
-    gap: clamp(10px, 1.8vw, 24px);
-    font: 500 12.5px/1.4 var(--mono);
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-  }
+  nav,
   .secciones {
     display: flex;
-    gap: clamp(16px, 2.6vw, 34px);
-    margin-right: auto;
+    align-items: center;
+    gap: 28px;
   }
-  .lnk {
+  nav {
+    margin-left: auto;
+  }
+  .lnk,
+  .cta {
     padding: 12px 0;
-    color: var(--tinta);
-    opacity: 0.85;
-    text-decoration: none;
-    transition: opacity 0.2s;
-  }
-  .lnk:hover {
-    opacity: 1;
+    white-space: nowrap;
   }
   .cta {
-    padding: 11px 18px;
-    border-radius: 8px;
-    background: var(--celeste);
-    color: var(--sobre-celeste);
-    white-space: nowrap;
-    text-decoration: none;
-    transition:
-      background-color 0.3s,
-      transform 0.12s var(--ease-out);
-  }
-  .cta:active {
-    transform: scale(0.97);
-  }
-  .cta:hover {
-    background: var(--hueso);
+    font-weight: 600;
   }
   .lang {
     display: flex;
     align-items: center;
-    gap: 2px;
     color: var(--suave);
   }
   .lang a {
     padding: 12px 5px;
-    text-decoration: none;
-    transition: color 0.25s;
   }
-  .lang a:hover,
   .lang a[aria-current='true'] {
     color: var(--tinta);
+    font-weight: 600;
   }
-  @media (max-width: 760px) {
+  @media (max-width: 999px) {
+    .bar {
+      height: 60px;
+      padding-inline: 20px;
+    }
+  }
+  @media (max-width: 620px) {
     .secciones {
       display: none;
     }
-    .bar {
-      height: 60px;
-      gap: 10px;
-    }
     nav {
-      gap: 8px;
-      font: 500 14px/1.4 var(--sans);
-      letter-spacing: 0;
-      text-transform: none;
-    }
-    .lang,
-    .cta {
-      flex: none;
-    }
-    .cta {
-      padding: 9px 13px;
-    }
-  }
-  @media (max-width: 350px) {
-    .name {
-      font-size: 15px;
-    }
-    .lang a {
-      padding: 12px 2px;
-    }
-    .cta {
-      padding: 9px 10px;
+      gap: 14px;
     }
   }
 </style>

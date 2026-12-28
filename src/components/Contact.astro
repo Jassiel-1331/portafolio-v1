@@ -1,145 +1,90 @@
 ---
-/**
- * Contacto y cierre. Vuelve la persiana de vidrio de la presentación y, delante, un panel con el formulario
- * y el pie de la página.
- */
-import Vidrio from './Vidrio.astro';
+/** Contacto y cierre. El borde del formulario se traza a medida que se completa. */
 import ContactForm from './ContactForm.svelte';
 import { useT, type Locale } from '../i18n';
 
 interface Props {
   locale: Locale;
 }
-const { locale } = Astro.props;
-const dict = useT(locale);
+const dict = useT(Astro.props.locale);
 const t = dict.contact;
 
 const endpoint = import.meta.env.PUBLIC_FORM_ENDPOINT;
 const email = import.meta.env.PUBLIC_CONTACT_EMAIL;
 const linkedin = import.meta.env.PUBLIC_LINKEDIN_URL;
+const enlaces = [
+  ...(email ? [{ href: `mailto:${email}`, label: email }] : []),
+  ...(linkedin ? [{ href: linkedin, label: 'LinkedIn' }] : []),
+  ...t.github.map((g) => ({ href: `https://github.com/${g.user}`, label: g.label })),
+];
 const year = new Date().getFullYear();
 ---
 
-<section id="contacto" class="seccion hoja contacto" aria-labelledby="contacto-titulo">
-  <div class="fondo"><Vidrio arriba={90} llega /></div>
-  <div class="panel" data-placa>
-    <span class="trazo" aria-hidden="true" data-paso></span>
-    <div class="cols">
-      <div>
-        <h2 id="contacto-titulo" data-paso data-lineas>{t.title}</h2>
-        <p class="lead" data-paso>{t.lead}</p>
-        <dl data-paso>
-          {
-            email && (
-              <div>
-                <dt class="etiqueta">{t.email}</dt>
-                <dd>
-                  <a class="enlace" href={`mailto:${email}`}>{email}</a>
-                </dd>
-              </div>
-            )
-          }
-          {
-            dict.hero.github.map((g) => (
-              <div>
-                <dt class="etiqueta">{g.label}</dt>
-                <dd>
-                  <a class="enlace" href={`https://github.com/${g.user}`} rel="me noopener" target="_blank">
-                    {g.user}
-                  </a>
-                </dd>
-              </div>
-            ))
-          }
-          {
-            linkedin && (
-              <div>
-                <dt class="etiqueta">{t.linkedin}</dt>
-                <dd>
-                  <a class="enlace" href={linkedin} rel="me noopener" target="_blank">
-                    {t.linkedinCta}
-                  </a>
-                </dd>
-              </div>
-            )
-          }
-          <div>
-            <dt class="etiqueta">{t.from}</dt>
-            <dd>{t.fromValue}</dd>
-          </div>
-        </dl>
-      </div>
-      <div data-paso>
-        <ContactForm client:visible endpoint={endpoint} t={dict.form} />
-      </div>
-    </div>
-    <footer>
-      <span>© {year} Einer Mosquera</span>
-      <a class="enlace" href="#inicio">{t.top}</a>
-    </footer>
+<section id="contacto" class="tela" aria-labelledby="contacto-titulo" data-luz=".5,.9,10.5,4.8,0,.27" data-color="runescope">
+  <div class="intro">
+    <h2 id="contacto-titulo" class="portada" data-texto data-paso>{t.title}</h2>
+    <p class="texto suave" data-texto data-paso>{t.lead}</p>
+    <p class="acciones" data-texto data-paso>
+      {enlaces.map((e) => <a class="enlace" href={e.href} rel="me noopener" target={e.href.startsWith('mailto:') ? undefined : '_blank'}>{e.label}</a>)}
+    </p>
   </div>
+  <div class="marco" data-marco data-color="tinta" data-avance>
+    <ContactForm client:visible endpoint={endpoint} t={dict.form} />
+  </div>
+  <footer class="nota suave" data-texto>
+    <span>© {year} Einer Mosquera</span>
+    <a href="#inicio">{t.top}</a>
+  </footer>
 </section>
 
 <style>
-  .contacto {
-    padding: clamp(150px, 26vh, 240px) var(--marco) var(--marco);
+  section {
+    grid-template-rows: repeat(2, var(--u)) minmax(calc(6 * var(--u)), auto) auto;
   }
-  .fondo {
-    position: absolute;
-    inset: 0;
+  .intro {
+    --c: 2 / 8;
+    --f: 3;
   }
-  .panel {
-    position: relative;
-    padding: clamp(28px, 5vh, 44px) var(--sangria) 24px;
-    border-radius: 16px;
-    background: var(--fondo);
+  .intro > * {
+    width: fit-content;
   }
-  .con-vidrio .panel {
-    background: rgb(10 22 40 / 0.86);
+  .intro .texto {
+    max-width: 34ch;
+    margin-top: 18px;
   }
-  .cols {
-    display: grid;
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    gap: clamp(32px, 4.4vw, 84px);
-    margin-top: clamp(24px, 4vh, 36px);
+  .acciones {
+    margin: 14px 0 0;
   }
-  h2 {
-    font-size: clamp(40px, 5vw, 72px);
-    line-height: 1;
-    letter-spacing: -0.035em;
-  }
-  .lead {
-    font-size: 18px;
-  }
-  dl {
-    margin: clamp(24px, 5vh, 44px) 0 0;
-  }
-  dl > div {
-    display: grid;
-    grid-template-columns: 9.5em minmax(0, 1fr);
-    align-items: baseline;
-    gap: 16px;
-    padding: 11px 0;
-    border-top: 1px solid var(--linea);
-  }
-  dd {
-    margin: 0;
+  .marco {
+    --c: 9 / 16;
+    --f: 3;
   }
   footer {
+    --c: 2 / 16;
+    --f: 4;
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
-    gap: 12px;
-    margin-top: clamp(28px, 5vh, 48px);
-    padding-top: 18px;
-    border-top: 1px solid var(--linea);
-    font-size: 15px;
-    color: var(--suave);
+    gap: 8px 24px;
+    padding-block: calc(0.7 * var(--u)) 28px;
   }
-  @media (max-width: 899px) {
-    .cols {
-      grid-template-columns: 1fr;
-      gap: 48px;
+  footer a {
+    text-underline-offset: 0.32em;
+    text-decoration-thickness: 1px;
+  }
+  @media (max-width: 999px) {
+    section {
+      grid-template-rows: none;
+      padding-top: 72px;
+    }
+    .intro {
+      padding-bottom: 36px;
+    }
+    .marco {
+      padding: 0;
+    }
+    footer {
+      padding-block: 48px 24px;
     }
   }
 </style>

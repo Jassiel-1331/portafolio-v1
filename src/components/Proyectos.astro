@@ -1,0 +1,104 @@
+---
+/**
+ * Los cinco proyectos, uno por uno y con aire entre ellos. Aquí solo hay un dibujo que cuenta la idea y una línea de
+ * texto; la app de muestra y el detalle están en la página de cada proyecto.
+ */
+import Flecha from './Flecha.astro';
+import Tecnologias from './Tecnologias.astro';
+import { caseHref, useT, type Locale } from '../i18n';
+import { getCasos, slugOf } from '../i18n/casos';
+import type { Tecnologia } from '../lib/iconos';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const t = useT(locale).projects;
+const casos = await getCasos(locale);
+
+interface Lugar {
+  /** Columnas del marco, filas compartidas y columnas del texto. */
+  marco: string;
+  filas: string;
+  texto: string;
+  /** Luz que sale de detrás: x, y (fracción del marco), radios en módulos, giro y fuerza. No todos llevan. */
+  luz?: string;
+  usa: Tecnologia[];
+}
+const lugares: Record<string, Lugar> = {
+  erp: { marco: '2 / 10', filas: '5 / 9', texto: '11 / 16', luz: '1,.06,6.2,3.1,32,.29', usa: ['Next.js', 'Angular', 'React Native', 'Spring Boot', 'NestJS', 'Docker'] },
+  runescope: { marco: '9 / 17', filas: '11 / 15', texto: '2 / 8', usa: ['Next.js', 'NestJS', 'Redis', 'PostgreSQL', 'Docker'] },
+  fincore: { marco: '3 / 9', filas: '18 / 21', texto: '10 / 15', luz: '.04,1,6.4,3.2,-28,.42', usa: ['Angular'] },
+  'mission-control': { marco: '8 / 16', filas: '23 / 27', texto: '2 / 7', usa: ['Go', 'Svelte', 'SQLite'] },
+  'panama-economico': { marco: '1 / 8', filas: '30 / 33', texto: '9 / 15', usa: ['Python', 'Ollama'] },
+};
+---
+
+<section id="proyectos" class="tela" aria-labelledby="proyectos-titulo">
+  <h2 id="proyectos-titulo" class="titulo"><span data-texto data-paso>{t.title}</span></h2>
+  {
+    casos.map((c) => {
+      const slug = slugOf(c);
+      const l = lugares[slug];
+      const href = caseHref(slug, locale);
+      return (
+        <>
+          <a class="marco" href={href} tabindex="-1" aria-hidden="true" data-marco data-dibujo={slug} data-color={slug} data-luz={l.luz} style={`--c:${l.marco};--f:${l.filas}`} />
+          <article id={`proyecto-${slug}`} class="centro" data-proyecto={slug} style={`--c:${l.texto};--f:${l.filas}`}>
+            <a href={href} data-texto data-paso>
+              <h3 class="subtitulo">
+                <span data-nombre>{c.data.title}</span>
+                <Flecha />
+              </h3>
+              <p class="texto suave">{c.data.resumen}</p>
+              <Tecnologias label={t.tech} lista={l.usa} />
+            </a>
+          </article>
+        </>
+      );
+    })
+  }
+</section>
+
+<style>
+  section {
+    min-height: calc(34 * var(--u));
+  }
+  h2 {
+    --c: 2 / 9;
+    --f: 2 / 4;
+  }
+  h2 span {
+    display: inline-block;
+  }
+  h3 {
+    display: flex;
+  }
+  article {
+    scroll-margin-top: calc(2.5 * var(--u));
+  }
+  article a {
+    display: block;
+    width: fit-content;
+    text-decoration: none;
+  }
+  .texto {
+    max-width: 40ch;
+    margin-top: 4px;
+  }
+  @media (max-width: 999px) {
+    section {
+      padding-top: 72px;
+    }
+    h2 {
+      padding-bottom: 32px;
+    }
+    .marco {
+      height: calc(3.2 * var(--u));
+    }
+    article {
+      padding-block: 18px 80px;
+      scroll-margin-top: calc(4 * var(--u));
+    }
+  }
+</style>

@@ -27,6 +27,13 @@
   });
   const valido = $derived(!errores.nombre && !errores.correo && !errores.mensaje);
 
+  // El marco que contiene el formulario traza su borde según los campos que ya están completos.
+  let formulario: HTMLFormElement;
+  $effect(() => {
+    const listos = Object.values(errores).filter((e) => !e).length;
+    formulario.closest('[data-marco]')?.dispatchEvent(new CustomEvent('avance', { detail: estado === 'ok' ? 1 : listos / 3 }));
+  });
+
   async function enviar(e: SubmitEvent) {
     e.preventDefault();
     tocado = true;
@@ -67,26 +74,27 @@
   }
 </script>
 
-<form onsubmit={enviar} novalidate>
-  <div class="seg" role="group" aria-label={t.reasonLabel}>
-    <button type="button" aria-pressed={motivo === 'vacante'} onclick={() => (motivo = 'vacante')}>{t.job}</button>
-    <button type="button" aria-pressed={motivo === 'proyecto'} onclick={() => (motivo = 'proyecto')}>{t.project}</button>
-  </div>
+<form bind:this={formulario} onsubmit={enviar} novalidate>
+  <fieldset>
+    <legend class="sr-only">{t.reasonLabel}</legend>
+    <label><input type="radio" name="motivo" value="vacante" bind:group={motivo} />{t.job}</label>
+    <label><input type="radio" name="motivo" value="proyecto" bind:group={motivo} />{t.project}</label>
+  </fieldset>
 
   <div class="row">
-    <label class:bad={tocado && errores.nombre}>
+    <label class="campo" class:bad={tocado && errores.nombre}>
       <span>{t.name}</span>
       <input bind:value={nombre} name="nombre" autocomplete="name" aria-invalid={tocado && !!errores.nombre} />
       <small>{tocado ? errores.nombre : ''}</small>
     </label>
-    <label class:bad={tocado && errores.correo}>
+    <label class="campo" class:bad={tocado && errores.correo}>
       <span>{t.email}</span>
       <input bind:value={correo} name="email" type="email" autocomplete="email" inputmode="email" aria-invalid={tocado && !!errores.correo} />
       <small>{tocado ? errores.correo : ''}</small>
     </label>
   </div>
 
-  <label class:bad={tocado && errores.mensaje}>
+  <label class="campo" class:bad={tocado && errores.mensaje}>
     <span>{textos[motivo].label}</span>
     <textarea bind:value={mensaje} name="mensaje" rows="3" placeholder={textos[motivo].ph} aria-invalid={tocado && !!errores.mensaje}></textarea>
     <small>{tocado ? errores.mensaje : ''}</small>
@@ -97,10 +105,10 @@
   </label>
 
   <div class="send">
-    <button class="btn" type="submit" disabled={estado === 'enviando'}>
+    <button class="boton" type="submit" disabled={estado === 'enviando'}>
       {estado === 'enviando' ? t.sending : t.send}
     </button>
-    <p role="status">
+    <p class="nota" role="status">
       {#if estado === 'ok'}
         {t.ok}
       {:else if estado === 'error'}
@@ -113,78 +121,76 @@
 <style>
   form {
     display: grid;
-    gap: 6px;
+    align-content: center;
+    gap: 14px 24px;
+    height: 100%;
+    padding: clamp(24px, calc(0.5 * var(--u)), 56px);
   }
-  .seg {
-    display: inline-flex;
+  fieldset {
+    display: flex;
     flex-wrap: wrap;
+    gap: 4px 28px;
+    margin: 0 0 8px;
+    padding: 0;
+    border: 0;
+  }
+  fieldset label {
+    display: flex;
+    align-items: center;
     gap: 10px;
-    margin-bottom: 16px;
-  }
-  .seg button {
     min-height: 44px;
-    padding: 0 18px;
-    border: 1px solid var(--linea);
-    border-radius: 8px;
-    background: none;
-    color: var(--suave);
-    transition:
-      border-color 0.25s,
-      color 0.25s;
+    cursor: pointer;
   }
-  .seg button:hover {
-    color: var(--tinta);
-  }
-  .seg button[aria-pressed='true'] {
-    border-color: var(--celeste);
-    color: var(--celeste);
+  input[type='radio'] {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: var(--tinta);
   }
   .row {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 20px;
+    gap: 14px 24px;
   }
-  label {
-    display: grid;
-    gap: 6px;
-    font-size: 15px;
-    color: var(--suave);
+  .campo {
+    display: block;
+    font: var(--nota);
+    font-weight: 600;
   }
-  input,
-  textarea {
+  .campo :is(input, textarea) {
+    display: block;
     width: 100%;
-    padding: 13px 14px;
-    border: 1px solid var(--linea);
-    border-radius: 8px;
-    /* Sin fondo propio: con un borde translúcido y redondeado, cada campo se dibujaba aparte y frenaba el scroll. */
+    padding: 9px 0;
+    border: 0;
+    border-bottom: 1px solid var(--suave);
+    border-radius: 0;
     background: none;
     color: var(--tinta);
-    font: inherit;
-    font-size: 16px;
-    transition: border-color 0.25s;
+    font: var(--texto);
   }
-  textarea {
-    resize: vertical;
-    min-height: 120px;
-    line-height: 1.5;
+  .campo textarea {
+    min-height: 96px;
+    resize: none;
   }
-  textarea::placeholder {
+  .campo ::placeholder {
     color: var(--suave);
-    opacity: 0.85;
+    opacity: 1;
   }
-  input:focus,
-  textarea:focus {
+  .campo :is(input, textarea):focus {
     outline: none;
-    border-color: var(--celeste);
+    border-color: var(--tinta);
+    box-shadow: 0 1px 0 var(--tinta);
   }
-  .bad input,
-  .bad textarea {
-    border-color: #ffb4a2;
+  .bad :is(input, textarea) {
+    border-color: var(--error);
   }
   small {
-    min-height: 1.5em;
+    display: block;
+    min-height: 1.6em;
+    padding-top: 2px;
+    font: var(--nota);
     font-size: 14px;
-    color: #ffb4a2;
+    color: var(--error);
   }
   /* Sin sacarlo de la pantalla: tan lejos se vuelve una capa aparte. */
   .trap {
@@ -200,7 +206,6 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 12px 20px;
-    margin-top: 6px;
   }
   .send p {
     margin: 0;
@@ -210,17 +215,11 @@
     cursor: progress;
   }
   @media (max-width: 640px) {
-    .seg {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-    }
-    .seg button {
-      padding: 0 8px;
-      font-size: 15px;
+    form {
+      padding: 24px 20px;
     }
     .row {
       grid-template-columns: 1fr;
-      gap: 0;
     }
   }
 </style>
