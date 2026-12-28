@@ -143,13 +143,8 @@ h3 {
   z-index: -1;
   inset: 0 24px; /* deja libres las esquinas redondeadas */
   height: 100lvh;
-  background: url('../assets/laminas.png') 50% 0 / 72px 8px;
+  background: url('../assets/laminas.png') -24px 0 / var(--lamina, 72px) 8px;
   pointer-events: none;
-}
-@media (max-width: 699px) {
-  .hoja.clara::before {
-    background-size: 44px 8px;
-  }
 }
 
 /* Encabezado de sección: línea, título a la izquierda y una frase a la derecha. */

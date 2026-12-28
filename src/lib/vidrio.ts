@@ -16,7 +16,6 @@ import { gsap } from 'gsap';
 
 /** Láminas que se siguen por separado (alcanza para pantallas de unos 4600 px de ancho). */
 const LAMINAS = 64;
-const MITAD = LAMINAS / 2;
 /** Giro de una lámina abierta del todo, en radianes: casi de canto. */
 const ABIERTA = 1.5;
 
@@ -82,9 +81,9 @@ float caja(vec2 p, vec2 medio, float r) {
 
 void main() {
   vec2 p = vec2(gl_FragCoord.x / uEscala, uTam.y - gl_FragCoord.y / uEscala);
-  float n = floor((p.x - uTam.x * 0.5) / uLamina + 0.5);
-  float eje = uTam.x * 0.5 + n * uLamina;
-  float giro = uGiro[int(clamp(n + ${MITAD}.0, 0.0, ${LAMINAS - 1}.0))];
+  float n = floor(p.x / uLamina);
+  float eje = (n + 0.5) * uLamina;
+  float giro = uGiro[int(clamp(n, 0.0, ${LAMINAS - 1}.0))];
   float s = sin(giro);
   float c = cos(giro);
 
@@ -95,7 +94,7 @@ void main() {
   float x = p.x - eje + sign(s) * canto * 0.5;
 
   float arriba = uPuntas.x > 0.0 ? uCaja.x + 28.0 + azar(n + 7.0) * uPuntas.x : -60.0;
-  float abajo = uPuntas.y > 0.0 ? uCaja.y - azar(n) * uPuntas.y : uTam.y + 60.0;
+  float abajo = uPuntas.y > 0.0 ? uCaja.y - azar(n) * uPuntas.y * 0.72 : uTam.y + 60.0;
   float sd = caja(vec2(p.x - eje, p.y - 0.5 * (arriba + abajo)), vec2(medio, 0.5 * (abajo - arriba)), min(medio, 12.0));
   float forma = smoothstep(0.5, -0.5, sd * uEscala);
 
@@ -145,8 +144,8 @@ export const rgb = (hex: string) => {
   const n = parseInt(hex.trim().replace('#', ''), 16);
   return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
 };
-/** Ancho de una lámina, en px, según el de la ventana. El mismo de `.hoja.clara::before` en global.css. */
-export const anchoLamina = (ventana: number) => (ventana < 700 ? 44 : 72);
+/** Ancho de una lámina, en px. Se ajusta para que en la ventana quepa un número entero de láminas. */
+export const anchoLamina = (ventana: number) => ventana / Math.min(LAMINAS, Math.round(ventana / (ventana < 700 ? 44 : 72)));
 const entre = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const suave = (v: number) => v * v * (3 - 2 * v);
 
@@ -222,11 +221,10 @@ export function vidrio(
     const t = u.uTiempo.value;
     const { value: entrada } = u.uEntrada;
     for (let i = 0; i < LAMINAS; i++) {
-      const n = i - MITAD;
-      const lugar = entre(0.5 + (n * u.uLamina.value) / ancho); // 0 a la izquierda, 1 a la derecha
+      const lugar = entre(((i + 0.5) * u.uLamina.value) / ancho); // 0 a la izquierda, 1 a la derecha
       const cerrada = suave(entre(entrada * 2 - lugar));
       const abre = quieto ? 0 : Math.max(1 - cerrada, suave(entre(avance * 1.6 - (1 - lugar) * 0.6)));
-      const vaiven = quieto ? 0.18 * Math.sin(n * 0.5) : 0.24 * Math.sin(t * 0.42 + n * 0.38) + 0.1 * Math.sin(t * 0.23 - n * 0.9);
+      const vaiven = quieto ? 0.18 * Math.sin(i * 0.5) : 0.24 * Math.sin(t * 0.42 + i * 0.38) + 0.1 * Math.sin(t * 0.23 - i * 0.9);
       const libre = entre(vaiven + empuje[i], -1.3, 1.3);
       giro[i] = libre + (ABIERTA - libre) * abre;
     }
@@ -241,6 +239,8 @@ export function vidrio(
     canvas.style.width = canvas.style.height = '';
     u.uTam.value = [ancho, alto];
     u.uLamina.value = anchoLamina(ancho);
+    // Las láminas de la sección clara (global.css) usan la misma medida.
+    document.documentElement.style.setProperty('--lamina', `${u.uLamina.value}px`);
     // También sirve de calentamiento: sin este primer dibujo, la tarjeta gráfica prepara todo a mitad del scroll.
     pintar();
   };
@@ -277,7 +277,7 @@ export function vidrio(
 
     const dx = raton.dentro ? (raton.x - raton.antes) / u.uLamina.value : 0;
     raton.antes = raton.x;
-    const centro = (raton.x - u.uTam.value[0] / 2) / u.uLamina.value + MITAD;
+    const centro = raton.x / u.uLamina.value - 0.5;
     for (let i = 0; i < LAMINAS; i++) {
       const cerca = Math.exp(-((i - centro) ** 2) / 1.6);
       velocidad[i] += dx * cerca * 3.2 - empuje[i] * 26 * dt;

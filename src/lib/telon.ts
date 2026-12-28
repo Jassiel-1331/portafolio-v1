@@ -27,9 +27,9 @@ const float GRUESO = 5.0;  // canto, en px CSS
 
 void main() {
   vec2 p = vec2(gl_FragCoord.x / uEscala, uTam.y - gl_FragCoord.y / uEscala);
-  float n = floor((p.x - uTam.x * 0.5) / uLamina + 0.5);
-  float x = p.x - uTam.x * 0.5 - n * uLamina;
-  float lugar = clamp(0.5 + n * uLamina / uTam.x, 0.0, 1.0);
+  float n = floor(p.x / uLamina);
+  float x = p.x - (n + 0.5) * uLamina;
+  float lugar = (n + 0.5) * uLamina / uTam.x;
 
   // Cada lámina pasa de canto (una línea) a frente (todo su ancho).
   float a = clamp(uPos * (1.0 + DESFASE) - lugar * DESFASE, 0.0, 1.0);
@@ -38,7 +38,7 @@ void main() {
   float canto = GRUESO * s * smoothstep(0.0, 0.12, a);
   float cara = 0.5 * uLamina * cos(giro) + step(0.999, a);
   float medio = cara + canto * 0.5;
-  float forma = smoothstep(0.5, -0.5, (abs(x) - medio) * uEscala);
+  float forma = smoothstep(0.5, -0.5, (abs(x) - medio) * uEscala) * step(0.001, a); // sin empezar no hay ni línea
 
   float u = clamp((x + canto * 0.5) / max(cara, 0.001), -1.0, 1.0);
   vec3 tinte = uColor + uLuz * s * (0.05 + 0.3 * exp(-pow((u + 0.8) / 0.16, 2.0)));
