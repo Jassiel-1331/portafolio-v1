@@ -1,13 +1,10 @@
 /**
- * Marco: una luz recorre el borde, el borde queda trazado y después aparece el contenido (un dibujo hecho de
- * cajas de línea, una app de muestra o el formulario). Nada se rellena: todo es contorno.
+ * Marco: una luz recorre el borde y el borde queda trazado. Nada se rellena: todo es contorno. Si lleva una app de
+ * muestra ([data-contenido]), aparece cuando el borde está casi completo.
  *
- * En el HTML: data-marco, data-color (token de global.css) y, si lleva dibujo, data-dibujo.
+ * En el HTML: data-marco y data-color (token de global.css).
  */
-import { dibujos, type Pincel } from '../dibujos';
 import { azar, color, contorno, densidad, fino, lim, mezcla, suave } from '../trazo';
-
-const CELDAS = 6; // por módulo
 
 export class Marco {
   readonly el: HTMLElement;
@@ -25,8 +22,7 @@ export class Marco {
   private vuelta = 0;
   private w = 0;
   private h = 0;
-  private modulo = 96;
-  private tinta = { propia: '', clara: '', media: '', baja: '', linea: '', fondo: '' };
+  private tinta = { propia: '', clara: '', linea: '' };
 
   constructor(
     el: HTMLElement,
@@ -37,7 +33,7 @@ export class Marco {
     const lienzo = el.querySelector<HTMLCanvasElement>(':scope > canvas') ?? el.appendChild(document.createElement('canvas'));
     lienzo.setAttribute('aria-hidden', 'true');
     this.x = lienzo.getContext('2d')!;
-    const nombre = el.dataset.dibujo ?? el.dataset.color ?? '';
+    const nombre = el.dataset.color ?? '';
     this.r = azar(nombre.length * 7 + 3);
     this.origen = this.r() < 0.5 ? 0 : 0.5;
     this.dura = this.contenido ? 640 : 1300 + this.r() * 500;
@@ -55,8 +51,7 @@ export class Marco {
     if (this.inicio && ahora - this.vuelta > 2400) this.vuelta = ahora;
   }
 
-  medir(modulo: number) {
-    this.modulo = modulo;
+  medir() {
     this.w = this.el.clientWidth;
     this.h = this.el.clientHeight;
     const c = this.x.canvas;
@@ -65,10 +60,7 @@ export class Marco {
     this.tinta = {
       propia: color(this.el.dataset.color ?? 'tinta'),
       clara: color('tinta'),
-      media: color('suave'),
-      baja: color('bajo'),
       linea: color('linea'),
-      fondo: color('fondo'),
     };
   }
 
@@ -79,42 +71,11 @@ export class Marco {
     const g = fino(1.25);
     const t = ahora - this.inicio;
     const p = t / this.dura;
-    // Una app de muestra no se hace esperar tanto como un dibujo.
-    const entra = suave(this.contenido ? (p - 0.35) / 0.65 : (p - 0.75) / 0.8);
+    const entra = suave((p - 0.35) / 0.65);
     const todo = [0, 0, w, h] as const;
     x.setTransform(d, 0, 0, d, 0, 0);
     x.clearRect(0, 0, w, h);
 
-    const dibujo = dibujos[this.el.dataset.dibujo ?? ''];
-    if (dibujo && entra > 0) {
-      const q = this.modulo / CELDAS;
-      const px = (v: number) => Math.round(v * q * d) / d;
-      // Deja pasar un poco de la luz que haya detrás.
-      x.fillStyle = tinta.fondo;
-      x.globalAlpha = entra * 0.8;
-      x.fillRect(0, 0, w, h);
-      const pincel: Pincel = {
-        caja(X, Y, A, B, c, al) {
-          const [a, b, m, n] = [px(X), px(Y), px(A), px(B)];
-          x.globalAlpha = al * entra;
-          x.fillStyle = c;
-          x.fillRect(a, b, m, g);
-          x.fillRect(a, b + n - g, m, g);
-          x.fillRect(a, b + g, g, n - 2 * g);
-          x.fillRect(a + m - g, b + g, g, n - 2 * g);
-        },
-        traza(X, Y, A, B, c, k, al = 1) {
-          if (k > 0 && al > 0) contorno(x, [px(X), px(Y), px(A), px(B)], 0, Math.min(1, k), { tinta: c, grueso: g * 1.5, alfa: al * entra });
-        },
-        linea(X, Y, X1, Y1, c, al) {
-          if (al <= 0) return;
-          x.globalAlpha = al * entra;
-          x.fillStyle = c;
-          x.fillRect(px(Math.min(X, X1)), px(Math.min(Y, Y1)), Math.max(g, px(Math.abs(X1 - X))), Math.max(g, px(Math.abs(Y1 - Y))));
-        },
-      };
-      dibujo(pincel, { W: w / q, H: h / q, t: Math.max(0, t - this.dura) / 1000, tinta, quieto: this.quieto });
-    }
     if (this.contenido && this.contenido.style.opacity !== '1') this.contenido.style.opacity = entra >= 1 ? '1' : Math.max(0.002, entra).toFixed(3); // ver [data-contenido] en global.css
 
     contorno(x, todo, 0, 1, { tinta: tinta.linea, grueso: g });

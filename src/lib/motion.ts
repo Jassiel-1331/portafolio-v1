@@ -9,8 +9,6 @@
 import Lenis from 'lenis';
 
 export const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-/** La trayectoria y los proyectos se colocan en módulos a partir de este ancho (mismo corte que global.css). */
-const AMPLIA = '(min-width: 1000px)';
 
 /* ---------- Un solo reloj para todo lo que se anima ---------- */
 type Cuadro = (ahora: number) => void;
@@ -53,7 +51,7 @@ export function onPage(setup: () => Cleanup) {
   setups.push(setup);
 }
 
-/** Cada elemento [data-paso] aparece una sola vez; los que llegan juntos lo hacen por turnos (--i). */
+/** Cada elemento [data-paso] sube a su sitio una sola vez; los que llegan juntos lo hacen por turnos (--i). */
 function pasos() {
   if (reducedMotion()) return () => {};
   const io = new IntersectionObserver(
@@ -69,11 +67,7 @@ function pasos() {
     },
     { rootMargin: '0px 0px -9% 0px', threshold: 0.12 },
   );
-  // En la vista amplia, los textos de la trayectoria esperan a que la línea llegue a su peldaño.
-  const conLinea = matchMedia(AMPLIA).matches;
-  document.querySelectorAll<HTMLElement>('[data-paso]:not(.visto)').forEach((el) => {
-    if (!(conLinea && el.matches('[data-peldano]'))) io.observe(el);
-  });
+  document.querySelectorAll('[data-paso]:not(.visto)').forEach((el) => io.observe(el));
   return () => io.disconnect();
 }
 

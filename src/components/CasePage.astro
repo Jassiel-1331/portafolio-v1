@@ -1,6 +1,8 @@
 ---
 /**
  * Página de un caso. La usan /trabajo/[slug] (español) y /en/work/[slug] (inglés).
+ * Plantilla fija: etiqueta, título, frase, entrada, puntos clave y tecnologías; muestra; ficha; por qué se hizo, cómo
+ * funciona, cómo se desarrolló y resultado; siguiente.
  * Se llega desde la lista del inicio, y el nombre del proyecto viaja hasta aquí. La app de muestra es el producto tal
  * cual: completa, quieta y navegable con sus propios menús.
  */
@@ -57,20 +59,20 @@ const jsonLd: Record<string, unknown> = d.demo
 
 const slug = slugOf(caso);
 const siguiente = slugOf(next);
-const [origen] = d.kicker.split(' · ');
 const erp = d.mockup === 'erp';
 ---
 
 <Base title={`${d.title} · Einer Mosquera`} description={d.lead} type="article" jsonLd={jsonLd}>
   <article>
     <header class="tela cab">
-      <p class="volver nota"><a class="suave" href={localizePath(`/#proyecto-${slug}`, locale)} data-texto>{t.back}</a></p>
+      <nav class="paso nota" aria-label={t.sheet} data-texto>
+        <a class="suave" href={localizePath(`/#proyecto-${slug}`, locale)}>{t.back}</a>
+        <a class="suave" href={caseHref(siguiente, locale)}>{t.nextShort}: {next.data.corto ?? next.data.title}<Flecha /></a>
+      </nav>
       <div class="intro">
-        <p class="nota" data-texto data-paso>
-          <span class="nombre" style={`view-transition-name: titulo-${slug}`}>{d.title}</span>
-          <span class="suave">{origen}</span>
-        </p>
-        <h1 class="titulo" data-texto data-paso>{d.headline}</h1>
+        <p class="nota suave" data-texto data-paso>{d.kicker}</p>
+        <h1 class="titulo" data-texto data-paso><span style={`view-transition-name: titulo-${slug}`}>{d.title}</span></h1>
+        <p class="subtitulo" data-texto data-paso>{d.headline}</p>
         <p class="texto suave" data-texto data-paso>{d.lead}</p>
         {
           (d.demo || d.repo) && (
@@ -80,6 +82,13 @@ const erp = d.mockup === 'erp';
             </p>
           )
         }
+      </div>
+      <div class="claves">
+        <h2 class="sr-only">{t.points}</h2>
+        <ul>
+          {d.puntos.map((p) => <li class="regla texto" data-texto data-paso>{p}</li>)}
+        </ul>
+        <p class="nota suave" data-texto data-paso><span class="sr-only">{t.tech}: </span>{d.tags.join(' · ')}</p>
       </div>
     </header>
 
@@ -103,8 +112,18 @@ const erp = d.mockup === 'erp';
 
     <div class="tela lectura">
       <section>
-        <h2 class="subtitulo" data-texto data-paso>{t.points}</h2>
-        <ul class="texto" data-texto data-paso>{d.puntos.map((p) => <li>{p}</li>)}</ul>
+        <h2 class="subtitulo" data-texto data-paso>{t.sheet}</h2>
+        <div data-texto data-paso>
+          <dl class="ficha">
+            {d.ficha.map((f) => (
+              <div class="regla">
+                <dt class="nota suave">{f.label}</dt>
+                <dd class="texto">{f.value}</dd>
+              </div>
+            ))}
+          </dl>
+          {d.nota && <p class="aviso nota suave">{d.nota}</p>}
+        </div>
       </section>
       <section>
         <h2 class="subtitulo" data-texto data-paso>{t.why}</h2>
@@ -144,30 +163,13 @@ const erp = d.mockup === 'erp';
           </section>
         )
       }
-      <section>
-        <h2 class="subtitulo" data-texto data-paso>{t.sheet}</h2>
-        <div data-texto data-paso>
-          <dl class="ficha">
-            {d.ficha.map((f) => (
-              <div>
-                <dt class="nota suave">{f.label}</dt>
-                <dd class="texto">{f.value}</dd>
-              </div>
-            ))}
-          </dl>
-          {d.nota && <p class="aviso nota suave">{d.nota}</p>}
-        </div>
-      </section>
     </div>
 
-    <nav class="tela siguiente" aria-label={t.next} data-proyecto={siguiente}>
-      <a class="marco" href={caseHref(siguiente, locale)} tabindex="-1" aria-hidden="true" data-marco data-dibujo={siguiente} data-color={siguiente} data-luz="0,1,6.4,3,-28,.3"></a>
-      <a class="destino centro" href={caseHref(siguiente, locale)}>
-        <span data-texto data-paso>
-          <span class="nota suave">{t.next}</span>
-          <span class="titulo"><span data-nombre>{next.data.title}</span><Flecha /></span>
-          <span class="texto suave">{next.data.resumen}</span>
-        </span>
+    <nav class="tela siguiente" aria-label={t.next}>
+      <a class="regla" href={caseHref(siguiente, locale)} data-proyecto={siguiente} data-texto data-paso>
+        <span class="nota suave">{t.next}</span>
+        <span class="titulo"><span data-nombre>{next.data.corto ?? next.data.title}</span><Flecha /></span>
+        <span class="texto suave">{next.data.resumen}</span>
       </a>
     </nav>
   </article>
@@ -176,40 +178,54 @@ const erp = d.mockup === 'erp';
 <style>
   .cab {
     grid-auto-rows: auto;
-    padding-top: calc(1.8 * var(--u));
+    padding-top: 92px;
   }
-  .volver {
-    --c: 2 / 6;
+  .paso {
+    --c: 2 / 16;
     --f: 1;
-    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 4px 24px;
+    margin-bottom: 30px;
   }
-  .volver a {
-    display: inline-block;
-    padding-block: 2px 12px;
-    text-underline-offset: 0.32em;
-    text-decoration-thickness: 1px;
+  .paso a {
+    display: flex;
+    padding-block: 6px;
+    text-decoration: none;
   }
-  .volver a:hover {
+  .paso a:hover {
     color: var(--tinta);
   }
   .intro {
-    --c: 6 / 15;
-    --f: 1;
+    --c: 2 / 9;
+    --f: 2;
   }
   .intro > * {
     width: fit-content;
   }
-  .nombre {
-    display: inline-block;
-    margin-right: 10px;
-    font-weight: 600;
+  .intro h1 {
+    margin: 6px 0 10px;
   }
-  .intro .titulo {
-    max-width: 20ch;
-    margin: 8px 0 14px;
+  .intro h1 span {
+    display: inline-block;
+  }
+  .intro .texto {
+    margin-top: 12px;
   }
   .acciones {
-    margin: 22px 0 0;
+    margin: 18px 0 0;
+  }
+  .claves {
+    --c: 10 / 16;
+    --f: 2;
+  }
+  .claves li {
+    max-width: none;
+    padding-block: 12px;
+  }
+  .claves > p {
+    margin-top: 16px;
   }
 
   /* La app se ve entera en una ventana normal: su alto es unos dos tercios del ancho. */
@@ -291,45 +307,42 @@ const erp = d.mockup === 'erp';
     align-items: baseline;
     gap: 24px;
     padding-block: 14px;
-    border-top: 1px solid var(--linea);
   }
   .aviso {
     margin-top: 14px;
   }
 
   .siguiente {
-    min-height: calc(8 * var(--u));
+    grid-auto-rows: auto;
+    padding-block: calc(0.8 * var(--u)) calc(1.4 * var(--u));
   }
-  .siguiente .marco {
-    --c: 9 / 16;
-    --f: 3 / 7;
-  }
-  .destino {
-    --c: 2 / 8;
-    --f: 3 / 7;
+  .siguiente a {
+    --c: 2 / 16;
+    display: block;
+    padding-block: 28px 32px;
     text-decoration: none;
   }
-  .destino > span {
+  .siguiente a > span {
     display: block;
     width: fit-content;
   }
-  .destino > span > span {
-    display: block;
-  }
-  .destino .titulo {
+  .siguiente .titulo {
     display: flex;
-    margin: 6px 0 10px;
+    margin: 6px 0 8px;
   }
-  .destino .texto {
-    max-width: 40ch;
+  .siguiente a:is(:hover, :focus-visible)::after {
+    transform: scaleX(1);
   }
 
   @media (max-width: 999px) {
     .cab {
       padding-top: 84px;
     }
-    .volver {
+    .paso {
       margin-bottom: 20px;
+    }
+    .intro {
+      padding-bottom: 28px;
     }
     .demo {
       padding-top: 36px;
@@ -352,14 +365,11 @@ const erp = d.mockup === 'erp';
       gap: 0;
     }
     .siguiente {
-      min-height: 0;
-      padding-block: 60px 40px;
+      padding-block: 32px 56px;
     }
-    .siguiente .marco {
-      height: calc(3.2 * var(--u));
-    }
-    .destino {
-      padding-block: 18px 48px;
+    .siguiente a {
+      margin-inline: 20px;
+      padding-inline: 0;
     }
   }
 

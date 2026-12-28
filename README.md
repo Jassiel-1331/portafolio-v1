@@ -1,18 +1,28 @@
 # Portafolio · Einer Mosquera
 
-Sitio personal hecho con **Astro 7**, islas de **Svelte 5** y **Lenis**. Los dibujos y las luces son Canvas 2D propio, sin librerías.
+Sitio personal hecho con **Astro 7**, islas de **Svelte 5** y **Lenis**. Las luces y los bordes son Canvas 2D propio, sin librerías.
 
 ## Cómo está pensado
 
-Fondo grafito casi vacío, letra clara y aire. El color no decora: cada proyecto tiene el suyo y aparece en el borde de su marco y en la luz que sale de detrás.
+La página responde, en este orden, a lo que busca quien contrata: qué hago, dónde trabajo y con qué, qué he construido, cómo llegué hasta aquí y cómo escribirme.
 
-- **Retícula:** la página mide 16 módulos de ancho (6 en el teléfono) y todo ocupa módulos enteros (`--n` y `--u` en `global.css`). Solo se ve donde le llega una luz, y nunca pasa por detrás de un texto.
-- **Letra:** cinco tamaños (`.portada`, `.titulo`, `.subtitulo`, `.texto`, `.nota`), dos pesos y dos tintas. Nada más.
-- **Marcos:** una luz recorre el borde, el borde queda trazado y luego aparece el contenido. Nada se rellena: todo es contorno (`src/lib/fondo/marco.ts`).
-- **Luces:** pocas, detrás de algunos marcos. Se dibujan una vez y después solo se mueven y cambian de opacidad (`src/lib/fondo/luces.ts`). Se ponen con `data-luz="x,y,radioX,radioY,giro,fuerza"`.
-- **Proyectos:** en el inicio solo hay un dibujo (`src/lib/dibujos.ts`), una línea de texto y sus tecnologías. El detalle está en la página de cada uno.
-- **Trayectoria:** una sola línea que sube en escalones al bajar por la página (`src/lib/fondo/escalera.ts`). En el teléfono es una lista.
-- **Contacto:** el borde del formulario se traza a medida que se completa.
+1. **Apertura:** etiqueta, titular, disponibilidad y dos botones. El marco cuenta el titular con el recorrido de un pedido.
+2. **Trabajo actual:** CPT-SOFT, qué aporto (01 a 03) y un solo bloque con el perfil y las tecnologías. Va aparte de la trayectoria.
+3. **Proyectos:** un índice con una fila por caso, en el mismo orden que el enlace «Siguiente» (`order` en cada `.md`).
+4. **Trayectoria:** de 2023 a hoy, en una sola vista.
+5. **Contacto:** GitHub y formulario para una vacante o un proyecto.
+
+Las páginas de proyecto comparten plantilla: etiqueta, título, frase, entrada, puntos clave y tecnologías; muestra interactiva; ficha; por qué se hizo, cómo funciona, cómo se desarrolló y resultado; siguiente.
+
+### Reglas visuales
+
+- **Fondo:** grafito casi vacío, con dos tonos (`--fondo` y `--banda`) para separar secciones sin cajas, y un solo acento (`--acento`). El color propio de cada proyecto solo aparece en su página.
+- **Retícula:** la página mide 16 módulos de ancho (6 en el teléfono), con `--n` y `--u` en `global.css`. Solo se ve donde le llega una luz, y nunca pasa por detrás de un texto.
+- **Letra:** Google Sans, cinco tamaños (`.portada`, `.titulo`, `.subtitulo`, `.texto`, `.nota`), dos pesos y dos tintas.
+- **Listas en vez de tarjetas:** las filas se separan con una línea (`.regla`), que se traza con el acento al señalarlas.
+- **El texto siempre se ve:** al llegar a la pantalla solo termina de subir a su sitio; nada espera al scroll para aparecer.
+- **Marcos:** una luz recorre el borde y queda trazado (`src/lib/fondo/marco.ts`). Solo hay en la apertura, el formulario y las muestras.
+- **Luces:** pocas. Se dibujan una vez y después solo se mueven y cambian de opacidad (`src/lib/fondo/luces.ts`). Se ponen con `data-luz="x,y,radioX,radioY,giro,fuerza"`.
 - **Cambio de página:** lo anterior se apaga, el nombre del proyecto viaja a su sitio y luego aparece la página (View Transitions).
 - **Mockups:** solo en la página de cada proyecto, nunca en el inicio. Llegan completos y quietos; cambian de pantalla con sus propios menús.
 - Páginas de caso generadas desde `src/content/casos/*.md`.
@@ -37,7 +47,6 @@ src/
   layouts/Base.astro Fuentes, metadatos y cabecera
   lib/motion.ts      Scroll suave, entrada del contenido, cabecera y ciclo de vida por página
   lib/fondo/         Luces, marcos y escalera; index.ts los une
-  lib/dibujos.ts     Dibujo de la presentación y de cada proyecto
   lib/trazo.ts       Utilidades de dibujo compartidas
   pages/             Inicio, casos y 404
 ```

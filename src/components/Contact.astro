@@ -20,15 +20,16 @@ const enlaces = [
 const year = new Date().getFullYear();
 ---
 
-<section id="contacto" class="tela" aria-labelledby="contacto-titulo" data-luz=".5,.9,10.5,4.8,0,.27" data-color="runescope">
+<section id="contacto" class="tela" aria-labelledby="contacto-titulo" data-luz=".5,.9,10.5,4.8,0,.27" data-color="acento">
   <div class="intro">
     <h2 id="contacto-titulo" class="portada" data-texto data-paso>{t.title}</h2>
     <p class="texto suave" data-texto data-paso>{t.lead}</p>
+    <p class="nota suave lugar" data-texto data-paso>{t.place}</p>
     <p class="acciones" data-texto data-paso>
       {enlaces.map((e) => <a class="enlace" href={e.href} rel="me noopener" target={e.href.startsWith('mailto:') ? undefined : '_blank'}>{e.label}</a>)}
     </p>
   </div>
-  <div class="marco" data-marco data-color="tinta" data-avance>
+  <div class="marco" data-marco data-color="acento" data-avance>
     <ContactForm client:visible endpoint={endpoint} t={dict.form} />
   </div>
   <footer class="nota suave" data-texto>
@@ -39,11 +40,11 @@ const year = new Date().getFullYear();
 
 <style>
   section {
-    grid-template-rows: repeat(2, var(--u)) minmax(calc(6 * var(--u)), auto) auto;
+    grid-template-rows: calc(1.7 * var(--u)) auto auto;
   }
   .intro {
     --c: 2 / 8;
-    --f: 3;
+    --f: 2;
   }
   .intro > * {
     width: fit-content;
@@ -52,16 +53,19 @@ const year = new Date().getFullYear();
     max-width: 34ch;
     margin-top: 18px;
   }
+  .lugar {
+    margin-top: 18px;
+  }
   .acciones {
-    margin: 14px 0 0;
+    margin: 10px 0 0;
   }
   .marco {
     --c: 9 / 16;
-    --f: 3;
+    --f: 2;
   }
   footer {
     --c: 2 / 16;
-    --f: 4;
+    --f: 3;
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;

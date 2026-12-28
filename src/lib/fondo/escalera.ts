@@ -1,6 +1,6 @@
 /**
  * Trayectoria: una sola línea que sube en escalones a medida que se baja por la página, con una luz en la punta.
- * El texto de cada peldaño aparece cuando la línea llega a él.
+ * El texto de cada peldaño se lee siempre y se aclara cuando la línea llega a él.
  */
 import { color, densidad, fino, lim, mezcla, suave } from '../trazo';
 import { resplandor } from './luces';
@@ -38,8 +38,8 @@ export class Escalera {
     // En pantallas angostas la trayectoria es una lista y la línea no se dibuja.
     if (!this.w) return;
     el.textContent = '';
-    const radio = modulo * 3;
-    this.punta = resplandor(el, { x: 0, y: 0, rx: radio, ry: radio, cos: 1, sen: 0 }, color('tinta'), 0.17);
+    const radio = modulo * 2.2;
+    this.punta = resplandor(el, { x: 0, y: 0, rx: radio, ry: radio, cos: 1, sen: 0 }, color('acento'), 0.2);
     const lienzo = el.appendChild(document.createElement('canvas'));
     lienzo.width = Math.round(this.w * densidad());
     lienzo.height = Math.round(this.h * densidad());
@@ -49,11 +49,11 @@ export class Escalera {
     const suelo = this.h - 3;
     const alza = (this.h - 6) / peldanos.length;
     const tramo = (de: [number, number], a: [number, number], tinta: string): Tramo => ({ de, a, tinta, largo: Math.abs(a[0] - de[0]) + Math.abs(a[1] - de[1]) });
-    this.tramos = [tramo([0, suelo], [modulo, suelo], color('bajo'))];
-    peldanos.forEach((p, i) => {
+    const tinta = color('acento');
+    this.tramos = [tramo([0, suelo], [modulo, suelo], tinta)];
+    peldanos.forEach((_, i) => {
       const x = modulo * (1 + i * 2);
       const y = suelo - alza * (i + 1);
-      const tinta = color(p.dataset.peldano!);
       this.tramos.push(tramo([x, y + alza], [x, y], tinta), tramo([x, y], [i === peldanos.length - 1 ? this.w : x + 2 * modulo, y], tinta));
     });
     this.total = this.tramos.reduce((s, t) => s + t.largo, 0);
@@ -64,7 +64,7 @@ export class Escalera {
     if (!this.w) return;
     const b = this.el.getBoundingClientRect();
     if (this.avance >= 0 && (b.top > innerHeight || b.bottom < 0)) return;
-    const meta = this.quieto ? 1 : lim((innerHeight * 0.9 - b.top) / (innerHeight * 0.72));
+    const meta = this.quieto ? 1 : lim((innerHeight * 0.86 - b.top) / (innerHeight * 0.6));
     const p = this.avance < 0 || Math.abs(meta - this.avance) < 0.0004 ? meta : mezcla(this.avance, meta, 0.14);
     if (p === this.avance) return;
     this.avance = p;
@@ -93,6 +93,6 @@ export class Escalera {
     }
     this.punta.style.transform = `translate3d(${fin[0].toFixed(1)}px,${fin[1].toFixed(1)}px,0)`;
     this.punta.style.opacity = suave(p * 8).toFixed(3);
-    this.peldanos.forEach((e, i) => e.classList.toggle('visto', recorrido > this.llegadas[i]));
+    this.peldanos.forEach((e, i) => e.classList.toggle('pasado', recorrido > this.llegadas[i]));
   }
 }

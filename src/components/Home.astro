@@ -1,7 +1,11 @@
 ---
-/** Página de inicio. La usan / (español) y /en/ (inglés). */
+/**
+ * Página de inicio. La usan / (español) y /en/ (inglés).
+ * Orden fijo: apertura, trabajo actual con el perfil, índice de proyectos, trayectoria y contacto.
+ */
 import Base from '../layouts/Base.astro';
 import Hero from './Hero.astro';
+import Trabajo from './Trabajo.astro';
 import Proyectos from './Proyectos.astro';
 import Trayectoria from './Trayectoria.astro';
 import Contact from './Contact.astro';
@@ -53,6 +57,7 @@ const person = {
 
 <Base title={t.meta.title} description={t.meta.description} jsonLd={person}>
   <Hero locale={locale} />
+  <Trabajo locale={locale} />
   <Proyectos locale={locale} />
   <Trayectoria locale={locale} />
   <Contact locale={locale} />

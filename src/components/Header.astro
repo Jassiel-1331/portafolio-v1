@@ -10,7 +10,7 @@ const { locale, alt } = Astro.props;
 const t = useT(locale).header;
 const cv = import.meta.env.PUBLIC_CV_URL;
 const links = [
-  { href: localizePath('/#proyectos', locale), label: t.projects },
+  { href: localizePath('/#trabajo', locale), label: t.work },
   { href: localizePath('/#trayectoria', locale), label: t.path },
 ];
 const langs: Array<{ code: Locale; label: string; name: string }> = [

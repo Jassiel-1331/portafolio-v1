@@ -1,10 +1,11 @@
 ---
 title: ERP de operaciones, CRM y finanzas
+corto: ERP de CPT-SOFT
 order: 1
 kicker: CPT-SOFT · Trabajo actual
 headline: El sistema con el que una empresa opera cada día.
 lead: Desarrollo módulos de un ERP en producción, en web y móvil, desde el requerimiento con el usuario hasta el despliegue.
-resumen: "Mi trabajo actual en CPT-SOFT: módulos de un ERP en producción, en web y móvil."
+resumen: "Módulos de un ERP en producción: operaciones, CRM y finanzas, en web y móvil."
 puntos:
   - Del requerimiento con el usuario a producción.
   - Next.js, Angular y React Native sobre Spring Boot y NestJS.

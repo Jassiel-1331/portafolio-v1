@@ -1,6 +1,5 @@
 /** Une el fondo, los marcos y la trayectoria de cada página: los mide, los enciende al entrar en pantalla y los pinta. */
 import { onPage, cadaCuadro, reducedMotion } from '../motion';
-import { portada } from '../dibujos';
 import { Escalera } from './escalera';
 import { Luces } from './luces';
 import { Marco } from './marco';
@@ -13,30 +12,22 @@ onPage(() => {
   const luces = new Luces(pagina, quieto);
   const elEscalera = pagina.querySelector<HTMLElement>('[data-escalera]');
   const escalera = elEscalera && new Escalera(elEscalera, quieto);
-  const rotulos = [...pagina.querySelectorAll<HTMLElement>('[data-etapa]')];
   let modulo = 96;
-  let etapa = -1;
   let fin = false;
 
   const medir = () => {
     if (fin) return;
     const columnas = Number(getComputedStyle(pagina).getPropertyValue('--n')) || 16;
     modulo = pagina.clientWidth / columnas;
-    marcos.forEach((m) => m.medir(modulo));
+    marcos.forEach((m) => m.medir());
     luces.medir(modulo, columnas < 16);
     escalera?.medir(modulo);
-    // Si la trayectoria pasa a ser lista (pantalla angosta), sus textos ya no dependen de la línea.
-    if (elEscalera && !elEscalera.clientWidth) pagina.querySelectorAll('[data-peldano]').forEach((p) => p.classList.add('visto'));
     pintar(performance.now(), true);
   };
   const pintar = (ahora: number, todo = false) => {
     luces.pintar(ahora, modulo);
     for (const m of marcos) if (m.empezado && (m.dentro || todo)) m.pintar(ahora);
     escalera?.pintar();
-    if (rotulos.length && portada.etapa !== etapa) {
-      etapa = portada.etapa;
-      rotulos.forEach((r, i) => r.classList.toggle('va', i === etapa));
-    }
   };
 
   const ojo = new IntersectionObserver(

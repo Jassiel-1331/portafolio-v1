@@ -122,9 +122,9 @@
   form {
     display: grid;
     align-content: center;
-    gap: 14px 24px;
+    gap: 26px 24px;
     height: 100%;
-    padding: clamp(24px, calc(0.5 * var(--u)), 56px);
+    padding: clamp(28px, calc(0.58 * var(--u)), 64px);
   }
   fieldset {
     display: flex;
@@ -145,12 +145,12 @@
     width: 20px;
     height: 20px;
     margin: 0;
-    accent-color: var(--tinta);
+    accent-color: var(--acento);
   }
   .row {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 14px 24px;
+    gap: 26px 40px;
   }
   .campo {
     display: block;
@@ -160,7 +160,7 @@
   .campo :is(input, textarea) {
     display: block;
     width: 100%;
-    padding: 9px 0;
+    padding: 12px 0;
     border: 0;
     border-bottom: 1px solid var(--suave);
     border-radius: 0;
@@ -169,7 +169,7 @@
     font: var(--texto);
   }
   .campo textarea {
-    min-height: 96px;
+    min-height: 124px;
     resize: none;
   }
   .campo ::placeholder {
@@ -178,8 +178,8 @@
   }
   .campo :is(input, textarea):focus {
     outline: none;
-    border-color: var(--tinta);
-    box-shadow: 0 1px 0 var(--tinta);
+    border-color: var(--acento);
+    box-shadow: 0 1px 0 var(--acento);
   }
   .bad :is(input, textarea) {
     border-color: var(--error);
@@ -206,6 +206,7 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 12px 20px;
+    margin-top: 6px;
   }
   .send p {
     margin: 0;
