@@ -22,7 +22,7 @@
   --u: calc(100cqw / var(--n));
 
   /* Cinco tamaños de letra y dos pesos (400 y 600): nada más. */
-  --sans: 'Archivo Variable', system-ui, sans-serif;
+  --sans: 'Google Sans Variable', system-ui, sans-serif;
   --portada: 600 clamp(40px, calc(0.8 * var(--u)), 88px) / 1.02 var(--sans);
   --titulo: 600 clamp(30px, calc(0.5 * var(--u)), 52px) / 1.08 var(--sans);
   --subtitulo: 600 clamp(20px, calc(0.26 * var(--u)), 26px) / 1.25 var(--sans);
@@ -88,21 +88,21 @@ h3 {
 }
 .portada {
   font: var(--portada);
-  letter-spacing: -0.034em;
+  letter-spacing: -0.028em;
   text-wrap: balance;
 }
 .titulo {
   font: var(--titulo);
-  letter-spacing: -0.026em;
+  letter-spacing: -0.02em;
   text-wrap: balance;
 }
 .subtitulo {
   font: var(--subtitulo);
-  letter-spacing: -0.012em;
+  letter-spacing: -0.008em;
 }
 .texto {
   font: var(--texto);
-  max-width: 60ch;
+  max-width: 54ch;
   text-wrap: pretty;
 }
 .nota {
