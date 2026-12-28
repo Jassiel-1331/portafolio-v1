@@ -84,19 +84,19 @@
   <div class="row">
     <label class="campo" class:bad={tocado && errores.nombre}>
       <span>{t.name}</span>
-      <input bind:value={nombre} name="nombre" autocomplete="name" aria-invalid={tocado && !!errores.nombre} />
+      <span class="caja"><input bind:value={nombre} name="nombre" autocomplete="name" aria-invalid={tocado && !!errores.nombre} /></span>
       <small>{tocado ? errores.nombre : ''}</small>
     </label>
     <label class="campo" class:bad={tocado && errores.correo}>
       <span>{t.email}</span>
-      <input bind:value={correo} name="email" type="email" autocomplete="email" inputmode="email" aria-invalid={tocado && !!errores.correo} />
+      <span class="caja"><input bind:value={correo} name="email" type="email" autocomplete="email" inputmode="email" aria-invalid={tocado && !!errores.correo} /></span>
       <small>{tocado ? errores.correo : ''}</small>
     </label>
   </div>
 
   <label class="campo" class:bad={tocado && errores.mensaje}>
     <span>{textos[motivo].label}</span>
-    <textarea bind:value={mensaje} name="mensaje" rows="3" placeholder={textos[motivo].ph} aria-invalid={tocado && !!errores.mensaje}></textarea>
+    <span class="caja"><textarea bind:value={mensaje} name="mensaje" rows="3" placeholder={textos[motivo].ph} aria-invalid={tocado && !!errores.mensaje}></textarea></span>
     <small>{tocado ? errores.mensaje : ''}</small>
   </label>
 
@@ -160,13 +160,18 @@
   .campo :is(input, textarea) {
     display: block;
     width: 100%;
-    margin-top: 8px;
     padding: 12px 16px;
     border: 0;
     border-radius: 0;
-    background: var(--alta);
+    background: none;
     color: var(--tinta);
     font: var(--texto);
+  }
+  /* El tono va en la caja: un área de texto con fondo propio se vuelve una capa aparte y corta el scroll al entrar. */
+  .caja {
+    display: block;
+    margin-top: 8px;
+    background: var(--alta);
   }
   .campo textarea {
     min-height: 124px;
@@ -177,10 +182,12 @@
     opacity: 1;
   }
   .campo :is(input, textarea):focus {
-    outline: 2px solid var(--acento);
-    outline-offset: 0;
+    outline: none;
   }
-  .bad :is(input, textarea) {
+  .caja:focus-within {
+    outline: 2px solid var(--acento);
+  }
+  .bad .caja:not(:focus-within) {
     outline: 1px solid var(--error);
   }
   small {

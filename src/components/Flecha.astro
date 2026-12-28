@@ -6,7 +6,9 @@ interface Props {
 const { fuera } = Astro.props;
 ---
 
-<svg class:list={{ fuera }} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12h17M13.5 5.5 20 12l-6.500 6.500"></path></svg>
+<svg class:list={{ fuera }} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+  <path d={fuera ? 'M6 18 18 6M8.5 6H18v9.5' : 'M3 12h17M13.5 5.5 20 12l-6.5 6.5'}></path>
+</svg>
 
 <style>
   svg {
@@ -22,9 +24,8 @@ const { fuera } = Astro.props;
   .fuera {
     width: 18px;
     margin-left: 6px;
-    transform: rotate(-45deg);
   }
   :global(a:hover) .fuera {
-    transform: translate(3px, -3px) rotate(-45deg);
+    transform: translate(3px, -3px);
   }
 </style>

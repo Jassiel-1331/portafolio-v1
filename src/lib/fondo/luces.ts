@@ -8,7 +8,7 @@
  * degradados ni desenfoques de CSS porque obligan a la tarjeta gráfica a preparar un programa la primera vez que
  * aparecen, y en equipos con gráfica integrada eso congelaba el primer scroll.
  */
-import { azar, color, contorno, densidad, fino, lim, mezcla, suave } from '../trazo';
+import { azar, color, densidad, fino, lim, mezcla, suave } from '../trazo';
 
 type Caja = [x0: number, y0: number, x1: number, y1: number];
 
@@ -63,59 +63,11 @@ export function resplandor(padre: HTMLElement, e: Elipse, tinta: string, fuerza:
   return cv;
 }
 
-/** De vez en cuando, una línea de luz bordea una casilla vacía de la zona iluminada. */
-class Paseo {
-  private cv: HTMLCanvasElement;
-  private x: CanvasRenderingContext2D;
-  private r: () => number;
-  private desde = performance.now() - 3500;
-  private dura = 5;
-  private origen = 0;
-  private w = 0;
-  private h = 0;
-
-  constructor(
-    capa: HTMLElement,
-    private casillas: Caja[],
-    private tinta: string,
-    n: number,
-  ) {
-    this.cv = lienzo(capa, 'paseo', [0, 0, 1, 1], 1);
-    this.x = this.cv.getContext('2d')!;
-    this.r = azar(n * 31 + 7);
-  }
-  pintar(ahora: number) {
-    const s = (ahora - this.desde) / 1000;
-    const d = densidad();
-    if (s > this.dura) {
-      const [a, b, a1, b1] = this.casillas[Math.floor(this.r() * this.casillas.length)];
-      this.w = a1 - a + 1;
-      this.h = b1 - b + 1;
-      this.desde = ahora;
-      this.dura = 6 + this.r() * 4;
-      this.origen = Math.floor(this.r() * 4) / 4;
-      Object.assign(this.cv.style, { left: `${a}px`, top: `${b}px`, width: `${this.w}px`, height: `${this.h}px` });
-      this.cv.width = Math.round(this.w * d);
-      this.cv.height = Math.round(this.h * d);
-      return;
-    }
-    if (s > 4.6 || !this.w) return;
-    const { x, origen, tinta } = this;
-    const todo = [0, 0, this.w, this.h] as const;
-    const k = suave(s / 2.4);
-    x.setTransform(d, 0, 0, d, 0, 0);
-    x.clearRect(0, 0, this.w, this.h);
-    contorno(x, todo, origen, origen + k, { tinta, grueso: fino(1.25), alfa: 0.5 * (1 - suave((s - 2.9) / 1.6)) });
-    if (k < 1) contorno(x, todo, origen + Math.max(0, k - 0.3), origen + k, { tinta, grueso: fino(2), estela: true });
-  }
-}
-
 interface Luz {
   y: number;
   fase: number;
   halo: HTMLCanvasElement;
   red: HTMLCanvasElement;
-  paseo: Paseo | null;
 }
 
 export class Luces {
@@ -148,7 +100,6 @@ export class Luces {
     const cajas = (sel: string, m = 0) => [...pagina.querySelectorAll(sel)].filter((e) => e.clientHeight).map((e) => caja(e, m));
     const textos = cajas('[data-texto]', 16);
     const marcos = cajas('[data-marco]');
-    const ocupado = [...textos, ...marcos, ...cajas('[data-escalera]'), ...cajas('.banda')];
     const focos = [...pagina.querySelectorAll<HTMLElement>('[data-luz]')].map((el) => ({ el, caja: caja(el) }));
     pagina.classList.remove('midiendo');
 
@@ -194,15 +145,7 @@ export class Luces {
         for (let x = X; x < X1; x += s) if (!toca(marcos, x, y - 1, x + s, y + 1)) raya(x, y, x + s, y, luz(x + s / 2, y) * 0.1);
       for (let x = ox + Math.ceil((X - ox) / U) * U; x < X1; x += U)
         for (let y = Y; y < Y1; y += s) if (!toca(marcos, x - 1, y, x + 1, y + s)) raya(x, y, x, y + s, luz(x, y + s / 2) * 0.1);
-
-      const casillas: Caja[] = [];
-      for (let x = ox + Math.floor((X - ox) / U) * U; x < X1; x += U)
-        for (let y = oy + Math.floor((Y - oy) / U) * U; y < Y1; y += U)
-          for (const [m, q] of [[1, 1], [2, 1], [1, 2], [2, 2]]) {
-            const [xf, yf] = [x + m * U, y + q * U];
-            if (x > -1 && y >= 0 && xf < ancho + 1 && yf <= alto && luz((x + xf) / 2, (y + yf) / 2) > 0.28 && !toca(ocupado, x, y, xf, yf)) casillas.push([x, y, xf, yf]);
-          }
-      this.luces.push({ y: foco.y, fase: n * 2.1, halo, red, paseo: casillas.length && !this.quieto ? new Paseo(capa, casillas, tinta, n) : null });
+      this.luces.push({ y: foco.y, fase: n * 2.1, halo, red });
     });
     this.pintar(performance.now(), modulo);
   }
@@ -222,7 +165,6 @@ export class Luces {
       const dx = Math.sin(t * 0.23 + l.fase) * 0.45 * modulo;
       const dy = (Math.cos(t * 0.19 + l.fase) * 0.3 - (y - 0.5) * 0.7) * modulo;
       l.halo.style.transform = `translate3d(${dx.toFixed(1)}px,${dy.toFixed(1)}px,0)`;
-      if (k > 0.3) l.paseo?.pintar(ahora);
     }
   }
 }
