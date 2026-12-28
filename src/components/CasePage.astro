@@ -221,13 +221,17 @@ const erp = d.mockup === 'erp';
     --c: 4 / 14;
     padding: calc(0.2 * var(--u));
   }
+  /* El teléfono sobresale del marco: pasa por delante de su línea. */
+  .demo [data-contenido] {
+    position: relative;
+    z-index: 1;
+  }
   .pista {
     --c: 4 / 14;
     width: fit-content;
     margin: 14px 0 0;
   }
   .dueto {
-    position: relative;
     padding: 0 12% 3% 0;
   }
   .telefono {
@@ -356,6 +360,18 @@ const erp = d.mockup === 'erp';
     }
     .destino {
       padding-block: 18px 48px;
+    }
+  }
+
+  /* En el teléfono las dos apps van una debajo de la otra: encimadas, la pequeña no se leería. */
+  @media (max-width: 640px) {
+    .dueto {
+      padding: 0;
+    }
+    .telefono {
+      position: static;
+      width: min(78%, 300px);
+      margin: 24px auto 12px;
     }
   }
 </style>

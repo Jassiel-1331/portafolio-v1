@@ -40,7 +40,7 @@ export class Marco {
     const nombre = el.dataset.dibujo ?? el.dataset.color ?? '';
     this.r = azar(nombre.length * 7 + 3);
     this.origen = this.r() < 0.5 ? 0 : 0.5;
-    this.dura = this.contenido ? 800 : 1300 + this.r() * 500;
+    this.dura = this.contenido ? 640 : 1300 + this.r() * 500;
     this.inicio = quieto ? -1e9 : 0;
   }
 
