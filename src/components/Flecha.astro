@@ -1,4 +1,12 @@
-<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12h17M13.5 5.5 20 12l-6.500 6.500"></path></svg>
+---
+interface Props {
+  /** El enlace sale del sitio: la flecha apunta hacia arriba. */
+  fuera?: boolean;
+}
+const { fuera } = Astro.props;
+---
+
+<svg class:list={{ fuera }} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12h17M13.5 5.5 20 12l-6.500 6.500"></path></svg>
 
 <style>
   svg {
@@ -10,5 +18,13 @@
   }
   :global(a:hover) svg {
     transform: translateX(6px);
+  }
+  .fuera {
+    width: 18px;
+    margin-left: 6px;
+    transform: rotate(-45deg);
+  }
+  :global(a:hover) .fuera {
+    transform: translate(3px, -3px) rotate(-45deg);
   }
 </style>

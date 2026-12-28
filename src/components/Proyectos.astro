@@ -1,7 +1,7 @@
 ---
 /**
  * Índice de proyectos: una fila por caso, en el mismo orden en que se pasa de uno a otro con «Siguiente». Aquí no hay
- * muestras; cada fila lleva a la página del proyecto, y al señalarla la luz traza su línea.
+ * muestras; cada fila lleva a la página del proyecto, y al señalarla las demás bajan de tono.
  */
 import Flecha from './Flecha.astro';
 import { caseHref, useT, type Locale } from '../i18n';
@@ -17,12 +17,12 @@ const casos = await getCasos(locale);
 
 <section id="proyectos" class="tela" aria-labelledby="proyectos-titulo">
   <h2 id="proyectos-titulo" class="titulo"><span data-texto data-paso>{t.title}</span></h2>
-  <ol data-luz="1,-.02,5.6,2.5,-24,.3" data-color="acento">
+  <ol data-luz="1,.14,5.6,2.4,-24,.3" data-color="acento">
     {
       casos.map((c, i) => {
         const slug = slugOf(c);
         return (
-          <li id={`proyecto-${slug}`} class="regla" data-proyecto={slug} data-texto data-paso>
+          <li id={`proyecto-${slug}`} data-proyecto={slug} data-texto data-paso>
             <a href={caseHref(slug, locale)}>
               <span class="numero nota">{String(i + 1).padStart(2, '0')}</span>
               <h3 class="titulo">
@@ -61,6 +61,12 @@ const casos = await getCasos(locale);
   }
   li {
     scroll-margin-top: calc(3 * var(--u));
+    transition: opacity 0.35s;
+  }
+  @media (hover: hover) {
+    ol:has(a:hover) li:not(:hover) {
+      opacity: 0.5;
+    }
   }
   a {
     display: grid;
@@ -89,9 +95,6 @@ const casos = await getCasos(locale);
   }
   a:is(:hover, :focus-visible) h3 {
     translate: 10px 0;
-  }
-  li:is(:hover, :focus-within)::after {
-    transform: scaleX(1);
   }
   @media (max-width: 999px) {
     section {

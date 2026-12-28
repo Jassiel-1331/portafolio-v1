@@ -1,6 +1,6 @@
 ---
 title: Operations, CRM and finance ERP
-corto: CPT-SOFT ERP
+corto: ERP
 order: 1
 kicker: CPT-SOFT · Current role
 headline: The system a company runs on every day.

@@ -78,7 +78,7 @@ const erp = d.mockup === 'erp';
           (d.demo || d.repo) && (
             <p class="acciones" data-texto data-paso>
               {d.demo && <a class="boton" href={d.demo} target="_blank" rel="noopener">{t.live}</a>}
-              {d.repo && <a class="enlace" href={d.repo} target="_blank" rel="noopener">{t.repo}</a>}
+              {d.repo && <a class="enlace" href={d.repo} target="_blank" rel="noopener">{t.repo}<Flecha fuera /></a>}
             </p>
           )
         }
@@ -86,7 +86,7 @@ const erp = d.mockup === 'erp';
       <div class="claves">
         <h2 class="sr-only">{t.points}</h2>
         <ul>
-          {d.puntos.map((p) => <li class="regla texto" data-texto data-paso>{p}</li>)}
+          {d.puntos.map((p) => <li class="texto" data-texto data-paso>{p}</li>)}
         </ul>
         <p class="nota suave" data-texto data-paso><span class="sr-only">{t.tech}: </span>{d.tags.join(' · ')}</p>
       </div>
@@ -116,7 +116,7 @@ const erp = d.mockup === 'erp';
         <div data-texto data-paso>
           <dl class="ficha">
             {d.ficha.map((f) => (
-              <div class="regla">
+              <div>
                 <dt class="nota suave">{f.label}</dt>
                 <dd class="texto">{f.value}</dd>
               </div>
@@ -165,8 +165,8 @@ const erp = d.mockup === 'erp';
       }
     </div>
 
-    <nav class="tela siguiente" aria-label={t.next}>
-      <a class="regla" href={caseHref(siguiente, locale)} data-proyecto={siguiente} data-texto data-paso>
+    <nav class="tela banda siguiente" aria-label={t.next}>
+      <a href={caseHref(siguiente, locale)} data-proyecto={siguiente} data-texto data-paso>
         <span class="nota suave">{t.next}</span>
         <span class="titulo"><span data-nombre>{next.data.corto ?? next.data.title}</span><Flecha /></span>
         <span class="texto suave">{next.data.resumen}</span>
@@ -222,10 +222,12 @@ const erp = d.mockup === 'erp';
   }
   .claves li {
     max-width: none;
-    padding-block: 12px;
+  }
+  .claves li + li {
+    margin-top: 16px;
   }
   .claves > p {
-    margin-top: 16px;
+    margin-top: 28px;
   }
 
   /* La app se ve entera en una ventana normal: su alto es unos dos tercios del ancho. */
@@ -260,7 +262,7 @@ const erp = d.mockup === 'erp';
   .lectura {
     grid-auto-rows: auto;
     row-gap: 72px;
-    padding-block: calc(1.6 * var(--u)) calc(0.6 * var(--u));
+    padding-block: calc(1.6 * var(--u)) calc(1.3 * var(--u));
   }
   .lectura section {
     --c: 1 / -1;
@@ -305,21 +307,22 @@ const erp = d.mockup === 'erp';
     display: grid;
     grid-template-columns: 1fr 2.4fr;
     align-items: baseline;
-    gap: 24px;
-    padding-block: 14px;
+    gap: 4px 24px;
+  }
+  .ficha > div + div {
+    margin-top: 14px;
   }
   .aviso {
-    margin-top: 14px;
+    margin-top: 28px;
   }
 
   .siguiente {
     grid-auto-rows: auto;
-    padding-block: calc(0.8 * var(--u)) calc(1.4 * var(--u));
+    padding-block: calc(0.9 * var(--u));
   }
   .siguiente a {
     --c: 2 / 16;
     display: block;
-    padding-block: 28px 32px;
     text-decoration: none;
   }
   .siguiente a > span {
@@ -329,9 +332,6 @@ const erp = d.mockup === 'erp';
   .siguiente .titulo {
     display: flex;
     margin: 6px 0 8px;
-  }
-  .siguiente a:is(:hover, :focus-visible)::after {
-    transform: scaleX(1);
   }
 
   @media (max-width: 999px) {
@@ -352,7 +352,7 @@ const erp = d.mockup === 'erp';
     }
     .lectura {
       row-gap: 48px;
-      padding-block: 72px 24px;
+      padding-block: 72px;
     }
     .lectura section {
       display: block;
@@ -365,7 +365,7 @@ const erp = d.mockup === 'erp';
       gap: 0;
     }
     .siguiente {
-      padding-block: 32px 56px;
+      padding-block: 56px;
     }
     .siguiente a {
       margin-inline: 20px;

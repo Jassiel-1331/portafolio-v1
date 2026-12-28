@@ -1,6 +1,7 @@
 ---
 /** Contacto y cierre. El borde del formulario se traza a medida que se completa. */
 import ContactForm from './ContactForm.svelte';
+import Flecha from './Flecha.astro';
 import { useT, type Locale } from '../i18n';
 
 interface Props {
@@ -26,7 +27,7 @@ const year = new Date().getFullYear();
     <p class="texto suave" data-texto data-paso>{t.lead}</p>
     <p class="nota suave lugar" data-texto data-paso>{t.place}</p>
     <p class="acciones" data-texto data-paso>
-      {enlaces.map((e) => <a class="enlace" href={e.href} rel="me noopener" target={e.href.startsWith('mailto:') ? undefined : '_blank'}>{e.label}</a>)}
+      {enlaces.map((e) => <a class="enlace" href={e.href} rel="me noopener" target={e.href.startsWith('mailto:') ? undefined : '_blank'}>{e.label}<Flecha fuera /></a>)}
     </p>
   </div>
   <div class="marco" data-marco data-color="acento" data-avance>
@@ -73,8 +74,11 @@ const year = new Date().getFullYear();
     padding-block: calc(0.7 * var(--u)) 28px;
   }
   footer a {
-    text-underline-offset: 0.32em;
-    text-decoration-thickness: 1px;
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+  footer a:hover {
+    color: var(--tinta);
   }
   @media (max-width: 999px) {
     section {

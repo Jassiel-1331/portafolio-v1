@@ -73,19 +73,16 @@ const langs: Array<{ code: Locale; label: string; name: string }> = [
     position: fixed;
     inset: 0 0 auto;
     z-index: 50;
-    border-bottom: 1px solid transparent;
     transition:
       translate 0.45s var(--salida),
-      background-color 0.3s,
-      border-color 0.3s;
+      background-color 0.3s;
   }
   /* Los estados los pone el script: .oculta al bajar, .sobre cuando hay contenido detrás. */
   .top:global(.oculta):not(:focus-within) {
     translate: 0 -101%;
   }
   .top:global(.sobre) {
-    border-color: var(--linea);
-    background: var(--fondo);
+    background: var(--alta);
   }
   /* El margen es un módulo de la retícula: 1/16 del ancho. */
   .bar {
@@ -97,10 +94,10 @@ const langs: Array<{ code: Locale; label: string; name: string }> = [
   }
   a {
     text-decoration: none;
+    transition: color 0.2s;
   }
   a:hover {
-    text-decoration: underline;
-    text-underline-offset: 0.32em;
+    color: var(--acento);
   }
   .name {
     padding: 12px 0;

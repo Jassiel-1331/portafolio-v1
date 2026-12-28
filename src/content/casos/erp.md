@@ -1,6 +1,6 @@
 ---
 title: ERP de operaciones, CRM y finanzas
-corto: ERP de CPT-SOFT
+corto: ERP
 order: 1
 kicker: CPT-SOFT · Trabajo actual
 headline: El sistema con el que una empresa opera cada día.

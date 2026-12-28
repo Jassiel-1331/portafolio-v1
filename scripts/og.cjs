@@ -34,7 +34,8 @@ canvas{position:absolute;inset:0}
 h1{font-weight:600;font-size:60px;line-height:1.04;letter-spacing:-.028em;text-wrap:balance}
 p{font-size:24px;line-height:1.4;color:#a9a9b2}b{display:block;font-weight:600;color:#f5f5f3}
 .marco{position:absolute;left:720px;top:80px;width:405px;height:450px;margin:0;padding:0;list-style:none;display:grid;grid-template-rows:repeat(4,1fr);background:rgb(11 11 13/.8);border:2px solid #2a9c68}
-li{display:flex;flex-direction:column;justify-content:center;padding:0 30px;font-size:19px;color:#a9a9b2}li+li{border-top:1px solid #2f2f36}li b{font-size:27px;line-height:1.25}
+.marco::before{content:'';position:absolute;left:35px;top:12.5%;height:75%;width:3px;background:#38d18c}li::before{content:'';position:absolute;left:-46px;top:calc(50% - 8px);width:16px;height:16px;border-radius:50%;background:#38d18c}
+li{position:relative;display:flex;flex-direction:column;justify-content:center;margin-left:74px;font-size:19px;color:#a9a9b2}li b{font-size:27px;line-height:1.25}
 </style></head><body><canvas width="1200" height="630"></canvas>
 <div class="texto"><h1>${c.line}</h1><p><b>Einer Mosquera</b>${c.role}</p></div><ol class="marco">${c.etapas.map(([a, b]) => `<li>${a}<b>${b}</b></li>`).join('')}</ol><script>
 // La luz de la presentación.
@@ -43,8 +44,8 @@ const luz=(X,Y)=>{const p=X-cx,q=Y-cy;return Math.max(0,1-((p*c+q*s)/560)**2-((q
 for(let j=0,o=0;j<H;j++)for(let i=0;i<W;i++,o+=4){const f=luz(i,j)**2.4*.36,g=(Math.random()+Math.random()-1)*1.5*(f>0);[11,11,13].forEach((b,n)=>im.data[o+n]=b+([56,209,140][n]-b)*f+g);im.data[o+3]=255}
 x.putImageData(im,0,0);
 x.fillStyle='#f5f5f3';
-for(let X=45;X<W;X+=75)for(let Y=0;Y<H;Y+=6){x.globalAlpha=.17*luz(X,Y)**1.3;x.fillRect(X,Y,1,6)}
-for(let Y=5;Y<H;Y+=75)for(let X=0;X<W;X+=6){x.globalAlpha=.17*luz(X,Y)**1.3;x.fillRect(X,Y,6,1)}
+for(let X=45;X<W;X+=75)for(let Y=0;Y<H;Y+=6){x.globalAlpha=.1*luz(X,Y)**1.3;x.fillRect(X,Y,1,6)}
+for(let Y=5;Y<H;Y+=75)for(let X=0;X<W;X+=6){x.globalAlpha=.1*luz(X,Y)**1.3;x.fillRect(X,Y,6,1)}
 </script></body></html>`;
 
 (async () => {

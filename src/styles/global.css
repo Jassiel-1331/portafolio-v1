@@ -9,10 +9,12 @@
   --suave: #a9a9b2;
   --bajo: #4b4b55;
   --linea: #2f2f36;
-  /* Un solo acento: botón principal, fila señalada, avance de la trayectoria y del formulario. */
+  /* Un solo acento: botón principal, enlaces y fila señalados, recorrido de la portada, trayectoria y formulario. */
   --acento: #38d18c;
   /* Segundo tono del fondo: separa secciones sin cajas. */
   --banda: #121215;
+  /* Tercer tono: lo que se rellena o queda por encima (campos del formulario, cabecera al volver a subir). */
+  --alta: #1b1b20;
   --error: #ff9c9c;
   /* Un color por proyecto */
   --erp: #ff5f6b;
@@ -135,16 +137,17 @@ h3 {
 .boton:hover {
   opacity: 0.88;
 }
+/* Sin subrayado: la flecha dice que es un enlace. */
 .enlace {
-  display: inline-block;
+  display: inline-flex;
   padding-block: 12px;
   font: var(--nota);
   font-weight: 600;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.32em;
+  text-decoration: none;
+  transition: color 0.2s;
 }
 .enlace:hover {
-  text-decoration-thickness: 2px;
+  color: var(--acento);
 }
 .acciones {
   display: flex;
@@ -166,28 +169,6 @@ h3 {
 }
 .banda {
   background: var(--banda);
-}
-/* Filas separadas por una línea; la de acento se traza al señalar la fila (ver Proyectos.astro). */
-.regla {
-  position: relative;
-}
-.regla::before,
-.regla::after {
-  content: '';
-  position: absolute;
-  inset: auto 0 0;
-  height: 1px;
-  background: var(--linea);
-}
-.regla:first-child {
-  border-top: 1px solid var(--linea);
-}
-.regla::after {
-  height: 2px;
-  background: var(--acento);
-  transform: scaleX(0);
-  transform-origin: 0 0;
-  transition: transform 0.7s var(--salida);
 }
 /* --c y --f: columnas y filas que ocupa cada pieza. */
 .tela > * {

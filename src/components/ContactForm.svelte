@@ -150,7 +150,7 @@
   .row {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 26px 40px;
+    gap: 26px 24px;
   }
   .campo {
     display: block;
@@ -160,11 +160,11 @@
   .campo :is(input, textarea) {
     display: block;
     width: 100%;
-    padding: 12px 0;
+    margin-top: 8px;
+    padding: 12px 16px;
     border: 0;
-    border-bottom: 1px solid var(--suave);
     border-radius: 0;
-    background: none;
+    background: var(--alta);
     color: var(--tinta);
     font: var(--texto);
   }
@@ -177,12 +177,11 @@
     opacity: 1;
   }
   .campo :is(input, textarea):focus {
-    outline: none;
-    border-color: var(--acento);
-    box-shadow: 0 1px 0 var(--acento);
+    outline: 2px solid var(--acento);
+    outline-offset: 0;
   }
   .bad :is(input, textarea) {
-    border-color: var(--error);
+    outline: 1px solid var(--error);
   }
   small {
     display: block;

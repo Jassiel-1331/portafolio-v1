@@ -2,8 +2,7 @@
  * Fondo de la página: vacío, con pocas luces.
  *
  * Cada luz nace en un punto de un elemento con data-luz y queda por detrás de él. La retícula solo existe donde la
- * luz la alcanza y se apaga con ella; nunca pasa por detrás de un texto. Las aristas de cada marco siguen un poco
- * más allá y se desvanecen.
+ * luz la alcanza y se apaga con ella; nunca pasa por detrás de un texto.
  *
  * Todo se dibuja una sola vez por tamaño de ventana, en lienzos: después solo cambian posición y opacidad. No se usan
  * degradados ni desenfoques de CSS porque obligan a la tarjeta gráfica a preparar un programa la primera vez que
@@ -149,7 +148,7 @@ export class Luces {
     const cajas = (sel: string, m = 0) => [...pagina.querySelectorAll(sel)].filter((e) => e.clientHeight).map((e) => caja(e, m));
     const textos = cajas('[data-texto]', 16);
     const marcos = cajas('[data-marco]');
-    const ocupado = [...textos, ...marcos, ...cajas('[data-escalera]')];
+    const ocupado = [...textos, ...marcos, ...cajas('[data-escalera]'), ...cajas('.banda')];
     const focos = [...pagina.querySelectorAll<HTMLElement>('[data-luz]')].map((el) => ({ el, caja: caja(el) }));
     pagina.classList.remove('midiendo');
 
@@ -173,25 +172,6 @@ export class Luces {
       };
     };
 
-    for (const [a, b, c, e] of marcos) {
-      const m = U * 1.25;
-      const zona: Caja = [Math.max(0, a - m), Math.max(0, b - m), Math.min(ancho, c + m), Math.min(alto, e + m)];
-      const raya = rayador(lienzo(capa, 'guia', zona, d), zona[0], zona[1]);
-      const n = 16;
-      const s = m / n;
-      for (let i = 0; i < n; i++) {
-        const alfa = 0.2 * (1 - i / n) ** 1.6;
-        for (const y of [b, e - 1]) {
-          raya(a - (i + 1) * s, y, a - i * s, y, alfa);
-          raya(c + i * s, y, c + (i + 1) * s, y, alfa);
-        }
-        for (const x of [a, c - 1]) {
-          raya(x, b - (i + 1) * s, x, b - i * s, alfa);
-          raya(x, e + i * s, x, e + (i + 1) * s, alfa);
-        }
-      }
-    }
-
     focos.forEach(({ el, caja: [a, b, c, e] }, n) => {
       const [cx, cy, rx, ry, giro, fuerza] = el.dataset.luz!.split(',').map(Number);
       const k = estrecho ? 0.66 : 1;
@@ -211,9 +191,9 @@ export class Luces {
       const oy = b - Math.ceil(b / U) * U;
       const s = U / 6;
       for (let y = oy + Math.ceil((Y - oy) / U) * U; y < Y1; y += U)
-        for (let x = X; x < X1; x += s) if (!toca(marcos, x, y - 1, x + s, y + 1)) raya(x, y, x + s, y, luz(x + s / 2, y) * 0.17);
+        for (let x = X; x < X1; x += s) if (!toca(marcos, x, y - 1, x + s, y + 1)) raya(x, y, x + s, y, luz(x + s / 2, y) * 0.1);
       for (let x = ox + Math.ceil((X - ox) / U) * U; x < X1; x += U)
-        for (let y = Y; y < Y1; y += s) if (!toca(marcos, x - 1, y, x + 1, y + s)) raya(x, y, x, y + s, luz(x, y + s / 2) * 0.17);
+        for (let y = Y; y < Y1; y += s) if (!toca(marcos, x - 1, y, x + 1, y + s)) raya(x, y, x, y + s, luz(x, y + s / 2) * 0.1);
 
       const casillas: Caja[] = [];
       for (let x = ox + Math.floor((X - ox) / U) * U; x < X1; x += U)
