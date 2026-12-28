@@ -24,12 +24,12 @@ const copy = {
 };
 
 const html = (c) => `<!doctype html><html><head><meta charset="utf-8"><style>
-@font-face{font-family:Archivo;font-weight:100 900;src:url(${font('@fontsource-variable/archivo/files/archivo-latin-wght-normal.woff2')})}
+@font-face{font-family:'Google Sans';font-weight:400 700;src:url(${font('@fontsource-variable/google-sans/files/google-sans-latin-opsz-normal.woff2')})}
 *{box-sizing:border-box;margin:0}
-body{width:1200px;height:630px;background:#0b0b0d;color:#f5f5f3;font-family:Archivo;position:relative;overflow:hidden}
+body{width:1200px;height:630px;background:#0b0b0d;color:#f5f5f3;font-family:'Google Sans';position:relative;overflow:hidden}
 canvas{position:absolute;inset:0}
 .texto{position:absolute;left:75px;top:90px;bottom:90px;width:570px;display:flex;flex-direction:column;justify-content:space-between}
-h1{font-weight:600;font-size:60px;line-height:1.04;letter-spacing:-.034em;text-wrap:balance}
+h1{font-weight:600;font-size:60px;line-height:1.04;letter-spacing:-.028em;text-wrap:balance}
 p{font-size:24px;line-height:1.4;color:#a9a9b2}b{display:block;font-weight:600;color:#f5f5f3}
 </style></head><body><canvas width="1200" height="630"></canvas>
 <div class="texto"><h1>${c.line}</h1><p><b>Einer Mosquera</b>${c.role}</p></div><script>
@@ -50,8 +50,9 @@ x.strokeStyle='#a9a9b2';x.globalAlpha=.75;x.lineWidth=1.5;
 
 (async () => {
   const browser = await chromium.launch();
-  const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1 });
   for (const c of Object.values(copy)) {
+    // Una pestaña por imagen: en la misma, el dibujo de la segunda fallaría al repetir sus variables.
+    const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1 });
     await page.setContent(html(c), { waitUntil: 'load' });
     await page.evaluate(() => document.fonts.ready);
     await page.screenshot({ path: path.join(root, 'public', c.file), type: 'png' });
