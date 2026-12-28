@@ -231,9 +231,12 @@ html.motion .midiendo [data-paso] {
   translate: none;
   transition: none;
 }
-/* El contenido de un marco espera a que la luz termine de trazar su borde. */
+/*
+  El contenido de un marco espera a que la luz termine de trazar su borde. No parte de 0 para que el navegador lo pinte
+  desde el principio: así la primera carga de la app de muestra no interrumpe el trazo.
+*/
 html.motion [data-contenido] {
-  opacity: 0;
+  opacity: 0.002;
 }
 
 /*
@@ -305,10 +308,10 @@ html.lenis body {
   animation: none;
 }
 ::view-transition-old(root) {
-  animation: 0.18s ease-in both sale;
+  animation: 0.16s ease-in both sale;
 }
 ::view-transition-new(root) {
-  animation: 0.5s ease-out 0.3s both entra;
+  animation: 0.42s ease-out 0.2s both entra;
 }
 @keyframes sale {
   to {

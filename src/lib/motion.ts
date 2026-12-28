@@ -154,7 +154,13 @@ document.addEventListener('astro:before-preparation', (e) => {
   nombrar(proyectoDe(ev.to));
 });
 
-document.addEventListener('astro:before-swap', () => {
+/** Termina cuando la página nueva ya se ve entera; en la primera carga no hay espera. */
+let transicion: Promise<unknown> = Promise.resolve();
+let visita = 0;
+
+document.addEventListener('astro:before-swap', (e) => {
+  visita++;
+  transicion = (e as Event & { viewTransition?: { finished: Promise<unknown> } }).viewTransition?.finished.catch(() => {}) ?? Promise.resolve();
   cleanups.forEach((fn) => fn());
   cleanups = [];
   stopSmooth();
@@ -179,10 +185,15 @@ function boot() {
   document.documentElement.classList.toggle('motion', !reducedMotion());
   smooth();
   cleanups.push(pasos(), cabecera());
-  for (const fn of setups) {
-    const done = fn();
-    if (typeof done === 'function') cleanups.push(done);
-  }
+  // Las luces y los trazos se preparan cuando termina el cambio de página: así no le quitan cuadros.
+  const esta = visita;
+  void transicion.then(() => {
+    if (esta !== visita) return;
+    for (const fn of setups) {
+      const done = fn();
+      if (typeof done === 'function') cleanups.push(done);
+    }
+  });
 }
 document.addEventListener('astro:page-load', () => booted || boot());
 // DOMContentLoaded llega justo después de que todos los componentes registran su código.

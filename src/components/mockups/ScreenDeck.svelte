@@ -35,8 +35,11 @@
     inset: 0;
     overflow: hidden;
     visibility: hidden;
+    /* Las pantallas que no se ven tampoco se calculan: abrir la página de un proyecto cuesta mucho menos. */
+    content-visibility: hidden;
   }
   .screen.active {
     visibility: inherit;
+    content-visibility: visible;
   }
 </style>

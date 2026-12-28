@@ -115,7 +115,7 @@ export class Marco {
       };
       dibujo(pincel, { W: w / q, H: h / q, t: Math.max(0, t - this.dura) / 1000, tinta, quieto: this.quieto });
     }
-    if (this.contenido && this.contenido.style.opacity !== '1') this.contenido.style.opacity = entra >= 1 ? '1' : entra.toFixed(3);
+    if (this.contenido && this.contenido.style.opacity !== '1') this.contenido.style.opacity = entra >= 1 ? '1' : Math.max(0.002, entra).toFixed(3); // ver [data-contenido] en global.css
 
     contorno(x, todo, 0, 1, { tinta: tinta.linea, grueso: g });
     if (this.meta >= 0) {
