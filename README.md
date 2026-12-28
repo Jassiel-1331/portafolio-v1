@@ -19,7 +19,7 @@ Las páginas de proyecto comparten plantilla: etiqueta, título, frase, entrada,
 - **Fondo:** grafito casi vacío, con dos tonos (`--fondo` y `--banda`) para separar secciones sin cajas, y un solo acento (`--acento`). El color propio de cada proyecto solo aparece en su página.
 - **Retícula:** la página mide 16 módulos de ancho (6 en el teléfono), con `--n` y `--u` en `global.css`. Solo se ve donde le llega una luz, y nunca pasa por detrás de un texto.
 - **Letra:** Google Sans, cinco tamaños (`.portada`, `.titulo`, `.subtitulo`, `.texto`, `.nota`), dos pesos y dos tintas.
-- **Listas en vez de tarjetas:** las filas se separan con una línea (`.regla`), que se traza con el acento al señalarlas.
+- **Listas en vez de tarjetas:** las filas se separan con espacio, sin líneas ni enlaces subrayados; un enlace se reconoce por su flecha.
 - **El texto siempre se ve:** al llegar a la pantalla solo termina de subir a su sitio; nada espera al scroll para aparecer.
 - **Marcos:** una luz recorre el borde y queda trazado (`src/lib/fondo/marco.ts`). Solo hay en la apertura, el formulario y las muestras.
 - **Luces:** pocas. Se dibujan una vez y después solo se mueven y cambian de opacidad (`src/lib/fondo/luces.ts`). Se ponen con `data-luz="x,y,radioX,radioY,giro,fuerza"`.
