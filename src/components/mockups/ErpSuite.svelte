@@ -27,7 +27,7 @@
 
 <BrowserFrame url={`erp.empresa-demo.com/${cur.path}`}>
   <div class="shell">
-    <div class="suite">
+    <div class="suite" data-app>
       <header class="top">
         <span class="brand">
           <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">

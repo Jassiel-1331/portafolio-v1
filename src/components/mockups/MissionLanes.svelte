@@ -45,7 +45,7 @@
 
 <DesktopFrame title="Mission Control" extra={toggle}>
   <div class="mc">
-    <div class="app">
+    <div class="app" data-app>
       <aside class="side">
         <div class="brand"><span class="av" aria-hidden="true"></span><b>Mission Control</b></div>
         <button class="nav" class:on={deck.index === 0} onclick={() => go(0)}>

@@ -95,10 +95,12 @@
     inset: 0;
     opacity: 0;
     visibility: hidden;
+    content-visibility: hidden;
   }
   .scr.cur {
     opacity: 1;
     visibility: visible;
+    content-visibility: visible;
   }
   .tabbar {
     position: absolute;

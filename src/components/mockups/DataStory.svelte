@@ -24,7 +24,7 @@
 </script>
 
 <BrowserFrame url={`localhost:8000/peip/${pantallas[deck.index].ruta}`}>
-  <div class="app">
+  <div class="app" data-app>
     <aside class="side">
       <div class="brand">
         <span class="logo" aria-hidden="true">

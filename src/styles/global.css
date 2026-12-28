@@ -238,6 +238,16 @@ html.motion .midiendo [data-paso] {
 html.motion [data-contenido] {
   opacity: 0.002;
 }
+/*
+  Durante el cambio de página la app de muestra solo ocupa su sitio. Se calcula y se pinta al terminar, cuando ya no hay
+  nada en movimiento: es lo más pesado de la página y, si coincide con la transición, la corta.
+*/
+html.llegando [data-contenido] {
+  visibility: hidden;
+}
+html.llegando [data-app] {
+  content-visibility: hidden;
+}
 
 /*
   Las apps de muestra conservan su propia tipografía y sus colores, como en el producto real:

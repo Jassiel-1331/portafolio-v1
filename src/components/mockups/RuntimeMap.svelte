@@ -37,7 +37,7 @@
 </script>
 
 <BrowserFrame {url}>
-  <div class="app" class:lab={inLab}>
+  <div class="app" class:lab={inLab} data-app>
     <!-- Portada -->
     <div class="view landing" inert={inLab} aria-hidden={inLab}>
       <Landing t={1} onEnter={() => deck.go(1)} />
@@ -114,10 +114,12 @@
     position: absolute;
     inset: 0;
     visibility: hidden;
+    content-visibility: hidden;
   }
   .app:not(.lab) .landing,
   .app.lab .labv {
     visibility: visible;
+    content-visibility: visible;
   }
   .labv {
     overflow: hidden;

@@ -60,7 +60,7 @@
 
 <BrowserFrame url={`fincore.azurewebsites.net/${paths[deck.index]}`}>
   <div class="shell">
-    <div class="fc">
+    <div class="fc" data-app>
       <header class="top">
         <p class="brand">
           <Mark size={22} />

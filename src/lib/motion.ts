@@ -154,13 +154,31 @@ document.addEventListener('astro:before-preparation', (e) => {
   nombrar(proyectoDe(ev.to));
 });
 
+const espera = (ms: number) => new Promise<void>((listo) => setTimeout(listo, ms));
+
+/** Se cumple cuando el navegador vuelve a dar cuadros seguidos: la primera pintura de una app de muestra lo ocupa. */
+const calma = () =>
+  new Promise<void>((listo) => {
+    const limite = performance.now() + 1200;
+    let antes = 0;
+    let seguidos = 0;
+    const cuadro = (t: number) => {
+      seguidos = antes && t - antes < 40 ? seguidos + 1 : 0;
+      antes = t;
+      if (seguidos >= 5 || t > limite) listo();
+      else requestAnimationFrame(cuadro);
+    };
+    requestAnimationFrame(cuadro);
+  });
+
 /** Termina cuando la página nueva ya se ve entera; en la primera carga no hay espera. */
 let transicion: Promise<unknown> = Promise.resolve();
 let visita = 0;
 
 document.addEventListener('astro:before-swap', (e) => {
   visita++;
-  transicion = (e as Event & { viewTransition?: { finished: Promise<unknown> } }).viewTransition?.finished.catch(() => {}) ?? Promise.resolve();
+  const cambio = (e as Event & { viewTransition?: { finished: Promise<unknown> } }).viewTransition?.finished.catch(() => {});
+  transicion = Promise.race([cambio, espera(1500)]);
   cleanups.forEach((fn) => fn());
   cleanups = [];
   stopSmooth();
@@ -169,6 +187,7 @@ document.addEventListener('astro:before-swap', (e) => {
 // Astro ya colocó la página nueva (arriba, en el ancla o donde estaba al volver atrás).
 document.addEventListener('astro:after-swap', () => {
   document.documentElement.classList.toggle('motion', !reducedMotion());
+  document.documentElement.classList.toggle('llegando', !reducedMotion() && !!document.querySelector('[data-app]'));
   booted = false;
   mostrarVisible();
   nombrar(desdeProyecto);
@@ -187,8 +206,13 @@ function boot() {
   cleanups.push(pasos(), cabecera());
   // Las luces y los trazos se preparan cuando termina el cambio de página: así no le quitan cuadros.
   const esta = visita;
-  void transicion.then(() => {
+  void transicion.then(async () => {
     if (esta !== visita) return;
+    if (document.documentElement.classList.contains('llegando')) {
+      document.documentElement.classList.remove('llegando');
+      await calma();
+      if (esta !== visita) return;
+    }
     for (const fn of setups) {
       const done = fn();
       if (typeof done === 'function') cleanups.push(done);

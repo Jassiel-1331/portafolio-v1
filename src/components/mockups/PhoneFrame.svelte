@@ -23,7 +23,7 @@
     <span class="btn b1" aria-hidden="true"></span>
     <span class="btn b2" aria-hidden="true"></span>
     <span class="btn b3" aria-hidden="true"></span>
-    <div class="screen" role="group" aria-label={label}>
+    <div class="screen" role="group" aria-label={label} data-app>
       <div class="scale">
       <div class="status" class:light={lightStatus} aria-hidden="true">
         <span>9:41</span>
